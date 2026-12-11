@@ -1,56 +1,58 @@
 # ConsumerShield
 
-Scan a receipt. ConsumerShield tracks return windows and warranties, flags possible recalls, and drafts the message to ask for a refund.
+**Scan a receipt. Never miss a return, warranty or refund.**
 
-Built for the Creators AI Winter Challenge. This is a working front-end prototype. **All receipts, purchases and recall notices are synthetic demo data.** No real recall database, store policy or OCR is connected, and no refund is ever guaranteed.
+ConsumerShield keeps track of the deadlines on things you buy: return windows, warranties, possible recalls and price drops. When something needs action, it writes a short message you can send to the store.
 
-## Try it in 30 seconds
+Built for the Creators AI Winter Challenge.
+
+> **This is a demo.** All receipts, stores and recall notices are made up. Receipt reading is simulated, and uploaded files are never opened. Your data stays in your browser.
+
+## Try it
 
 ```bash
 cd web
 npm install --legacy-peer-deps
-npm run dev          # http://localhost:3000
+npm run dev        # open http://localhost:3000
 ```
 
-1. Click **Scan a sample receipt**. A made-up receipt is "read" and its return and warranty dates appear.
-2. Click **Save to my dashboard**. The dashboard ranks what needs attention.
-3. Open any alert. A plain message is drafted, with a list of what to bring. Copy it and mark it sent.
+1. Click **Scan a sample receipt** and watch the dates appear.
+2. Click **Save to my dashboard**. Alerts are sorted by urgency.
+3. Open an alert to get a ready-to-send message. Edit it, copy it, and mark it sent.
 
-Data lives only in your browser (`localStorage`). **Reset demo** on the dashboard restores the starter data.
+**Reset demo** on the dashboard brings back the starter data.
 
-## What is real and what is not
+## How the code is organized
 
-| Real, tested logic | Demo only |
-| --- | --- |
-| Return-window and warranty date math (`src/lib/dates.ts`, `alerts.ts`) | Receipt reading: the scan shows a made-up sample; uploaded files are not read |
-| Alert ranking, claim drafting, storage validation (`src/lib/*`) | Recall matches: two invented notices matched by product name |
-| Dashboard, claim flow, accessibility, reduced motion | Store terms: sample return and warranty periods |
+```
+web/src/
+  app/            the two pages: home (/) and dashboard (/app)
+  components/     the UI pieces: scan demo, dashboard, claim dialog, header, footer
+  lib/            the logic, with no UI:
+    dates.ts        date math
+    purchases.ts    purchase type, sample receipts, demo data
+    alerts.ts       which deadlines need attention, sorted by urgency
+    claim.ts        drafts the message to the store
+    store.ts        saves purchases in the browser
+```
 
-## Scripts
+## Checks
 
 | Command | What it does |
 | --- | --- |
-| `npm run lint` / `npm run typecheck` | ESLint, `tsc --noEmit` |
-| `npm test` | Vitest unit tests for the date, alert, claim and storage logic |
-| `npm run test:e2e` | Builds, serves on :3100 and runs Playwright (flows, mobile overflow, reduced motion, axe) |
+| `npm test` | Unit tests for the logic in `lib/` |
+| `npm run test:e2e` | Browser tests: scan, dashboard, claim, mobile layout, accessibility |
+| `npm run lint` / `npm run typecheck` | Code style and type checks |
 | `npm run build` | Production build |
 
-## Layout
+Built with Next.js, React, Tailwind CSS and TypeScript.
 
-- `src/lib/` pure logic and the browser store
-- `src/components/header`, `hero`, `sections` the landing page (mega-menu header, hero scan stage, ticker, bento cards, picker, diagram, footer)
-- `src/components/scan` receipt scan demo, `dashboard` alerts, purchases and claim sheet
-- `src/components/ui` shared button, icon, wordmark, reveal
+## What's real and what's not
 
-Next.js 16, React 19, Tailwind CSS 4, TypeScript, motion. Type is Geist.
+| Real | Simulated |
+| --- | --- |
+| Deadline math, alert ranking, message drafting | Reading a receipt (always shows a sample) |
+| Saving and removing purchases | Recall notices (two invented ones) |
+| Copying the message | Store return and warranty terms |
 
-## Repository layout
-
-- `web/` the app (everything above)
-- `HANDOFF.md` what was built, verification evidence and limitations
-- `DESIGN_SYSTEM.md`, `REFERENCE_AUDIT.md` notes from the earlier layout study this UI is built on
-- `screenshots/consumershield/` screenshots at 390, 768, 1024, 1440 and 1920px
-- `screenshots/recon/` captures of the earlier layout study
-- `archive/ramp-study/` source snapshot of that earlier study
-
-License: see `LICENSE`.
+ConsumerShield never contacts a store for you, and no refund is guaranteed.

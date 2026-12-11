@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { SiteHeader } from "@/components/header/SiteHeader";
-import { Dashboard } from "@/components/dashboard/Dashboard";
-import { SiteFooter } from "@/components/sections/SiteFooter";
+import { Dashboard } from "@/components/Dashboard";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
 
-export const metadata: Metadata = { title: "Your purchases — ConsumerShield" };
+export const metadata: Metadata = { title: "Your purchases · ConsumerShield" };
 
 export default function AppPage() {
   return (
     <>
       <SiteHeader />
-      <main id="main" className="container-page py-10 sm:py-14">
+      <main id="main" className="container-page max-w-4xl py-10 sm:py-14">
         <Dashboard />
       </main>
       <SiteFooter />
