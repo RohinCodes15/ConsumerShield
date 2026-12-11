@@ -2,153 +2,153 @@
   "summary": {
     "receipts": 24,
     "mode": "real OCR + route handlers; user correction simulated from labels; recall upstream fixtures empty; excludes human review and network latency",
-    "medianMs": 313,
-    "p90Ms": 555,
-    "maxMs": 765
+    "medianMs": 305,
+    "p90Ms": 432,
+    "maxMs": 645
   },
   "rows": [
     {
       "id": "r01-clean-hd",
-      "extractionMs": 633,
-      "totalMs": 637,
+      "extractionMs": 641,
+      "totalMs": 645,
       "claims": 3
     },
     {
       "id": "r02-clean",
-      "extractionMs": 268,
-      "totalMs": 270,
+      "extractionMs": 266,
+      "totalMs": 267,
       "claims": 4
     },
     {
       "id": "r03-soft-blur",
-      "extractionMs": 252,
+      "extractionMs": 251,
       "totalMs": 253,
       "claims": 5
     },
     {
       "id": "r04-rotated",
-      "extractionMs": 265,
-      "totalMs": 266,
+      "extractionMs": 304,
+      "totalMs": 305,
       "claims": 3
     },
     {
       "id": "r05-low-contrast",
-      "extractionMs": 322,
-      "totalMs": 323,
+      "extractionMs": 393,
+      "totalMs": 394,
       "claims": 4
     },
     {
       "id": "r06-heavy-blur",
-      "extractionMs": 554,
-      "totalMs": 555,
+      "extractionMs": 493,
+      "totalMs": 494,
       "claims": 5
     },
     {
       "id": "r07-clean-hd",
-      "extractionMs": 384,
-      "totalMs": 385,
+      "extractionMs": 376,
+      "totalMs": 376,
       "claims": 3
     },
     {
       "id": "r08-clean",
-      "extractionMs": 224,
-      "totalMs": 225,
+      "extractionMs": 220,
+      "totalMs": 221,
       "claims": 4
     },
     {
       "id": "r09-soft-blur",
-      "extractionMs": 337,
-      "totalMs": 338,
+      "extractionMs": 295,
+      "totalMs": 296,
       "claims": 5
     },
     {
       "id": "r10-rotated",
-      "extractionMs": 337,
-      "totalMs": 338,
+      "extractionMs": 334,
+      "totalMs": 334,
       "claims": 3
     },
     {
       "id": "r11-low-contrast",
-      "extractionMs": 312,
-      "totalMs": 313,
+      "extractionMs": 314,
+      "totalMs": 315,
       "claims": 4
     },
     {
       "id": "r12-heavy-blur",
-      "extractionMs": 274,
-      "totalMs": 275,
+      "extractionMs": 264,
+      "totalMs": 265,
       "claims": 5
     },
     {
       "id": "r13-clean-hd",
-      "extractionMs": 764,
-      "totalMs": 765,
+      "extractionMs": 345,
+      "totalMs": 346,
       "claims": 3
     },
     {
       "id": "r14-clean",
-      "extractionMs": 283,
-      "totalMs": 284,
+      "extractionMs": 287,
+      "totalMs": 288,
       "claims": 4
     },
     {
       "id": "r15-soft-blur",
-      "extractionMs": 246,
-      "totalMs": 247,
+      "extractionMs": 306,
+      "totalMs": 307,
       "claims": 5
     },
     {
       "id": "r16-rotated",
-      "extractionMs": 357,
-      "totalMs": 358,
+      "extractionMs": 272,
+      "totalMs": 273,
       "claims": 3
     },
     {
       "id": "r17-low-contrast",
-      "extractionMs": 305,
-      "totalMs": 307,
+      "extractionMs": 279,
+      "totalMs": 280,
       "claims": 4
     },
     {
       "id": "r18-heavy-blur",
-      "extractionMs": 321,
-      "totalMs": 322,
+      "extractionMs": 303,
+      "totalMs": 304,
       "claims": 5
     },
     {
       "id": "r19-clean-hd",
-      "extractionMs": 385,
-      "totalMs": 386,
+      "extractionMs": 355,
+      "totalMs": 355,
       "claims": 3
     },
     {
       "id": "r20-clean",
-      "extractionMs": 265,
-      "totalMs": 266,
+      "extractionMs": 252,
+      "totalMs": 253,
       "claims": 4
     },
     {
       "id": "r21-soft-blur",
-      "extractionMs": 250,
-      "totalMs": 251,
+      "extractionMs": 243,
+      "totalMs": 244,
       "claims": 5
     },
     {
       "id": "r22-rotated",
-      "extractionMs": 311,
-      "totalMs": 312,
+      "extractionMs": 310,
+      "totalMs": 311,
       "claims": 3
     },
     {
       "id": "r23-low-contrast",
-      "extractionMs": 281,
-      "totalMs": 282,
+      "extractionMs": 280,
+      "totalMs": 281,
       "claims": 4
     },
     {
       "id": "r24-heavy-blur",
-      "extractionMs": 423,
-      "totalMs": 424,
+      "extractionMs": 431,
+      "totalMs": 432,
       "claims": 5
     }
   ]

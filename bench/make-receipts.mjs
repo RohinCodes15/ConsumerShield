@@ -17,7 +17,7 @@ const POOL = [
 ];
 const MERCHANTS = ["TARGET", "BEST BUY", "WALMART", "QuickMart", "Hearth & Co.", "Summit Supply", "COSTCO WHOLESALE", "DemoMart", "Apple Store", "Northline Outfitters"];
 const DATES = [
-  ["2026-11-14", (y, m, d) => `${m}/${d}/${y}`], ["2026-10-03", (y, m, d) => `${y}-${m}-${d}`], ["2026-12-02", (y, m, d) => `Dec 2, ${y}`],
+  ["2026-11-14", (y, m, d) => `${m}/${d}/${y}`], ["2026-10-03", (y, m, d) => `${y}-${m}-${d}`], ["2026-12-02", (y) => `Dec 2, ${y}`],
   ["2026-09-21", (y, m, d) => `${m}/${d}/${String(y).slice(2)}`], ["2026-08-30", (y, m, d) => `${d} Aug ${y}`], ["2026-12-09", (y, m, d) => `${m}/${d}/${y}`],
 ];
 const VARIANTS = [
