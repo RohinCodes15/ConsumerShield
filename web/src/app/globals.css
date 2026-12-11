@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+/* Design tokens measured from the reference audit (see DESIGN_SYSTEM.md). */
+@theme {
+  --color-ink: #0c0a08;
+  --color-paper: #ffffff;
+  --color-canvas: #f4f2f0;
+  --color-line: #e5e2df;
+  --color-line-strong: #d2cecb;
+  --color-muted: #6f6b67;
+  --color-shield: #2f4bff;
+  --color-shield-hover: #4a63ff;
+  --color-shield-soft: #e8ecff;
+  --color-warn: #9a4a00;
+  --color-warn-soft: #fff1d6;
+  --color-danger: #b42318;
+  --color-danger-soft: #fee4e2;
+  --color-ok: #067647;
+  --color-ok-soft: #dcfae6;
+  --color-night: #1a1919;
+  --color-night-hover: #202020;
+  --color-footer: #141414;
+  --color-sand: #eae2d9;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --text-display: 64px;
+  --text-display--line-height: 64px;
+  --text-display--letter-spacing: -0.02em;
+  --text-h2: 48px;
+  --text-h2--line-height: 50px;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h2-md: 40px;
+  --text-h2-md--line-height: 42px;
+  --text-h2-md--letter-spacing: -0.015em;
+  --text-lead: 28px;
+  --text-lead--line-height: 32px;
+  --text-card: 24px;
+  --text-card--line-height: 28px;
+
+  --ease-ramp: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-scan: scan 1.9s var(--ease-ramp) forwards;
+  --animate-pulse-dot: pulse-dot 1.8s ease-in-out infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes scan {
+    from { transform: translateY(-48px); }
+    to { transform: translateY(var(--scan-height, 380px)); }
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+}
+
+/* Dots fade out toward the bottom of the hero. */
+.bg-dots-fade::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgb(12 10 8 / 0.14) 1px, transparent 1.2px);
+  background-size: 14px 14px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 30%, transparent 75%);
+  pointer-events: none;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+::selection { background: var(--color-shield-soft); color: var(--color-ink); }
+
+/* Dotted canvas used behind demos and the hero. */
+.bg-dots {
+  background-image: radial-gradient(circle, rgb(12 10 8 / 0.16) 1px, transparent 1.2px);
+  background-size: 14px 14px;
+}
+
+.container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1440px;
+  padding-inline: 64px;
+}
+@media (max-width: 1023px) { .container-page { padding-inline: 32px; } }
+@media (min-width: 1024px) and (max-width: 1279px) { .container-page { padding-inline: 48px; } }
+@media (max-width: 639px) { .container-page { padding-inline: 16px; } }
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local-only reference captures (contain third-party trademarks)
+reference/
+.DS_Store
