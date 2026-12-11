@@ -5,10 +5,13 @@ export function SiteFooter() {
     <footer className="mt-24 border-t border-line bg-canvas py-10 text-sm text-muted">
       <div className="container-page flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <Wordmark className="text-ink" />
-        <p className="max-w-xl">
-          A hackathon prototype for the Creators AI Winter Challenge. Every receipt, store term and recall here is made-up
-          demo data, saved only in your browser. Nothing here is legal or financial advice, and no refund is guaranteed.
-        </p>
+        <div className="max-w-xl space-y-2">
+          <p>
+            Recall data comes from the U.S. Consumer Product Safety Commission (CPSC) and the Food and Drug Administration (FDA).
+            Matches are by product name, so always confirm the brand, model or lot number with the official notice.
+          </p>
+          <p>Built for the Creators AI Winter Challenge. Not affiliated with the CPSC or FDA. Not legal advice.</p>
+        </div>
       </div>
     </footer>
   );

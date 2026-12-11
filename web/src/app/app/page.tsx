@@ -3,7 +3,7 @@ import { Dashboard } from "@/components/Dashboard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 
-export const metadata: Metadata = { title: "Your purchases · ConsumerShield" };
+export const metadata: Metadata = { title: "My receipts · ConsumerShield" };
 
 export default function AppPage() {
   return (

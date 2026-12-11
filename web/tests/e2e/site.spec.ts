@@ -1,117 +1,156 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-async function scanSample(page: Page) {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Scan a sample receipt" }).click();
-  await expect(page.getByRole("button", { name: "Save to my dashboard" })).toBeVisible({ timeout: 6000 });
+const KEY = "consumershield:purchases:v2";
+
+// Fixed answers from the recall services, so tests don't depend on government sites being up.
+async function mockRecalls(page: Page, { fail = false } = {}) {
+  await page.route("https://www.saferproducts.gov/**", (route) => {
+    if (fail) return route.abort();
+    const q = new URL(route.request().url()).searchParams.get("ProductName") ?? "";
+    const body = /heater/i.test(q)
+      ? [{ RecallID: 1, RecallNumber: "27054", RecallDate: "2026-10-29T00:00:00", Title: "DREO Recalls DR-HSH015 Space Heaters Due to Fire and Burn Hazards", URL: "https://www.cpsc.gov/Recalls", Products: [{ Name: "DREO Space Heaters", Model: "DR-HSH015" }], Hazards: [{ Name: "The heaters can overheat and ignite." }], Remedies: [{ Name: "Stop using it and contact DREO for a free replacement." }] }]
+      : [];
+    return route.fulfill({ json: body, headers: { "access-control-allow-origin": "*" } });
+  });
+  await page.route("https://api.fda.gov/**", (route) => {
+    if (fail) return route.abort();
+    const url = decodeURIComponent(route.request().url());
+    if (!/blueberries/i.test(url)) return route.fulfill({ status: 404, json: { error: { code: "NOT_FOUND" } }, headers: { "access-control-allow-origin": "*" } });
+    return route.fulfill({
+      headers: { "access-control-allow-origin": "*" },
+      json: { results: [{ recall_number: "H-0223-2027", product_description: "Great Value Organic Blueberries, Net Wt 10 OZ", reason_for_recall: "Potential E. coli O145:H28 contamination.", recalling_firm: "Frutas y Hortalizas del Sur", report_date: "20261125", classification: "Class I" }] },
+    });
+  });
 }
 
-test.describe("home page", () => {
-  test("scans a sample receipt and shows its dates", async ({ page }) => {
-    await scanSample(page);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("return, warranty or refund");
-    await expect(page.getByText("Return by")).toBeVisible();
-    await expect(page.getByText(/You have 30 days to return it/)).toBeVisible();
+async function scanPhoto(page: Page) {
+  await page.goto("/");
+  await page.locator("input[type=file]").setInputFiles("tests/fixtures/photo-receipt.jpg");
+  await expect(page.getByRole("heading", { name: "Check what we read" })).toBeVisible({ timeout: 45_000 });
+}
+
+test.beforeEach(async ({ page }) => mockRecalls(page));
+
+test.describe("scanning", () => {
+  test("reads a phone photo of a receipt and drops the card details", async ({ page }) => {
+    await scanPhoto(page);
+    await expect(page.getByText("3 lines with card or payment details removed")).toBeVisible();
+    await expect(page.getByLabel("Store")).toHaveValue("Northgate Market");
+    await expect(page.getByLabel("Date")).toHaveValue("2026-12-04");
+    await expect(page.getByLabel("Item 1 name")).toHaveValue("Dreo Space Heater");
+    await expect(page.getByLabel("Item 5 name")).toHaveValue("Paper Towels 6pk");
+    expect(await page.content()).not.toMatch(/4539|6467/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
   });
 
-  test("saving a scan adds it to the dashboard", async ({ page }) => {
-    await scanSample(page);
-    await page.getByRole("button", { name: "Save to my dashboard" }).click();
+  test("checks for recalls, saves, and never stores card numbers", async ({ page }) => {
+    await scanPhoto(page);
+    await page.getByRole("button", { name: "Check for recalls" }).click();
+    await expect(page.getByRole("heading", { name: "2 items have a possible recall" })).toBeVisible();
+    await expect(page.getByText(/DREO Recalls DR-HSH015/)).toBeVisible();
+    await page.getByRole("button", { name: "Save and keep watching" }).click();
     await expect(page).toHaveURL(/\/app$/);
-    await expect(page.getByText("Warmly Space Heater").first()).toBeVisible();
+    await expect(page.getByText("Possible recall: Dreo Space Heater")).toBeVisible();
+    const stored = await page.evaluate((k) => localStorage.getItem(k), KEY);
+    expect(stored).toContain("Northgate Market");
+    expect(stored).not.toMatch(/4539|6467|visa/i);
   });
 
-  test("scan another cycles to a different sample", async ({ page }) => {
-    await scanSample(page);
-    await page.getByRole("button", { name: "Scan another" }).click();
-    await expect(page.getByText("Hearth & Co.").first()).toBeVisible();
+  test("the sample receipt works too", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Try a sample receipt" }).click();
+    await expect(page.getByLabel("Item 2 name")).toHaveValue("Organic Blueberries", { timeout: 45_000 });
   });
 
-  test("rejects an unsupported file type", async ({ page }) => {
+  test("items can be fixed, removed and added before checking", async ({ page }) => {
+    await scanPhoto(page);
+    await page.getByRole("button", { name: "Remove Bananas" }).click();
+    await page.getByRole("button", { name: "+ Add an item" }).click();
+    await page.getByLabel("Item 5 name").fill("Kids Bike Helmet");
+    await page.getByRole("button", { name: "Check for recalls" }).click();
+    await expect(page.getByText("Kids Bike Helmet")).toBeVisible();
+    await expect(page.getByText("Bananas")).toHaveCount(0);
+  });
+
+  test("rejects a file that isn't a photo", async ({ page }) => {
     await page.goto("/");
     await page.locator("input[type=file]").setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hi") });
-    await expect(page.getByRole("alert").filter({ hasText: "isn't supported" })).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "isn't a photo" })).toBeVisible();
   });
 
-  test("an image upload runs the demo and says it was not read", async ({ page }) => {
+  test("an unreadable image gives a clear message", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText(/your file is not read or uploaded/i)).toBeVisible();
-    await page.locator("input[type=file]").setInputFiles({ name: "receipt.png", mimeType: "image/png", buffer: Buffer.from("x") });
-    await expect(page.getByRole("button", { name: "Save to my dashboard" })).toBeVisible({ timeout: 6000 });
+    await page.locator("input[type=file]").setInputFiles({ name: "broken.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not really a jpeg") });
+    await expect(page.getByRole("alert").filter({ hasText: "couldn't be opened" })).toBeVisible();
+  });
+
+  test("says so when the recall lists can't be reached", async ({ page }) => {
+    await page.unrouteAll();
+    await mockRecalls(page, { fail: true });
+    await scanPhoto(page);
+    await page.getByRole("button", { name: "Check for recalls" }).click();
+    await expect(page.getByText("Couldn't check").first()).toBeVisible();
   });
 });
 
-test.describe("dashboard", () => {
-  test("shows demo data and the most urgent alert first", async ({ page }) => {
+test.describe("my receipts", () => {
+  async function saveOne(page: Page) {
+    await scanPhoto(page);
+    await page.getByRole("button", { name: "Check for recalls" }).click();
+    await page.getByRole("button", { name: "Save and keep watching" }).click();
+    await expect(page).toHaveURL(/\/app$/);
+  }
+
+  test("starts empty", async ({ page }) => {
     await page.goto("/app");
-    await expect(page.getByText("Demo data.", { exact: true })).toBeVisible();
-    const cards = page.locator("section[aria-labelledby=attention-title] li");
-    await expect(cards).toHaveCount(3);
-    await expect(cards.first()).toContainText("Return window closes in 6 days");
-    await page.getByRole("button", { name: /Show \d+ more/ }).click();
-    await expect(page.getByText(/This is a made-up notice, not a real recall/).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No receipts yet" })).toBeVisible();
   });
 
-  test("claim: edit, copy, mark sent, close", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.goto("/app");
-    await page.getByRole("button", { name: "Start a return" }).first().click();
+  test("recall dialog: steps, edit and copy the message, mark sent", async ({ page, context, browserName }) => {
+    await saveOne(page);
+    await page.getByRole("button", { name: "See what to do" }).first().click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByText(/never guaranteed/)).toBeVisible();
-    await dialog.getByLabel(/Your message/).fill("My own words");
-    await dialog.getByRole("button", { name: "Copy message" }).click();
-    await expect(dialog.getByText(/^Copied\./)).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("My own words");
+    await expect(dialog.getByText("Stop using it until you know")).toBeVisible();
+    await expect(dialog.getByLabel(/Message for the store/)).toHaveValue(/CPSC recall 27054/);
+    if (browserName === "chromium") {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+      await dialog.getByLabel(/Message for the store/).fill("My own words");
+      await dialog.getByRole("button", { name: "Copy message" }).click();
+      await expect(dialog.getByText(/^Copied\./)).toBeVisible();
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("My own words");
+    }
     await dialog.getByRole("button", { name: "Mark as sent" }).click();
     await expect(dialog.getByText("Marked as sent")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
-    await expect(page.getByText("Claim sent").first()).toBeVisible();
+    await expect(page.getByText("Message sent")).toBeVisible();
   });
 
-  test("can change the request type", async ({ page }) => {
-    await page.goto("/app");
-    await page.getByRole("button", { name: "Start a return" }).first().click();
-    await page.getByRole("button", { name: "Change request" }).click();
-    await page.getByLabel("Use the warranty").click();
-    await expect(page.getByRole("heading", { name: "Use the warranty" })).toBeVisible();
-  });
-
-  test("remove a purchase, survive reload, reset", async ({ page }) => {
-    await page.goto("/app");
-    await page.getByText("Linen Throw Blanket").click();
-    await page.getByRole("button", { name: "Remove this purchase" }).click();
-    await expect(page.getByText("Linen Throw Blanket")).toHaveCount(0);
+  test("survives a reload, and can be removed", async ({ page }) => {
+    await saveOne(page);
     await page.reload();
-    await expect(page.getByText("Linen Throw Blanket")).toHaveCount(0);
-    await page.getByRole("button", { name: "Reset demo" }).click();
-    await expect(page.getByText("Linen Throw Blanket")).toBeVisible();
+    await expect(page.getByText("Northgate Market")).toBeVisible();
+    await page.getByText("Northgate Market").click();
+    await page.getByRole("button", { name: "Remove this receipt" }).click();
+    await expect(page.getByRole("heading", { name: "No receipts yet" })).toBeVisible();
   });
 
-  test("corrupt storage falls back to demo data", async ({ page }) => {
+  test("broken saved data starts fresh instead of crashing", async ({ page }) => {
     await page.goto("/");
-    await page.evaluate(() => localStorage.setItem("consumershield:purchases:v1", "{broken"));
+    await page.evaluate((k) => localStorage.setItem(k, "{broken"), KEY);
     await page.goto("/app");
-    await expect(page.getByText("Northline Wireless Headphones").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No receipts yet" })).toBeVisible();
   });
 });
 
 test.describe("quality", () => {
-  test("no sideways scroll at 390px", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+  test("no sideways scroll on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
     for (const path of ["/", "/app"]) {
       await page.goto(path);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-      expect(overflow, path).toBe(false);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), path).toBe(false);
     }
-  });
-
-  test("reduced motion makes the scan near-instant", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
-    await page.getByRole("button", { name: "Scan a sample receipt" }).click();
-    await expect(page.getByRole("button", { name: "Save to my dashboard" })).toBeVisible({ timeout: 1500 });
   });
 
   for (const path of ["/", "/app"]) {
@@ -119,8 +158,7 @@ test.describe("quality", () => {
       await page.goto(path);
       await page.waitForTimeout(800);
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
-      const bad = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-      expect(bad.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+      expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
     });
   }
 });

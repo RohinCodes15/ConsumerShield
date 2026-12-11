@@ -1,34 +1,41 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { todayIso } from "./dates";
-import { demoPurchases, type Claim, type Purchase } from "./purchases";
+import type { Claim, Item, Purchase } from "./purchases";
+import type { RecallMatch } from "./recalls";
 
 // Purchases live only in this browser's localStorage. Nothing is sent anywhere.
-const KEY = "consumershield:purchases:v1";
+// Only the parsed store, date and item names are kept: never the photo or the raw receipt text.
+const KEY = "consumershield:purchases:v2";
 const listeners = new Set<() => void>();
 let cache: Purchase[] | null = null;
+
+function isItem(v: unknown): v is Item {
+  const i = v as Record<string, unknown>;
+  return !!i && typeof i.id === "string" && typeof i.name === "string" && (i.price === null || typeof i.price === "number");
+}
 
 function isPurchase(v: unknown): v is Purchase {
   if (!v || typeof v !== "object") return false;
   const p = v as Record<string, unknown>;
   return (
-    typeof p.id === "string" && typeof p.item === "string" && typeof p.merchant === "string" &&
-    typeof p.price === "number" && typeof p.purchasedOn === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.purchasedOn) &&
-    typeof p.returnDays === "number" && typeof p.warrantyMonths === "number"
+    typeof p.id === "string" && typeof p.merchant === "string" &&
+    typeof p.purchasedOn === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.purchasedOn) &&
+    typeof p.returnDays === "number" && Array.isArray(p.items) && p.items.every(isItem) &&
+    !!p.recalls && typeof p.recalls === "object"
   );
 }
 
-/** Reads saved purchases. Anything missing or unreadable falls back to the demo data. */
-export function parseStored(raw: string | null, today: string): Purchase[] {
-  if (raw === null) return demoPurchases(today);
+/** Reads saved purchases. Anything missing or unreadable starts an empty list. */
+export function parseStored(raw: string | null): Purchase[] {
+  if (raw === null) return [];
   try {
     const data: unknown = JSON.parse(raw);
-    if (Array.isArray(data) && data.every(isPurchase)) return data;
+    if (Array.isArray(data)) return data.filter(isPurchase);
   } catch {
     // fall through
   }
-  return demoPurchases(today);
+  return [];
 }
 
 function read(): Purchase[] {
@@ -37,9 +44,9 @@ function read(): Purchase[] {
   try {
     raw = window.localStorage.getItem(KEY);
   } catch {
-    // storage blocked: use demo data in memory
+    // storage blocked: keep the list in memory only
   }
-  cache = parseStored(raw, todayIso());
+  cache = parseStored(raw);
   return cache;
 }
 
@@ -70,7 +77,11 @@ export function usePurchases(): { purchases: Purchase[]; ready: boolean } {
   return { purchases, ready };
 }
 
-export const addPurchase = (p: Purchase) => write([p, ...read()]);
+const update = (id: string, change: (p: Purchase) => Purchase) => write(read().map((p) => (p.id === id ? change(p) : p)));
+
+export const addPurchase = (p: Purchase) => write([p, ...read().filter((x) => x.id !== p.id)]);
 export const removePurchase = (id: string) => write(read().filter((p) => p.id !== id));
-export const setClaim = (id: string, claim: Claim) => write(read().map((p) => (p.id === id ? { ...p, claim } : p)));
-export const resetDemo = () => write(demoPurchases(todayIso()));
+export const clearAll = () => write([]);
+export const setClaim = (id: string, claim: Claim) => update(id, (p) => ({ ...p, claim }));
+export const setRecalls = (id: string, recalls: Record<string, RecallMatch[]>, checkedOn: string) =>
+  update(id, (p) => ({ ...p, recalls, checkedOn }));

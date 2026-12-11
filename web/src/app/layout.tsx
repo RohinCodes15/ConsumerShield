@@ -5,8 +5,8 @@ import "./globals.css";
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "ConsumerShield · Never miss a return, warranty or refund",
-  description: "Scan a receipt. ConsumerShield tracks return windows and warranties, flags possible recalls, and drafts the message to ask the store for a refund. Hackathon prototype with demo data.",
+  title: "ConsumerShield · Is anything you bought recalled?",
+  description: "Scan a receipt and ConsumerShield checks every item against official CPSC and FDA recall lists, then keeps watching. Read on your device; card numbers are ignored.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
