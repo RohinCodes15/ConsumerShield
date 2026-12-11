@@ -15,6 +15,9 @@ Latest: merchant 100%, date 79.2%, total 83.3%, tax 91.7%, item precision 93.2%,
 
 Seven strict failures remain: automatic error checks flagged six; one quantity/name mismatch was not detected. Every automatic extraction now independently carries a review-required notice. That universal notice is deliberately NOT counted as automatic error detection. Do not claim 100% error detection.
 
+### Why 79.2% became 70.8%
+Same 24 images, same OCR; only the scorer changed. The current scorer (bench/extraction.bench.ts, `allCorrect`) requires merchant, date, every item name and quantity, item count, total, tax, subtotal, discount and printed return days to be exactly right. The earlier scorer is not in this repository (it predates git history), so 79.2% (19/24) cannot be recomputed. A rerun of the current code gives 17/24 every time. Looser variants computed from the saved rows give 18/24 (75.0%), for example merchant, date and total only. The seven failures are r03, r06, r12, r15, r18, r21 and r24. Treat 70.8% as the honest figure and do not quote 79.2%.
+
 ## Original five failures
 - r03-soft-blur: OCR BTL→BIL, SRS-XB13→SRS-XBL3, Dec→bec. Item-name mismatch and date uncertainty; no safe unconditional character correction.
 - r06-heavy-blur: prices lose decimal digits, model corrupted, year read 2038. Cannot reconstruct from pixels with the tested OCR configurations.
@@ -31,7 +34,7 @@ Six explicitly synthetic cases: TP=3, FP=0, FN=0, TN=3; precision=1, recall=1. C
 
 ## Reproduce every gate locally
 ```sh
-cd '/Users/rohinpidathala/Consumer Shield/ramp-recon/web'
+cd web   # the folder containing package.json
 npm ci --legacy-peer-deps
 npm run typecheck
 npm run lint

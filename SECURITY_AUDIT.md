@@ -24,7 +24,7 @@ API tests exercise malformed JSON, impossible/future dates, empty items, oversiz
 1. Production build, full dependency audits (0 advisories) and the 37-test browser suite pass on an unrestricted host (2026-12-11). Public-production gates below remain open.
 2. Authenticated or ingress-controlled hosted inference plus shared abuse controls; validate trusted proxy configuration.
 3. Live CPSC and FDA connectivity and known DREO model matching now pass. Broad abbreviated-name recall remains weak; static policy eligibility still needs condition/freshness confirmation.
-4. Resource-limit/load validation for OCR and PDFs, provider retention review, and claim-sheet integration acceptance.
+4. Resource-limit/load validation for OCR and PDFs, and provider retention review. Claim-sheet browser acceptance is done (37 browser tests).
 
 Exact commands for blocked gates: BENCHMARKS.md. Never place ANTHROPIC_API_KEY in NEXT_PUBLIC variables or client code. No secrets or real user receipts used in tests.
 

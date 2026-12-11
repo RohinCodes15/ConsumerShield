@@ -26,7 +26,7 @@ Optional hosted extraction, server-side only (copy `.env.example` to `.env.local
 ANTHROPIC_API_KEY=...
 ANTHROPIC_RECEIPT_MODEL=<exact model id enabled for your account>
 ```
-Without both, the page says Claude reading is not set up and uploads use local OCR.
+Set both, restart the server, then check `curl localhost:3000/api/capabilities`. It must return `{"vision":true}`. The consent checkbox then appears on the upload panel and the file goes to Anthropic only when ticked. Use an exact model ID your account can call with images and PDFs. If a hosted read fails the user sees an error, never a silent switch to OCR. Without both variables, the page says Claude reading is not set up and uploads use local OCR.
 
 ## Architecture
 Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, Zod.
