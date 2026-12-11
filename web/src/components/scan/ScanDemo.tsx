@@ -16,7 +16,11 @@ const SCAN_MS_REDUCED = 300;
 const RECEIPT_HEIGHT = 280;
 const ACCEPTED_TYPES = "image/*,application/pdf";
 
-const primaryBtn = "inline-flex h-[51px] items-center justify-center gap-2 rounded-md bg-shield px-5 text-base text-white transition-colors duration-300 ease-ramp hover:bg-shield-hover";
+const primaryBtn = "inline-flex h-[51px] items-center justify-center gap-2 rounded-md bg-shield px-5 text-base text-white transition-[color,background-color,transform] duration-300 ease-ramp active:scale-[0.98] hover:bg-shield-hover";
+
+// Each receipt line lights up as the scan sweep passes it (skipped under reduced motion).
+const readClass = (phase: Phase, reduce: boolean | null) => (phase === "scanning" && !reduce ? "animate-row-read" : "");
+const readStyle = (phase: Phase, delaySeconds: number) => (phase === "scanning" ? { animationDelay: `${delaySeconds}s` } : undefined);
 
 /** The first-30-seconds experience: scan a receipt, see what it unlocks, save it. No real OCR runs. */
 export function ScanDemo() {
@@ -78,11 +82,11 @@ export function ScanDemo() {
         <p className="text-lg">{sample.merchant}</p>
         <p className="mt-1 text-xs text-muted">Sample receipt, made up for this demo</p>
         <ul className="mt-6 space-y-3 border-t border-dashed border-line-strong pt-4 text-sm">
-          {sample.lines.map((l) => (
-            <li key={l.name} className="flex justify-between gap-4"><span>{l.name}</span><span className="tabular text-muted">{l.amount === 0 ? "Included" : formatMoney(l.amount)}</span></li>
+          {sample.lines.map((l, i) => (
+            <li key={l.name} className={`-mx-2 flex justify-between gap-4 rounded px-2 py-0.5 ${readClass(phase, reduce)}`} style={readStyle(phase, 0.5 + i * 0.35)}><span>{l.name}</span><span className="tabular text-muted">{l.amount === 0 ? "Included" : formatMoney(l.amount)}</span></li>
           ))}
         </ul>
-        <p className="mt-6 flex justify-between border-t border-dashed border-line-strong pt-4 text-sm">
+        <p className={`-mx-2 mt-6 flex justify-between rounded border-t border-dashed border-line-strong px-2 pt-4 text-sm ${readClass(phase, reduce)}`} style={readStyle(phase, 0.5 + sample.lines.length * 0.35)}>
           <span>Total</span><span className="tabular">{formatMoney(sample.price)}</span>
         </p>
         {phase === "scanning" && (
@@ -119,14 +123,20 @@ export function ScanDemo() {
         {preview && (
           <div className="space-y-5">
             <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-              <dt className="text-muted">Item</dt><dd>{preview.item}</dd>
-              <dt className="text-muted">Store</dt><dd>{preview.merchant}</dd>
-              <dt className="text-muted">Paid</dt><dd className="tabular">{formatMoney(preview.price)}</dd>
-              <dt className="text-muted">Return by</dt><dd>{formatDay(addDays(preview.purchasedOn, preview.returnDays))}</dd>
-              <dt className="text-muted">Warranty to</dt><dd>{formatDay(addMonths(preview.purchasedOn, preview.warrantyMonths))}</dd>
+              {[
+                ["Item", preview.item],
+                ["Store", preview.merchant],
+                ["Paid", formatMoney(preview.price)],
+                ["Return by", formatDay(addDays(preview.purchasedOn, preview.returnDays))],
+                ["Warranty to", formatDay(addMonths(preview.purchasedOn, preview.warrantyMonths))],
+              ].map(([label, value], i) => (
+                <div key={label} className="col-span-2 grid grid-cols-subgrid animate-field-in" style={{ animationDelay: `${i * 90}ms` }}>
+                  <dt className="text-muted">{label}</dt><dd className={label === "Paid" ? "tabular" : undefined}>{value}</dd>
+                </div>
+              ))}
             </dl>
             {topAlert && (
-              <p className="flex items-start gap-2 rounded-lg bg-warn-soft p-3 text-sm text-warn">
+              <p className="flex animate-field-in items-start gap-2 rounded-lg bg-warn-soft p-3 text-sm text-warn" style={{ animationDelay: "480ms" }}>
                 <Icon name="clock" /> <span>{topAlert.title}</span>
               </p>
             )}

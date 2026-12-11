@@ -93,7 +93,7 @@ export function ClaimSheet({ purchase, reason: initialReason, onClose }: Props) 
             </p>
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
               <button type="button" onClick={copyMessage}
-                className="inline-flex h-[43px] w-full items-center justify-center gap-2 sm:w-auto rounded-md bg-shield px-4 text-white transition-colors duration-300 ease-ramp hover:bg-shield-hover">
+                className="inline-flex h-[43px] w-full items-center justify-center gap-2 sm:w-auto rounded-md bg-shield px-4 text-white transition-[color,background-color,transform] duration-300 ease-ramp active:scale-[0.98] hover:bg-shield-hover">
                 <Icon name="copy" /> Copy message
               </button>
               {sent ? (

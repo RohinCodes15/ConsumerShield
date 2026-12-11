@@ -20,7 +20,7 @@ function BentoCard({ strong, soft, href, tall, children }: CardProps) {
           <ArrowUpRight />
         </Link>
       </header>
-      <div className="absolute inset-x-6 bottom-0 top-[130px] [mask-image:linear-gradient(#000_72%,transparent)] transition-transform duration-500 ease-out-expo group-hover:-translate-y-2 sm:inset-x-8">
+      <div className="absolute inset-x-6 bottom-0 top-[130px] [mask-image:linear-gradient(#000_90%,transparent)] transition-transform duration-500 ease-out-expo group-hover:-translate-y-2 sm:inset-x-8">
         {children}
       </div>
     </article>
@@ -130,6 +130,10 @@ function MessagePreview() {
   );
 }
 
+// Cards sit in a swipeable row on small screens and in a grid from lg up.
+const ROW = "flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 lg:grid lg:gap-6 lg:overflow-visible lg:pb-0";
+const SLIDE = "w-[86%] shrink-0 snap-start sm:w-[60%] lg:w-auto";
+
 export function Platform() {
   return (
     <section id="platform" aria-labelledby="platform-heading" className="container-page scroll-mt-20 pb-28">
@@ -142,14 +146,14 @@ export function Platform() {
           <Button href="/app" variant="soft" size="md">Open the dashboard</Button>
         </div>
       </Reveal>
-      <div className="mt-12 grid gap-6 lg:grid-cols-2">
-        <Reveal><BentoCard tall href="/#scan" strong="Receipts" soft="that read themselves"><ChatAndCard /></BentoCard></Reveal>
-        <Reveal delay={0.08}><BentoCard tall href="/app" strong="Return windows" soft="counted down for you"><ReturnsWindow /></BentoCard></Reveal>
+      <div className={`${ROW} mt-12 lg:grid-cols-2`}>
+        <Reveal className={SLIDE}><BentoCard tall href="/#scan" strong="Receipts" soft="that read themselves"><ChatAndCard /></BentoCard></Reveal>
+        <Reveal delay={0.08} className={SLIDE}><BentoCard tall href="/app" strong="Return windows" soft="counted down for you"><ReturnsWindow /></BentoCard></Reveal>
       </div>
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Reveal><BentoCard href="/#watch" strong="Warranties" soft="remembered, not lost in a drawer"><WarrantyWindow /></BentoCard></Reveal>
-        <Reveal delay={0.08}><BentoCard href="/#watch" strong="Price drops" soft="worth asking about"><PriceWindow /></BentoCard></Reveal>
-        <Reveal delay={0.16}><BentoCard href="/#claims" strong="Claim help" soft="in plain words"><MessagePreview /></BentoCard></Reveal>
+      <div className={`${ROW} mt-6 lg:grid-cols-2 xl:grid-cols-3`}>
+        <Reveal className={SLIDE}><BentoCard href="/#watch" strong="Warranties" soft="remembered, not lost in a drawer"><WarrantyWindow /></BentoCard></Reveal>
+        <Reveal delay={0.08} className={SLIDE}><BentoCard href="/#watch" strong="Price drops" soft="worth asking about"><PriceWindow /></BentoCard></Reveal>
+        <Reveal delay={0.16} className={SLIDE}><BentoCard href="/#claims" strong="Claim help" soft="in plain words"><MessagePreview /></BentoCard></Reveal>
       </div>
     </section>
   );

@@ -36,11 +36,11 @@ export function LiveTicker() {
 
   return (
     <div role="region" aria-label="Demo activity"
-      className={`fixed inset-x-0 bottom-0 z-40 hidden md:block border-t border-line bg-white transition-transform duration-500 ease-ramp ${visible ? "translate-y-0" : "translate-y-full"}`}>
+      className={`fixed inset-x-0 bottom-0 z-40 hidden xl:block border-t border-line bg-white transition-transform duration-500 ease-ramp ${visible ? "translate-y-0" : "translate-y-full"}`}>
       <div className="container-page flex h-10 items-center overflow-hidden">
       <p className="flex shrink-0 items-center gap-2 border-r border-line bg-white pr-4 text-xs">
         <span className="size-1.5 rounded-full bg-shield shadow-[0_0_0_2px_#e8ecff] motion-safe:animate-pulse-dot" aria-hidden="true" />
-        Simulated counter:
+        Example numbers, not real usage:
       </p>
       <div className="relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_48px,#000_calc(100%-48px),transparent)]">
         <div className={`flex w-max ${reduce ? "" : "animate-marquee"}`}>

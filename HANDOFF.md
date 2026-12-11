@@ -46,15 +46,35 @@ Logic lives in `web/src/lib/` (dates, purchases, alerts, claim, storage, store) 
 | `eslint .`, `tsc --noEmit` | clean |
 | `npm test` (Vitest) | 15 of 15 |
 | `npm run build` | succeeds, `/` and `/app` prerendered |
-| Playwright e2e (Chromium) | 24 of 24: scan to save, bad file type, upload, header menu hover/keyboard/Escape focus return, mobile menu, ticker visibility, hero counter, recommendation picker validation and demo-recall match, alert-timing preview, sample dialog, dashboard alerts and claim flow, reload persistence, corrupt storage, no overflow at 390px, reduced motion |
+| Playwright e2e (Chromium) | 25 of 25 on the final run (the 24-test suite was run five times in a row green after fixing a flaky axe test; the 25th test was added afterwards and has run once): scan to save, bad file type, upload, header menu hover/keyboard/Escape focus return, mobile menu, ticker visibility, hero counter, recommendation picker validation and demo-recall match, alert-timing preview, sample dialog, dashboard alerts and claim flow, reload persistence, corrupt storage, no overflow at 390px, reduced motion |
 | axe (WCAG 2 A/AA) | no serious or critical violations on `/`, `/app`, claim dialog |
 | Screenshots | `screenshots/consumershield/cs-{390,768,1024,1440,1920}-*.png`; I looked at 1440 and 390 landing, scan, dashboard and claim, plus lower sections |
+
+## Motion pass
+
+Research record, with component names, URLs, repos and licences: `COMPONENT_RESEARCH.md`. **No third-party component code was copied.** All motion is original CSS in `web/src/app/globals.css` plus the already-installed `motion` package.
+
+| Goal | What changed | Where |
+| --- | --- | --- |
+| Hero | Headline blurs in word by word on load. The `h1` keeps an `aria-label`, the animated spans are `aria-hidden` | `Hero.tsx`, `animate-word-in` |
+| Scan visualization | Sweep bar as before, plus each receipt line highlights as the sweep passes. Results then fade in field by field | `ScanDemo.tsx`, `animate-row-read`, `animate-field-in` |
+| Page transitions | Each route fades in | `app/template.tsx`, `animate-page-in` |
+| Microinteractions | Press-scale on buttons; dialogs fade and scale in | `active:scale-[0.98]`, `dialog-in` |
+| Mobile | Bento cards become a snap-scroll row below `lg` instead of a ~3,000px stack | `Platform.tsx` |
+| Typography | `text-wrap: balance` on headings, `pretty` on paragraphs | `globals.css` |
+| Reduced motion | Global rule now also zeroes `animation-delay`; scan highlight skipped via `useReducedMotion` | `globals.css`, `ScanDemo.tsx` |
+
+Lighthouse (local production build, headless Chrome, mobile preset): `/` and `/app` score 100 in performance, accessibility, best practices and SEO; `/` LCP 0.9 s, CLS 0, TBT 60 ms; `/app` LCP 0.8 s, CLS 0, TBT 30 ms. The desktop preset also scores 100 on `/`. One cold first run of `/` failed with `NO_FCP` and passed on re-run.
+
+Test note: the claim-dialog axe test now waits for animations to settle (`Promise.allSettled` over `document.getAnimations()`). Without it axe sometimes measured contrast mid-fade.
 
 ## Design review
 
 Two Opus-model reviews were run (one on the earlier simplified build, one on this Ramp-structured build). Applied from the second: header made opaque, ticker relabelled "Simulated counter" and renamed "Sample notices checked", ticker hidden on small screens, the leftover corporate payment card replaced with a return alert, diagram label overlap fixed, "$0.00" lines shown as "Included", the expired vacuum warranty shown as ended, price-drop card labelled "Sample data" with a neutral chart, and one primary button per area in the header and hero.
 
-Not applied, deliberately: cutting the stat strip, bento or CTA bands to shorten the page. They are the Ramp structure this build is meant to preserve. The reviewer's other point, a long stack of cards on mobile, is unaddressed. The fixes were checked with the test suite, not re-reviewed.
+Not applied (second review), deliberately: cutting the stat strip, bento or CTA bands to shorten the page. They are the Ramp structure this build is meant to preserve. The reviewer's other point, a long stack of cards on mobile, is unaddressed. The fixes were checked with the test suite, not re-reviewed.
+
+Third Opus review (motion pass). Applied: hero primary button restored (header "Scan a receipt" demoted to dark so one blue button shows), "Demo" badge used for all dashboard rows, "Reset demo" no longer wraps, Warranties row switches to three columns at `xl` instead of `lg`, card fade starts lower so mock buttons do not look disabled, ticker relabelled "Example numbers, not real usage" and shown only from `xl` (1280px) up so it cannot cover the scan panel buttons. Not applied: deleting the ticker, which the reviewer preferred. It stays because it is part of the Ramp-inspired structure; it is labelled as example numbers.
 
 ## Limitations
 
@@ -66,4 +86,4 @@ Not applied, deliberately: cutting the stat strip, bento or CTA bands to shorten
 - **Chromium only.** No Firefox, Safari or real-device check. I did not open every 768 and 1920 capture.
 - **`DESIGN_SYSTEM.md` and `REFERENCE_AUDIT.md` still describe the Ramp study**; tokens in `globals.css` are now ConsumerShield's.
 - **Full-page screenshots** show a blank band because scroll reveals do not fire in them; viewport shots after scrolling show the sections.
-- The earlier simplified version is not kept. The original Ramp reconstruction is archived in `archive/ramp-study/`.
+- The earlier simplified version is not kept. The original Ramp reconstruction is archived in `Consumer Shield/_archive-ramp-study/`.

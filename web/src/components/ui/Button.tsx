@@ -20,7 +20,7 @@ const SIZE: Record<Size, string> = {
 type Props = ComponentProps<typeof Link> & { variant?: Variant; size?: Size };
 
 export function buttonClass(variant: Variant = "dark", size: Size = "md"): string {
-  return `inline-flex items-center justify-center rounded-md font-normal whitespace-nowrap transition-colors duration-300 ease-ramp ${VARIANT[variant]} ${SIZE[size]}`;
+  return `inline-flex items-center justify-center rounded-md font-normal whitespace-nowrap transition-[color,background-color,transform] duration-300 ease-ramp active:scale-[0.98] ${VARIANT[variant]} ${SIZE[size]}`;
 }
 
 export function Button({ variant, size, className = "", ...rest }: Props) {

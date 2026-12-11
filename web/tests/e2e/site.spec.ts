@@ -207,6 +207,13 @@ test.describe("responsive and motion", () => {
     await page.getByRole("button", { name: "Scan a sample receipt" }).click();
     await expect(page.getByRole("button", { name: "Save to my dashboard" })).toBeVisible({ timeout: 1500 });
   });
+
+  test("reduced motion shows the hero headline at once", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const lastWord = page.locator("#hero-heading span").last();
+    await expect.poll(() => lastWord.evaluate((el) => getComputedStyle(el).opacity), { timeout: 300 }).toBe("1");
+  });
 });
 
 test.describe("accessibility", () => {
@@ -224,8 +231,10 @@ test.describe("accessibility", () => {
     await page.goto("/app");
     await page.getByRole("button", { name: "Start a return" }).first().click();
     await expect(page.getByRole("dialog")).toBeVisible();
+    // The dialog fades in; axe must measure contrast on the settled state.
+    await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
     const results = await new AxeBuilder({ page }).include("dialog").withTags(["wcag2a", "wcag2aa"]).analyze();
     const bad = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-    expect(bad.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+    expect(bad.map((v) => `${v.id}: ${v.nodes[0]?.html} ${v.nodes[0]?.any[0]?.message}`)).toEqual([]);
   });
 });

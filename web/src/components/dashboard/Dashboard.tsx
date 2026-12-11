@@ -37,7 +37,7 @@ function AlertCard({ alert, first, onOpen }: { alert: Alert; first: boolean; onO
         </div>
       </div>
       <button type="button" onClick={onOpen}
-        className={`h-[43px] shrink-0 rounded-md px-4 text-sm transition-colors duration-300 ease-ramp ${first ? "bg-shield text-white hover:bg-shield-hover" : "bg-canvas hover:bg-line"}`}>
+        className={`h-[43px] shrink-0 rounded-md px-4 text-sm transition-[color,background-color,transform] duration-300 ease-ramp active:scale-[0.98] ${first ? "bg-shield text-white hover:bg-shield-hover" : "bg-canvas hover:bg-line"}`}>
         {alert.action}
       </button>
     </li>
@@ -58,7 +58,7 @@ function PurchaseRow({ purchase, today }: { purchase: Purchase; today: string })
           </span>
           <span className="flex items-center gap-3">
             {purchase.claim && <span className="rounded-full bg-canvas px-2 py-0.5 text-xs">{purchase.claim.sent ? "Claim sent" : "Claim drafted"}</span>}
-            <span className="hidden rounded-full bg-canvas px-2 py-0.5 text-xs text-muted sm:inline">{purchase.source === "demo-seed" ? "Demo" : "Sample"}</span>
+            <span className="hidden rounded-full bg-canvas px-2 py-0.5 text-xs text-muted sm:inline">Demo</span>
             <span className="tabular text-sm">{formatMoney(purchase.price)}</span>
           </span>
         </summary>
@@ -94,7 +94,7 @@ export function Dashboard() {
     <div className="space-y-12">
       <div className="flex items-center justify-between gap-3 rounded-lg bg-canvas p-3 text-sm">
         <p><strong className="font-normal">Demo data.</strong> These purchases and notices are made up and live only in this browser.</p>
-        <button type="button" onClick={resetDemo} className="w-fit underline underline-offset-4">Reset demo</button>
+        <button type="button" onClick={resetDemo} className="w-fit shrink-0 whitespace-nowrap underline underline-offset-4">Reset demo</button>
       </div>
 
       <section aria-labelledby="attention-title">

@@ -83,7 +83,7 @@ export function SiteHeader() {
 
         <div className="ml-auto flex items-center gap-2">
           <div className="hidden items-center gap-2 sm:flex">
-            <Button href="/#scan" variant="primary" size="sm">Scan a receipt</Button>
+            <Button href="/#scan" variant="dark" size="sm">Scan a receipt</Button>
             <Button href="/app" variant="soft" size="sm">Open dashboard</Button>
           </div>
           <button type="button" aria-label={mobileOpen ? "Close menu" : "Open menu"} aria-expanded={mobileOpen}
