@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { CATEGORIES, guessCategory } from "./categories";
 import type { Claim, Item, Purchase } from "./purchases";
 import type { RecallMatch } from "./recalls";
 
@@ -26,12 +27,18 @@ function isPurchase(v: unknown): v is Purchase {
   );
 }
 
+/** Fills in fields that older saved receipts don't have. */
+function upgrade(p: Purchase): Purchase {
+  const category = p.category && p.category in CATEGORIES ? p.category : guessCategory(p.merchant, p.items.map((i) => i.name).join("\n"));
+  return { ...p, category, total: typeof p.total === "number" ? p.total : null };
+}
+
 /** Reads saved purchases. Anything missing or unreadable starts an empty list. */
 export function parseStored(raw: string | null): Purchase[] {
   if (raw === null) return [];
   try {
     const data: unknown = JSON.parse(raw);
-    if (Array.isArray(data)) return data.filter(isPurchase);
+    if (Array.isArray(data)) return data.filter(isPurchase).map(upgrade);
   } catch {
     // fall through
   }
@@ -79,7 +86,12 @@ export function usePurchases(): { purchases: Purchase[]; ready: boolean } {
 
 const update = (id: string, change: (p: Purchase) => Purchase) => write(read().map((p) => (p.id === id ? change(p) : p)));
 
-export const addPurchase = (p: Purchase) => write([p, ...read().filter((x) => x.id !== p.id)]);
+const newestFirst = (list: Purchase[]) => [...list].sort((a, b) => b.purchasedOn.localeCompare(a.purchasedOn));
+
+export const addPurchase = (p: Purchase) => write(newestFirst([p, ...read().filter((x) => x.id !== p.id)]));
+export const updatePurchase = (id: string, change: Partial<Purchase>) => write(newestFirst(read().map((p) => (p.id === id ? { ...p, ...change } : p))));
+export const addExamples = (list: Purchase[]) => write(newestFirst([...read().filter((p) => !p.example), ...list]));
+export const removeExamples = () => write(read().filter((p) => !p.example));
 export const removePurchase = (id: string) => write(read().filter((p) => p.id !== id));
 export const clearAll = () => write([]);
 export const setClaim = (id: string, claim: Claim) => update(id, (p) => ({ ...p, claim }));

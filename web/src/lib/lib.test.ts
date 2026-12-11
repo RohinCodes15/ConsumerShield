@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { deriveAlerts } from "./alerts";
+import { guessCategory } from "./categories";
+import { toCsv } from "./csv";
+import { exampleHistory } from "./examples";
+import { fuelStats, itemKey, monthlyTotals, restockList, storeHabits, upcomingCheckups } from "./insights";
 import { draftClaim } from "./claim";
 import { addDays, addMonths, daysBetween } from "./dates";
 import type { Purchase } from "./purchases";
 import { findDate, isPaymentLine, parseReceipt, scrubCardNumbers } from "./receipt";
-import { keywords, mentionsAll, productName, type RecallMatch } from "./recalls";
+import { isFood, keywords, mentionsAll, productName, type RecallMatch } from "./recalls";
 import { parseStored } from "./store";
 
 const TODAY = "2026-12-11";
@@ -44,7 +48,7 @@ APPROVED  APPR# 51A9C2
 CHANGE DUE                             0.00`;
 
 const purchase = (over: Partial<Purchase> = {}): Purchase => ({
-  id: "p1", merchant: "Shop", purchasedOn: TODAY, total: 20,
+  id: "p1", merchant: "Shop", purchasedOn: TODAY, category: "shopping", total: 20,
   items: [{ id: "i1", name: "Test Lamp", price: 20 }],
   returnDays: 30, recalls: {}, checkedOn: TODAY, ...over,
 });
@@ -118,6 +122,7 @@ describe("recall matching", () => {
   it("uses only the product name from an FDA description", () => {
     expect(productName("PUMPKIN SPICE NO BAKE COOKIE NET WT 3.5 oz. INGREDIENTS: WHOLE GRAIN OATS, MILK")).toBe("PUMPKIN SPICE NO BAKE COOKIE");
     expect(productName("Great Value Organic Blueberries, Net Wt 10 OZ")).toBe("Great Value Organic Blueberries");
+    expect(productName("--- Shell Eggs; Brown; Various sizes")).toBe("Shell Eggs");
   });
 });
 
@@ -161,5 +166,127 @@ describe("storage", () => {
     expect(parseStored("{not json")).toEqual([]);
     expect(parseStored('[{"id":1}]')).toEqual([]);
     expect(parseStored(JSON.stringify([purchase()]))).toHaveLength(1);
+  });
+});
+
+// As read from the dental and gas sample receipts, including the reader's take on masked card numbers.
+const DENTAL = `BRIGHT SMILE DENTAL
+Ana Ruiz, DDS
+220 Oak Ave, Springfield
+Date of service 12/02/2026
+D1110 ADULT CLEANING               120.00
+D0274 BITEWING X-RAYS               65.00
+D0120 PERIODIC EXAM                 55.00
+TOTAL CHARGES                       240.00
+INSURANCE PAID                      168.00
+PATIENT PAID                         72.00
+VISA dhkkkkkkxxxx*x4827]             72.00
+APPROVED AUTH 774120
+NEXT CLEANING IN 6 MONTHS`;
+
+const GAS = `SHELL
+4411 Route 9, Springfield
+12/09/2026 07:58 AM
+PUMP # 04
+REGULAR UNLEADED
+10.532 GAL @ 3.459 /GAL
+FUEL TOTAL                           36.43
+TOTAL                                36.43
+DEBIT                                36.43
+CARD Kx kkhkkkkxkk*x7782
+AUTH 551203`;
+
+describe("different kinds of receipts", () => {
+  it("reads a dental bill: procedures, what insurance paid, and what you paid", () => {
+    const r = parseReceipt(DENTAL);
+    expect(r.category).toBe("medical");
+    expect(r.items.map((i) => i.name)).toEqual(["Adult Cleaning", "Bitewing X-Rays", "Periodic Exam"]);
+    expect(r.insurancePaid).toBe(168);
+    expect(r.total).toBe(72);
+    expect(JSON.stringify(r)).not.toMatch(/4827|774120/);
+  });
+
+  it("reads a gas receipt: gallons, price per gallon and the grade", () => {
+    const r = parseReceipt(GAS);
+    expect(r.category).toBe("fuel");
+    expect(r.fuel).toEqual({ gallons: 10.532, pricePerGallon: 3.459 });
+    expect(r.items).toEqual([{ name: "Regular Unleaded", price: 36.43 }]);
+    expect(r.removedLines).toBe(3);
+  });
+
+  it("sorts receipts into categories", () => {
+    expect(parseReceipt(SAMPLE).category).toBe("groceries");
+    expect(guessCategory("Luigi's Pizzeria", "Server: Amy\nTable 4")).toBe("dining");
+    expect(guessCategory("City Center Parking", "")).toBe("travel");
+    expect(guessCategory("Valley Electric", "Electric service 412 kWh")).toBe("utilities");
+    expect(guessCategory("Acme Auto Insurance", "Policy number 55")).toBe("insurance");
+    expect(guessCategory("Gadget Hut", "USB Cable")).toBe("shopping");
+  });
+});
+
+describe("insights from many receipts", () => {
+  const history = exampleHistory(TODAY);
+
+  it("treats the same product on different receipts as one item", () => {
+    expect(itemKey("WHOLE MILK 1 GAL")).toBe(itemKey("Whole Milk"));
+  });
+
+  it("predicts when weekly items are due and spots a cheaper store", () => {
+    const list = restockList(history, TODAY);
+    const milk = list.find((r) => r.key === "whole milk");
+    expect(milk?.everyDays).toBeGreaterThanOrEqual(6);
+    expect(milk?.everyDays).toBeLessThanOrEqual(7);
+    expect(milk?.usualStore).toBe("Northgate Market");
+    expect(milk?.cheaper).toEqual({ store: "Valley Foods", price: 3.29 });
+    expect(list.find((r) => r.key.includes("unleaded"))).toBeUndefined(); // gas isn't a shopping item
+  });
+
+  it("learns your usual order and how often you visit", () => {
+    const pizza = storeHabits(history).find((h) => h.store === "Luigi's Pizzeria");
+    expect(pizza?.everyDays).toBe(14);
+    expect(pizza?.usual).toEqual(expect.arrayContaining(["Large Pepperoni Pizza", "Garlic Knots"]));
+  });
+
+  it("knows a dental cleaning is due about six months later", () => {
+    const [dental] = upcomingCheckups(history, TODAY);
+    expect(dental.kind).toBe("dental checkup");
+    expect(dental.daysUntil).toBe(14);
+  });
+
+  it("works out gas habits", () => {
+    const gas = fuelStats(history);
+    expect(gas?.fillUps).toBe(9);
+    expect(gas?.everyDays).toBe(9);
+  });
+
+  it("totals spending per month, oldest first", () => {
+    const months = monthlyTotals(history, TODAY, 6);
+    expect(months.map((m) => m.month)).toEqual(["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"]);
+    expect(months[5].total).toBeGreaterThan(0);
+  });
+
+  it("raises restock, checkup and claim alerts alongside recalls", () => {
+    const kinds = new Set(deriveAlerts(history, TODAY).map((a) => a.kind));
+    expect(kinds).toEqual(new Set(["restock", "checkup", "claim"]));
+  });
+
+  it("exports a spreadsheet with commas and quotes escaped", () => {
+    const csv = toCsv([purchase({ merchant: 'Joe\'s "Best", Inc' })]);
+    expect(csv.split("\n")[0]).toMatch(/^Date,Store,Category,Total/);
+    expect(csv).toContain('"Joe\'s ""Best"", Inc"');
+  });
+});
+
+describe("recall precision", () => {
+  it("treats groceries as food, so they're only checked against FDA food recalls", () => {
+    for (const f of ["Large Eggs 12ct", "Whole Milk 1 Gal", "Organic Blueberries", "Ground Coffee 12oz"]) expect(isFood(f), f).toBe(true);
+    for (const p of ["Dreo Space Heater", "Extension Cord 6ft", "Kids Bike Helmet"]) expect(isFood(p), p).toBe(false);
+  });
+
+  it("shows one recall alert per product, however many receipts it's on", () => {
+    const eggs = (id: string, date: string) => purchase({ id, purchasedOn: date, items: [{ id: "e", name: "Large Eggs 12ct", price: 3 }], recalls: { e: [recall] } });
+    const alerts = deriveAlerts([eggs("a", "2026-11-01"), eggs("b", "2026-12-01"), eggs("c", "2026-10-01")], TODAY).filter((a) => a.kind === "recall");
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0].purchaseId).toBe("b");
   });
 });

@@ -1,13 +1,23 @@
-import { Button } from "@/components/Button";
+import Link from "next/link";
+import { LoadExamplesButton } from "@/components/LoadExamplesButton";
 import { Icon, type IconName } from "@/components/Icon";
 import { Scanner } from "@/components/Scanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 
 const STEPS = [
-  { title: "Scan a receipt", text: "Take a photo. The store, date and items are read on your phone, and card details are thrown away." },
-  { title: "We check every item", text: "Each item is looked up in the official U.S. recall lists: CPSC for household products, FDA for food." },
-  { title: "We keep watching", text: "Saved receipts are checked again for new recalls. If one matches, you get clear steps and a message for the store." },
+  { title: "Scan any receipt", text: "Take a photo. The store, date, items and prices are read on your phone, and card details are thrown away." },
+  { title: "It's sorted for you", text: "Each receipt is filed as groceries, medical, gas, dining and more, so the right features kick in." },
+  { title: "It keeps working", text: "Products are watched for recalls, habits turn into shopping lists, and bills are tracked until you're paid back." },
+];
+
+const FEATURES: { icon: IconName; title: string; text: string; href: string }[] = [
+  { icon: "alert", title: "Safety recalls", text: "Every product and food item is checked against official CPSC and FDA recalls, and re-checked every day.", href: "/app" },
+  { icon: "cart", title: "Your next trip, planned", text: "It learns how often you buy things and builds your list before you run out, with cheaper stores flagged.", href: "/app/plan" },
+  { icon: "chart", title: "Where the money goes", text: "Spending by month, category and place, from receipts you already have.", href: "/app/spending" },
+  { icon: "file", title: "Claims and taxes", text: "Dental and medical bills are tracked until insurance, an HSA or an FSA pays you back. Export it all for tax time.", href: "/app/taxes" },
+  { icon: "calendar", title: "Appointments and habits", text: "Know when your next dental cleaning is due, your usual order, and how often you fill up the tank.", href: "/app/plan" },
+  { icon: "clock", title: "Return windows", text: "A heads-up before the last day to take something back.", href: "/app" },
 ];
 
 const PRIVACY: { icon: IconName; title: string; text: string }[] = [
@@ -23,18 +33,33 @@ export default function Home() {
       <main id="main">
         <section aria-labelledby="hero-heading" className="container-page pt-14 sm:pt-20">
           <h1 id="hero-heading" className="max-w-3xl animate-rise text-[40px] leading-[44px] tracking-[-0.03em] sm:text-display sm:leading-[68px]">
-            Is anything you bought recalled?
+            Every receipt, working for you.
           </h1>
           <p className="mt-5 max-w-2xl animate-rise text-lg text-muted [animation-delay:80ms] sm:text-xl">
-            Most recalled products are never returned, because the people who own them never hear about it. Scan a receipt and ConsumerShield checks every item against official recall lists, then keeps watching.
+            Scan any receipt: groceries, the dentist, gas, dinner out. ConsumerShield checks what you bought for safety recalls, plans your next shopping trip, shows where your money goes, and keeps medical bills ready to claim.
           </p>
           <div id="scan" className="mt-10 scroll-mt-24 animate-rise [animation-delay:160ms]">
             <Scanner />
           </div>
         </section>
 
+        <section aria-labelledby="features-heading" className="container-page pt-24">
+          <h2 id="features-heading" className="text-h2-md">One place for every receipt</h2>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f) => (
+              <li key={f.title}>
+                <Link href={f.href} className="block h-full rounded-xl border border-line p-6 hover:border-line-strong hover:bg-canvas/40">
+                  <span className="text-shield"><Icon name={f.icon} size={22} /></span>
+                  <h3 className="mt-4 text-lg">{f.title}</h3>
+                  <p className="mt-1 text-sm text-muted">{f.text}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section aria-labelledby="why-heading" className="container-page pt-24">
-          <h2 id="why-heading" className="text-h2-md">Why this matters</h2>
+          <h2 id="why-heading" className="text-h2-md">Why recalls matter</h2>
           <div className="mt-8 grid gap-4 md:grid-cols-2">
             <figure className="rounded-xl bg-canvas p-6">
               <p className="text-display leading-none tracking-[-0.03em] text-shield">33%</p>
@@ -81,10 +106,10 @@ export default function Home() {
         <section aria-labelledby="cta-heading" className="container-page pt-24">
           <div className="flex flex-col items-start gap-6 rounded-2xl bg-ink p-8 text-white sm:p-12 md:flex-row md:items-center md:justify-between">
             <div>
-              <h2 id="cta-heading" className="text-h2-md">Check your last few receipts.</h2>
-              <p className="mt-2 max-w-lg text-white/70">It takes under a minute, and it could keep someone in your home safe.</p>
+              <h2 id="cta-heading" className="text-h2-md">See it with three months of receipts.</h2>
+              <p className="mt-2 max-w-lg text-white/70">Load example receipts and explore the shopping plan, spending, claims and recall checks.</p>
             </div>
-            <Button href="/#scan" variant="light" size="lg">Scan a receipt</Button>
+            <LoadExamplesButton />
           </div>
         </section>
       </main>
