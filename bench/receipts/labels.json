@@ -1,0 +1,842 @@
+[
+ {
+  "id": "r01-clean-hd",
+  "variant": "clean-hd",
+  "merchant": "TARGET",
+  "date": "2026-11-14",
+  "dateText": "11/14/2026",
+  "items": [
+   {
+    "name": "NINJA AIR FRYER AF101",
+    "quantity": 1,
+    "totalCents": 9999,
+    "unitCents": 9999,
+    "model": "AF101"
+   },
+   {
+    "name": "TENT 4P TRAIL",
+    "quantity": 1,
+    "totalCents": 15900,
+    "unitCents": 15900,
+    "model": null
+   }
+  ],
+  "subtotalCents": 25899,
+  "discountCents": 0,
+  "taxCents": 1813,
+  "totalCents": 27712,
+  "printedReturnDays": 30
+ },
+ {
+  "id": "r02-clean",
+  "variant": "clean",
+  "merchant": "BEST BUY",
+  "date": "2026-10-03",
+  "dateText": "2026-10-03",
+  "items": [
+   {
+    "name": "DREO HTR SPC 1500W DR-HSH015",
+    "quantity": 2,
+    "totalCents": 11998,
+    "unitCents": 5999,
+    "model": "DR-HSH015"
+   },
+   {
+    "name": "HDPHNS WRLS BT NC",
+    "quantity": 2,
+    "totalCents": 13800,
+    "unitCents": 6900,
+    "model": null
+   },
+   {
+    "name": "WHT T-SHIRT 3PK",
+    "quantity": 1,
+    "totalCents": 1999,
+    "unitCents": 1999,
+    "model": null
+   }
+  ],
+  "subtotalCents": 27797,
+  "discountCents": 500,
+  "taxCents": 1911,
+  "totalCents": 29208,
+  "printedReturnDays": null
+ },
+ {
+  "id": "r03-soft-blur",
+  "variant": "soft-blur",
+  "merchant": "WALMART",
+  "date": "2026-12-02",
+  "dateText": "Dec 2, 2026",
+  "items": [
+   {
+    "name": "WATER BTL 32OZ SS",
+    "quantity": 1,
+    "totalCents": 2100,
+    "unitCents": 2100,
+    "model": null
+   },
+   {
+    "name": "SPK BT PRTBL SONY SRS-XB13",
+    "quantity": 1,
+    "totalCents": 4999,
+    "unitCents": 4999,
+    "model": "SRS-XB13"
+   },
+   {
+    "name": "ORG MILK 1GAL",
+    "quantity": 1,
+    "totalCents": 549,
+    "unitCents": 549,
+    "model": null
+   },
+   {
+    "name": "CRIB MTRSS FIRM",
+    "quantity": 1,
+    "totalCents": 12900,
+    "unitCents": 12900,
+    "model": null
+   }
+  ],
+  "subtotalCents": 20548,
+  "discountCents": 0,
+  "taxCents": 1438,
+  "totalCents": 21986,
+  "printedReturnDays": null
+ },
+ {
+  "id": "r04-rotated",
+  "variant": "rotated",
+  "merchant": "QuickMart",
+  "date": "2026-09-21",
+  "dateText": "09/21/26",
+  "items": [
+   {
+    "name": "PEANUT BUTTER 16OZ",
+    "quantity": 1,
+    "totalCents": 379,
+    "unitCents": 379,
+    "model": null
+   },
+   {
+    "name": "HDPHNS WRLS BT NC",
+    "quantity": 1,
+    "totalCents": 6900,
+    "unitCents": 6900,
+    "model": null
+   }
+  ],
+  "subtotalCents": 7279,
+  "discountCents": 0,
+  "taxCents": 510,
+  "totalCents": 7789,
+  "printedReturnDays": 30
+ },
+ {
+  "id": "r05-low-contrast",
+  "variant": "low-contrast",
+  "merchant": "Hearth & Co.",
+  "date": "2026-08-30",
+  "dateText": "30 Aug 2026",
+  "items": [
+   {
+    "name": "KTL 1.7L SS",
+    "quantity": 1,
+    "totalCents": 3499,
+    "unitCents": 3499,
+    "model": null
+   },
+   {
+    "name": "LED LMP DESK",
+    "quantity": 2,
+    "totalCents": 4998,
+    "unitCents": 2499,
+    "model": null
+   },
+   {
+    "name": "HDPHNS WRLS BT NC",
+    "quantity": 1,
+    "totalCents": 6900,
+    "unitCents": 6900,
+    "model": null
+   }
+  ],
+  "subtotalCents": 15397,
+  "discountCents": 0,
+  "taxCents": 1078,
+  "totalCents": 16475,
+  "printedReturnDays": null
+ },
+ {
+  "id": "r06-heavy-blur",
+  "variant": "heavy-blur",
+  "merchant": "Summit Supply",
+  "date": "2026-12-09",
+  "dateText": "12/09/2026",
+  "items": [
+   {
+    "name": "INSTANT POT DUO 6QT IP-DUO60",
+    "quantity": 2,
+    "totalCents": 17990,
+    "unitCents": 8995,
+    "model": "IP-DUO60"
+   },
+   {
+    "name": "PEANUT BUTTER 16OZ",
+    "quantity": 1,
+    "totalCents": 379,
+    "unitCents": 379,
+    "model": null
+   },
+   {
+    "name": "SPK BT PRTBL SONY SRS-XB13",
+    "quantity": 1,
+    "totalCents": 4999,
+    "unitCents": 4999,
+    "model": "SRS-XB13"
+   },
+   {
+    "name": "KTL 1.7L SS",
+    "quantity": 2,
+    "totalCents": 6998,
+    "unitCents": 3499,
+    "model": null
+   }
+  ],
+  "subtotalCents": 30366,
+  "discountCents": 500,
+  "taxCents": 2091,
+  "totalCents": 31957,
+  "printedReturnDays": null
+ },
+ {
+  "id": "r07-clean-hd",
+  "variant": "clean-hd",
+  "merchant": "COSTCO WHOLESALE",
+  "date": "2026-11-14",
+  "dateText": "11/14/2026",
+  "items": [
+   {
+    "name": "CRIB MTRSS FIRM",
+    "quantity": 1,
+    "totalCents": 12900,
+    "unitCents": 12900,
+    "model": null
+   },
+   {
+    "name": "TENT 4P TRAIL",
+    "quantity": 1,
+    "totalCents": 15900,
+    "unitCents": 15900,
+    "model": null
+   }
+  ],
+  "subtotalCents": 28800,
+  "discountCents": 0,
+  "taxCents": 2016,
+  "totalCents": 30816,
+  "printedReturnDays": 30
+ },
+ {
+  "id": "r08-clean",
+  "variant": "clean",
+  "merchant": "DemoMart",
+  "date": "2026-10-03",
+  "dateText": "2026-10-03",
+  "items": [
+   {
+    "name": "WHT T-SHIRT 3PK",
+    "quantity": 1,
+    "totalCents": 1999,
+    "unitCents": 1999,
+    "model": null
+   },
+   {
+    "name": "USB-C CBL 6FT",
+    "quantity": 1,
+    "totalCents": 1249,
+    "unitCents": 1249,
+    "model": null
+   },
+   {
+    "name": "CRIB MTRSS FIRM",
+    "quantity": 2,
+    "totalCents": 25800,
+    "unitCents": 12900,
+    "model": null
+   }
+  ],
+  "subtotalCents": 29048,
+  "discountCents": 0,
+  "taxCents": 2033,
+  "totalCents": 31081,
+  "printedReturnDays": null
+ },
+ {
+  "id": "r09-soft-blur",
+  "variant": "soft-blur",
+  "merchant": "Apple Store",
+  "date": "2026-12-02",
+  "dateText": "Dec 2, 2026",
+  "items": [
+   {
+    "name": "HDPHNS WRLS BT NC",
+    "quantity": 1,
+    "totalCents": 6900,
+    "unitCents": 6900,
+    "model": null
+   },
+   {
+    "name": "CRIB MTRSS FIRM",
+    "quantity": 2,
+    "totalCents": 25800,
+    "unitCents": 12900,
+    "model": null
+   },
+   {
+    "name": "WHT T-SHIRT 3PK",
+    "quantity": 1,
+    "totalCents": 1999,
+    "unitCents": 1999,
+    "model": null
+   },
+   {
+    "name": "WATER BTL 32OZ SS",
+    "quantity": 1,
+    "totalCents": 2100,
+    "unitCents": 2100,
+    "model": null
+   }
+  ],
+  "subtotalCents": 36799,
+  "discountCents": 0,
+  "taxCents": 2576,
+  "totalCents": 39375,
+  "printedReturnDays": null
+ },
+ {
+  "id": "r10-rotated",
+  "variant": "rotated",
+  "merchant": "Northline Outfitters",
+  "date": "2026-09-21",
+  "dateText": "09/21/26",
+  "items": [
+   {
+    "name": "CRIB MTRSS FIRM",
+    "quantity": 2,
+    "totalCents": 25800,
+    "unitCents": 12900,
+    "model": null
+   },
+   {
+    "name": "PEANUT BUTTER 16OZ",
+    "quantity": 1,
+    "totalCents": 379,
+    "unitCents": 379,
+    "model": null
+   }
+  ],
+  "subtotalCents": 26179,
+  "discountCents": 500,
+  "taxCents": 1798,
+  "totalCents": 27477,
+  "printedReturnDays": 30
+ },
+ {
+  "id": "r11-low-contrast",
+  "variant": "low-contrast",
+  "merchant": "TARGET",
+  "date": "2026-08-30",
+  "dateText": "30 Aug 2026",
+  "items": [
+   {
+    "name": "ROOMBA VAC RBT 694",
+    "quantity": 1,
+    "totalCents": 17900,
+    "unitCents": 17900,
+    "model": null
+   },
+   {
+    "name": "DREO HTR SPC 1500W DR-HSH015",
+    "quantity": 2,
+    "totalCents": 11998,
+    "unitCents": 5999,
+    "model": "DR-HSH015"
+   },
+   {
+    "name": "LED LMP DESK",
+    "quantity": 1,
+    "totalCents": 2499,
+    "unitCents": 2499,
+    "model": null
+   }
+  ],
+  "subtotalCents": 32397,
+  "discountCents": 0,
+  "taxCents": 2268,
+  "totalCents": 34665,
+  "printedReturnDays": null
+ },
+ {
+  "id": "r12-heavy-blur",
+  "variant": "heavy-blur",
+  "merchant": "BEST BUY",
+  "date": "2026-12-09",
+  "dateText": "12/09/2026",
+  "items": [
+   {
+    "name": "LED LMP DESK",
+    "quantity": 1,
+    "totalCents": 2499,
+    "unitCents": 2499,
+    "model": null
+   },
+   {
+    "name": "TENT 4P TRAIL",
+    "quantity": 1,
+    "totalCents": 15900,
+    "unitCents": 15900,
+    "model": null
+   },
+   {
+    "name": "USB-C CBL 6FT",
+    "quantity": 1,
+    "totalCents": 1249,
+    "unitCents": 1249,
+    "model": null
+   },
+   {
+    "name": "ORG MILK 1GAL",
+    "quantity": 1,
+    "totalCents": 549,
+    "unitCents": 549,
+    "model": null
+   }
+  ],
+  "subtotalCents": 20197,
+  "discountCents": 0,
+  "taxCents": 1414,
+  "totalCents": 21611,
+  "printedReturnDays": null
+ },
+ {
+  "id": "r13-clean-hd",
+  "variant": "clean-hd",
+  "merchant": "WALMART",
+  "date": "2026-11-14",
+  "dateText": "11/14/2026",
+  "items": [
+   {
+    "name": "BATT AA 24CT",
+    "quantity": 1,
+    "totalCents": 1497,
+    "unitCents": 1497,
+    "model": null
+   },
+   {
+    "name": "WATER BTL 32OZ SS",
+    "quantity": 1,
+    "totalCents": 2100,
+    "unitCents": 2100,
+    "model": null
+   }
+  ],
+  "subtotalCents": 3597,
+  "discountCents": 0,
+  "taxCents": 252,
+  "totalCents": 3849,
+  "printedReturnDays": 30
+ },
+ {
+  "id": "r14-clean",
+  "variant": "clean",
+  "merchant": "QuickMart",
+  "date": "2026-10-03",
+  "dateText": "2026-10-03",
+  "items": [
+   {
+    "name": "ROOMBA VAC RBT 694",
+    "quantity": 1,
+    "totalCents": 17900,
+    "unitCents": 17900,
+    "model": null
+   },
+   {
+    "name": "USB-C CBL 6FT",
+    "quantity": 1,
+    "totalCents": 1249,
+    "unitCents": 1249,
+    "model": null
+   },
+   {
+    "name": "WATER BTL 32OZ SS",
+    "quantity": 2,
+    "totalCents": 4200,
+    "unitCents": 2100,
+    "model": null
+   }
+  ],
+  "subtotalCents": 23349,
+  "discountCents": 500,
+  "taxCents": 1599,
+  "totalCents": 24448,
+  "printedReturnDays": null
+ },
+ {
+  "id": "r15-soft-blur",
+  "variant": "soft-blur",
+  "merchant": "Hearth & Co.",
+  "date": "2026-12-02",
+  "dateText": "Dec 2, 2026",
+  "items": [
+   {
+    "name": "USB-C CBL 6FT",
+    "quantity": 1,
+    "totalCents": 1249,
+    "unitCents": 1249,
+    "model": null
+   },
+   {
+    "name": "HDPHNS WRLS BT NC",
+    "quantity": 1,
+    "totalCents": 6900,
+    "unitCents": 6900,
+    "model": null
+   },
+   {
+    "name": "LED LMP DESK",
+    "quantity": 1,
+    "totalCents": 2499,
+    "unitCents": 2499,
+    "model": null
+   },
+   {
+    "name": "ROOMBA VAC RBT 694",
+    "quantity": 1,
+    "totalCents": 17900,
+    "unitCents": 17900,
+    "model": null
+   }
+  ],
+  "subtotalCents": 28548,
+  "discountCents": 0,
+  "taxCents": 1998,
+  "totalCents": 30546,
+  "printedReturnDays": null
+ },
+ {
+  "id": "r16-rotated",
+  "variant": "rotated",
+  "merchant": "Summit Supply",
+  "date": "2026-09-21",
+  "dateText": "09/21/26",
+  "items": [
+   {
+    "name": "WHT T-SHIRT 3PK",
+    "quantity": 1,
+    "totalCents": 1999,
+    "unitCents": 1999,
+    "model": null
+   },
+   {
+    "name": "ROOMBA VAC RBT 694",
+    "quantity": 1,
+    "totalCents": 17900,
+    "unitCents": 17900,
+    "model": null
+   }
+  ],
+  "subtotalCents": 19899,
+  "discountCents": 0,
+  "taxCents": 1393,
+  "totalCents": 21292,
+  "printedReturnDays": 30
+ },
+ {
+  "id": "r17-low-contrast",
+  "variant": "low-contrast",
+  "merchant": "COSTCO WHOLESALE",
+  "date": "2026-08-30",
+  "dateText": "30 Aug 2026",
+  "items": [
+   {
+    "name": "KEURIG K-MINI K-MINI",
+    "quantity": 1,
+    "totalCents": 7999,
+    "unitCents": 7999,
+    "model": null
+   },
+   {
+    "name": "BLNDR 700W",
+    "quantity": 1,
+    "totalCents": 4450,
+    "unitCents": 4450,
+    "model": null
+   },
+   {
+    "name": "ORG MILK 1GAL",
+    "quantity": 1,
+    "totalCents": 549,
+    "unitCents": 549,
+    "model": null
+   }
+  ],
+  "subtotalCents": 12998,
+  "discountCents": 0,
+  "taxCents": 910,
+  "totalCents": 13908,
+  "printedReturnDays": null
+ },
+ {
+  "id": "r18-heavy-blur",
+  "variant": "heavy-blur",
+  "merchant": "DemoMart",
+  "date": "2026-12-09",
+  "dateText": "12/09/2026",
+  "items": [
+   {
+    "name": "KTL 1.7L SS",
+    "quantity": 1,
+    "totalCents": 3499,
+    "unitCents": 3499,
+    "model": null
+   },
+   {
+    "name": "ORG MILK 1GAL",
+    "quantity": 1,
+    "totalCents": 549,
+    "unitCents": 549,
+    "model": null
+   },
+   {
+    "name": "SPK BT PRTBL SONY SRS-XB13",
+    "quantity": 1,
+    "totalCents": 4999,
+    "unitCents": 4999,
+    "model": "SRS-XB13"
+   },
+   {
+    "name": "BATT AA 24CT",
+    "quantity": 1,
+    "totalCents": 1497,
+    "unitCents": 1497,
+    "model": null
+   }
+  ],
+  "subtotalCents": 10544,
+  "discountCents": 500,
+  "taxCents": 703,
+  "totalCents": 10747,
+  "printedReturnDays": null
+ },
+ {
+  "id": "r19-clean-hd",
+  "variant": "clean-hd",
+  "merchant": "Apple Store",
+  "date": "2026-11-14",
+  "dateText": "11/14/2026",
+  "items": [
+   {
+    "name": "CRIB MTRSS FIRM",
+    "quantity": 1,
+    "totalCents": 12900,
+    "unitCents": 12900,
+    "model": null
+   },
+   {
+    "name": "KTL 1.7L SS",
+    "quantity": 1,
+    "totalCents": 3499,
+    "unitCents": 3499,
+    "model": null
+   }
+  ],
+  "subtotalCents": 16399,
+  "discountCents": 0,
+  "taxCents": 1148,
+  "totalCents": 17547,
+  "printedReturnDays": 30
+ },
+ {
+  "id": "r20-clean",
+  "variant": "clean",
+  "merchant": "Northline Outfitters",
+  "date": "2026-10-03",
+  "dateText": "2026-10-03",
+  "items": [
+   {
+    "name": "CRIB MTRSS FIRM",
+    "quantity": 1,
+    "totalCents": 12900,
+    "unitCents": 12900,
+    "model": null
+   },
+   {
+    "name": "HDPHNS WRLS BT NC",
+    "quantity": 1,
+    "totalCents": 6900,
+    "unitCents": 6900,
+    "model": null
+   },
+   {
+    "name": "DREO HTR SPC 1500W DR-HSH015",
+    "quantity": 1,
+    "totalCents": 5999,
+    "unitCents": 5999,
+    "model": "DR-HSH015"
+   }
+  ],
+  "subtotalCents": 25799,
+  "discountCents": 0,
+  "taxCents": 1806,
+  "totalCents": 27605,
+  "printedReturnDays": null
+ },
+ {
+  "id": "r21-soft-blur",
+  "variant": "soft-blur",
+  "merchant": "TARGET",
+  "date": "2026-12-02",
+  "dateText": "Dec 2, 2026",
+  "items": [
+   {
+    "name": "TENT 4P TRAIL",
+    "quantity": 1,
+    "totalCents": 15900,
+    "unitCents": 15900,
+    "model": null
+   },
+   {
+    "name": "ROOMBA VAC RBT 694",
+    "quantity": 1,
+    "totalCents": 17900,
+    "unitCents": 17900,
+    "model": null
+   },
+   {
+    "name": "USB-C CBL 6FT",
+    "quantity": 1,
+    "totalCents": 1249,
+    "unitCents": 1249,
+    "model": null
+   },
+   {
+    "name": "BATT AA 24CT",
+    "quantity": 2,
+    "totalCents": 2994,
+    "unitCents": 1497,
+    "model": null
+   }
+  ],
+  "subtotalCents": 38043,
+  "discountCents": 0,
+  "taxCents": 2663,
+  "totalCents": 40706,
+  "printedReturnDays": null
+ },
+ {
+  "id": "r22-rotated",
+  "variant": "rotated",
+  "merchant": "BEST BUY",
+  "date": "2026-09-21",
+  "dateText": "09/21/26",
+  "items": [
+   {
+    "name": "HDPHNS WRLS BT NC",
+    "quantity": 1,
+    "totalCents": 6900,
+    "unitCents": 6900,
+    "model": null
+   },
+   {
+    "name": "NINJA AIR FRYER AF101",
+    "quantity": 1,
+    "totalCents": 9999,
+    "unitCents": 9999,
+    "model": "AF101"
+   }
+  ],
+  "subtotalCents": 16899,
+  "discountCents": 500,
+  "taxCents": 1148,
+  "totalCents": 17547,
+  "printedReturnDays": 30
+ },
+ {
+  "id": "r23-low-contrast",
+  "variant": "low-contrast",
+  "merchant": "WALMART",
+  "date": "2026-08-30",
+  "dateText": "30 Aug 2026",
+  "items": [
+   {
+    "name": "TENT 4P TRAIL",
+    "quantity": 1,
+    "totalCents": 15900,
+    "unitCents": 15900,
+    "model": null
+   },
+   {
+    "name": "BATT AA 24CT",
+    "quantity": 1,
+    "totalCents": 1497,
+    "unitCents": 1497,
+    "model": null
+   },
+   {
+    "name": "CRIB MTRSS FIRM",
+    "quantity": 2,
+    "totalCents": 25800,
+    "unitCents": 12900,
+    "model": null
+   }
+  ],
+  "subtotalCents": 43197,
+  "discountCents": 0,
+  "taxCents": 3024,
+  "totalCents": 46221,
+  "printedReturnDays": null
+ },
+ {
+  "id": "r24-heavy-blur",
+  "variant": "heavy-blur",
+  "merchant": "QuickMart",
+  "date": "2026-12-09",
+  "dateText": "12/09/2026",
+  "items": [
+   {
+    "name": "DREO HTR SPC 1500W DR-HSH015",
+    "quantity": 2,
+    "totalCents": 11998,
+    "unitCents": 5999,
+    "model": "DR-HSH015"
+   },
+   {
+    "name": "KTL 1.7L SS",
+    "quantity": 1,
+    "totalCents": 3499,
+    "unitCents": 3499,
+    "model": null
+   },
+   {
+    "name": "NINJA AIR FRYER AF101",
+    "quantity": 1,
+    "totalCents": 9999,
+    "unitCents": 9999,
+    "model": "AF101"
+   },
+   {
+    "name": "BATT AA 24CT",
+    "quantity": 1,
+    "totalCents": 1497,
+    "unitCents": 1497,
+    "model": null
+   }
+  ],
+  "subtotalCents": 26993,
+  "discountCents": 0,
+  "taxCents": 1890,
+  "totalCents": 28883,
+  "printedReturnDays": null
+ }
+]

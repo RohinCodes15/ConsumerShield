@@ -1,0 +1,43 @@
+{
+ "summary": {
+  "knownRecalledModelListed": true,
+  "retrievedAt": "2026-12-11",
+  "feedNotices": 968,
+  "positives": 40,
+  "recallAt3FullNamePct": 97.5,
+  "recallAt3AbbreviatedPct": 35,
+  "positiveLookupsListed": 8,
+  "positiveLookupsUnavailable": 0,
+  "negatives": 21,
+  "negativesWithAnyMatch": 4,
+  "negativesFalselyListed": 0,
+  "negativeLookupsUnavailable": 0
+ },
+ "negDetail": [
+  {
+   "name": "ORG MILK 1GAL",
+   "level": "possible",
+   "title": "Horizon Organic Dairy, LLC: Horizon Organic Chocolate Organic Lowfat Milk. Saleable Unit U"
+  },
+  {
+   "name": "LED LMP DESK",
+   "level": "possible",
+   "title": "Clip-on Desk Lamps Sold At Lowe's Stores Recalled Due to Shock Hazard; Made by He Shan Lid"
+  },
+  {
+   "name": "DISH SOAP 24OZ",
+   "level": "possible",
+   "title": "Dr. Brown's Natural Bottle & Dish Soaps Recalled by Handi-Craft Company Due to Risk of Bac"
+  },
+  {
+   "name": "COTTON SOCKS 6PR",
+   "level": "possible",
+   "title": "Stance Recalls Kids Crew Socks Due to Choking Hazard"
+  },
+  {
+   "name": "COTTON SOCKS 6PR",
+   "level": "possible",
+   "title": "Midwest-CBK Recalls Baby Rattle Socks Due to Choking Hazard"
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+# Official fixture provenance
+cpsc-dreo-2026-12-11.json: unmodified response fetched 2026-12-11 UTC from https://www.saferproducts.gov/RestWebServices/Recall?format=json&RecallTitle=Dreo . One official notice, recall number 27054; public U.S. federal recall data. Captured for deterministic exact-model and conflicting-model regression tests. Not a synthetic notice and not proof that every unit of that model is covered; inspect serial/date conditions on the official notice. Test receipt images remain synthetic.

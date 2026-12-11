@@ -1,0 +1,210 @@
+[
+  {
+    "id": "r03-soft-blur",
+    "text": "WALMART\n123 Market St Store #7091\nbec 2, 2026 12:31\n\nWATER BIL 320Z SS 21.00\nSPK BT PRTBL SONY SRS-XBL3 49.99\nORG MILK 1GAL 5.49\nCRIB MTRSS FIRM 129.00\nSUBTOTAL 205.48\nTAX 7% 14.38\nTOTAL 219.86\nVISA *ra+1234\n\nThank you for shopping\n",
+    "confidence": 87,
+    "parsed": {
+      "merchant": "Walmart",
+      "merchantConfidence": 0.95,
+      "purchaseDate": null,
+      "dateConfidence": 0,
+      "dateAmbiguous": false,
+      "items": [
+        {
+          "name": "WATER BIL 320Z SS",
+          "quantity": 1,
+          "totalCents": 2100,
+          "model": "320Z"
+        },
+        {
+          "name": "SPK BT PRTBL SONY SRS-XBL3",
+          "quantity": 1,
+          "totalCents": 4999,
+          "model": "SRS-XBL3"
+        },
+        {
+          "name": "ORG MILK 1GAL",
+          "quantity": 1,
+          "totalCents": 549
+        },
+        {
+          "name": "CRIB MTRSS FIRM",
+          "quantity": 1,
+          "totalCents": 12900
+        }
+      ],
+      "subtotalCents": 20548,
+      "taxCents": 1438,
+      "discountCents": null,
+      "totalCents": 21986,
+      "printedReturnDays": null
+    }
+  },
+  {
+    "id": "r06-heavy-blur",
+    "text": "Summit Supply\n123 Market St Stere 0176)\n12/09/2038 1017\n\nINSTANT POT DUO 6QT IP-DUOEO 1m.»\n10mm\n\nPEANUT BUTTER 1602 LY\nSPE BT PRTBL SONY SRAS-XB1) “w.»n\nETL 1.0L 88 “an\n20 Mun\n\nCOUPON DISCOUNT -5.00\nSUBTOTAL 303.66\nTAX 20.9\nTomar ne.»\nVISA Ceram\n\nThanh you for shepping\n",
+    "confidence": 50,
+    "parsed": {
+      "merchant": "Summit Supply",
+      "merchantConfidence": 0.55,
+      "purchaseDate": "2038-12-09",
+      "dateConfidence": 0.7,
+      "dateAmbiguous": true,
+      "items": [],
+      "subtotalCents": 30366,
+      "taxCents": null,
+      "discountCents": 500,
+      "totalCents": null,
+      "printedReturnDays": null
+    }
+  },
+  {
+    "id": "r12-heavy-blur",
+    "text": "BEST BUY\n123 Market St Store 4204)\n\n12/09/2006 19:00\nLED LNp DESK 24.9\nTENT 4F TRAIL 189.00\nUSH-C CAL rT 12.49\nORG MILK 1GAL s.4\nSUBTOTAL 01.9\nTAX 14.14\nTOTAL nen\nVISA seeeiam\nThess you for shopping\n",
+    "confidence": 61,
+    "parsed": {
+      "merchant": "Best Buy",
+      "merchantConfidence": 0.95,
+      "purchaseDate": "2006-12-09",
+      "dateConfidence": 0.7,
+      "dateAmbiguous": true,
+      "items": [
+        {
+          "name": "TENT 4F TRAIL",
+          "quantity": 1,
+          "totalCents": 18900
+        },
+        {
+          "name": "USH-C CAL rT",
+          "quantity": 1,
+          "totalCents": 1249
+        }
+      ],
+      "subtotalCents": null,
+      "taxCents": 1414,
+      "discountCents": null,
+      "totalCents": null,
+      "printedReturnDays": null
+    }
+  },
+  {
+    "id": "r15-soft-blur",
+    "text": "Hearth & Co.\n123 Market St Store #4845\nbec 2, 2026 19:10\n\nUSB-C CBL 6FT 12.49\nHDPENS WRLS BT NC 69.00\nLED LMP DESK 24.99\nROOMBA VAC RBT 694 179.00\nSUBTOTAL 285.48\nTAX 7% 19.98\nTOTAL 305.46\nVISA *ra+1234\nThank you for shopping\n",
+    "confidence": 90,
+    "parsed": {
+      "merchant": "Hearth & Co.",
+      "merchantConfidence": 0.55,
+      "purchaseDate": null,
+      "dateConfidence": 0,
+      "dateAmbiguous": false,
+      "items": [
+        {
+          "name": "USB-C CBL 6FT",
+          "quantity": 1,
+          "totalCents": 1249
+        },
+        {
+          "name": "HDPENS WRLS BT NC",
+          "quantity": 1,
+          "totalCents": 6900
+        },
+        {
+          "name": "LED LMP DESK",
+          "quantity": 1,
+          "totalCents": 2499
+        },
+        {
+          "name": "ROOMBA VAC RBT 694",
+          "quantity": 1,
+          "totalCents": 17900
+        }
+      ],
+      "subtotalCents": 28548,
+      "taxCents": 1998,
+      "discountCents": null,
+      "totalCents": 30546,
+      "printedReturnDays": null
+    }
+  },
+  {
+    "id": "r18-heavy-blur",
+    "text": "DemoMart\n12) Market St Stere #9300\n\n12/09/2026 11126\nKTL 1.7L 38 Hu.»\nORG MILK 1GAL 5.49\nSPE BT PRTBL SONY SRS-XB1) “wn\nBATT AA 24CT wy\nCOUPON DISCOUNT -5.00\nSUBTOTAL 108.44\nTAX 7.03\nTOTAL me\nVISA seein\nThank you for shopping\n",
+    "confidence": 62,
+    "parsed": {
+      "merchant": "DemoMart",
+      "merchantConfidence": 0.55,
+      "purchaseDate": "2026-12-09",
+      "dateConfidence": 0.7,
+      "dateAmbiguous": true,
+      "items": [
+        {
+          "name": "ORG MILK 1GAL",
+          "quantity": 1,
+          "totalCents": 549
+        }
+      ],
+      "subtotalCents": 10844,
+      "taxCents": 703,
+      "discountCents": 500,
+      "totalCents": null,
+      "printedReturnDays": null
+    }
+  },
+  {
+    "id": "r21-soft-blur",
+    "text": "TARGET\n123 Market St Store #1530\nDec 2, 2026 18:32\nTENT 4P TRAIL 159.00\nROOMBA VAC RBT 694 179.00\nUSB-C CBL 6FT 12.49\nBATT 2A 24CT 29.94\n20 14.97\n\nSUBTOTAL 380.43\nTAX 7% 26.63\nTOTAL 407.06\nVISA *ra+1234\n\nThank you for shopping\n",
+    "confidence": 88,
+    "parsed": {
+      "merchant": "Target",
+      "merchantConfidence": 0.95,
+      "purchaseDate": "2026-12-02",
+      "dateConfidence": 0.9,
+      "dateAmbiguous": false,
+      "items": [
+        {
+          "name": "TENT 4P TRAIL",
+          "quantity": 1,
+          "totalCents": 15900
+        },
+        {
+          "name": "ROOMBA VAC RBT 694",
+          "quantity": 1,
+          "totalCents": 17900
+        },
+        {
+          "name": "USB-C CBL 6FT",
+          "quantity": 1,
+          "totalCents": 1249
+        },
+        {
+          "name": "BATT 2A 24CT",
+          "quantity": 1,
+          "totalCents": 2994
+        }
+      ],
+      "subtotalCents": 38043,
+      "taxCents": 2663,
+      "discountCents": null,
+      "totalCents": 40706,
+      "printedReturnDays": null
+    }
+  },
+  {
+    "id": "r24-heavy-blur",
+    "text": "QuickMart\n123 Market St Stere MTN2\n\n12/09/2024 110\nDREO NTR SPC 1500W DR-NSNO1S He.»\n100m\nETL 1.0L 88 nu.»\nNINJA AIR FRYER AF101 \"en\nBATT AA 24CT “we\nSUBTOTAL 0.9\nTAX 10.90\nTora ER\nVISA Ceram\nThanh you for shepping\n",
+    "confidence": 51,
+    "parsed": {
+      "merchant": "QuickMart",
+      "merchantConfidence": 0.55,
+      "purchaseDate": "2024-12-09",
+      "dateConfidence": 0.7,
+      "dateAmbiguous": true,
+      "items": [],
+      "subtotalCents": null,
+      "taxCents": 1090,
+      "discountCents": null,
+      "totalCents": null,
+      "printedReturnDays": null
+    }
+  }
+]

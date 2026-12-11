@@ -1,0 +1,155 @@
+{
+  "summary": {
+    "receipts": 24,
+    "mode": "real OCR + route handlers; user correction simulated from labels; recall upstream fixtures empty; excludes human review and network latency",
+    "medianMs": 313,
+    "p90Ms": 555,
+    "maxMs": 765
+  },
+  "rows": [
+    {
+      "id": "r01-clean-hd",
+      "extractionMs": 633,
+      "totalMs": 637,
+      "claims": 3
+    },
+    {
+      "id": "r02-clean",
+      "extractionMs": 268,
+      "totalMs": 270,
+      "claims": 4
+    },
+    {
+      "id": "r03-soft-blur",
+      "extractionMs": 252,
+      "totalMs": 253,
+      "claims": 5
+    },
+    {
+      "id": "r04-rotated",
+      "extractionMs": 265,
+      "totalMs": 266,
+      "claims": 3
+    },
+    {
+      "id": "r05-low-contrast",
+      "extractionMs": 322,
+      "totalMs": 323,
+      "claims": 4
+    },
+    {
+      "id": "r06-heavy-blur",
+      "extractionMs": 554,
+      "totalMs": 555,
+      "claims": 5
+    },
+    {
+      "id": "r07-clean-hd",
+      "extractionMs": 384,
+      "totalMs": 385,
+      "claims": 3
+    },
+    {
+      "id": "r08-clean",
+      "extractionMs": 224,
+      "totalMs": 225,
+      "claims": 4
+    },
+    {
+      "id": "r09-soft-blur",
+      "extractionMs": 337,
+      "totalMs": 338,
+      "claims": 5
+    },
+    {
+      "id": "r10-rotated",
+      "extractionMs": 337,
+      "totalMs": 338,
+      "claims": 3
+    },
+    {
+      "id": "r11-low-contrast",
+      "extractionMs": 312,
+      "totalMs": 313,
+      "claims": 4
+    },
+    {
+      "id": "r12-heavy-blur",
+      "extractionMs": 274,
+      "totalMs": 275,
+      "claims": 5
+    },
+    {
+      "id": "r13-clean-hd",
+      "extractionMs": 764,
+      "totalMs": 765,
+      "claims": 3
+    },
+    {
+      "id": "r14-clean",
+      "extractionMs": 283,
+      "totalMs": 284,
+      "claims": 4
+    },
+    {
+      "id": "r15-soft-blur",
+      "extractionMs": 246,
+      "totalMs": 247,
+      "claims": 5
+    },
+    {
+      "id": "r16-rotated",
+      "extractionMs": 357,
+      "totalMs": 358,
+      "claims": 3
+    },
+    {
+      "id": "r17-low-contrast",
+      "extractionMs": 305,
+      "totalMs": 307,
+      "claims": 4
+    },
+    {
+      "id": "r18-heavy-blur",
+      "extractionMs": 321,
+      "totalMs": 322,
+      "claims": 5
+    },
+    {
+      "id": "r19-clean-hd",
+      "extractionMs": 385,
+      "totalMs": 386,
+      "claims": 3
+    },
+    {
+      "id": "r20-clean",
+      "extractionMs": 265,
+      "totalMs": 266,
+      "claims": 4
+    },
+    {
+      "id": "r21-soft-blur",
+      "extractionMs": 250,
+      "totalMs": 251,
+      "claims": 5
+    },
+    {
+      "id": "r22-rotated",
+      "extractionMs": 311,
+      "totalMs": 312,
+      "claims": 3
+    },
+    {
+      "id": "r23-low-contrast",
+      "extractionMs": 281,
+      "totalMs": 282,
+      "claims": 4
+    },
+    {
+      "id": "r24-heavy-blur",
+      "extractionMs": 423,
+      "totalMs": 424,
+      "claims": 5
+    }
+  ]
+}

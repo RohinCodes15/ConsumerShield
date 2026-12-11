@@ -1,0 +1,11 @@
+{
+  "mode": "six synthetic fixture cases; not live-source precision or population accuracy",
+  "cases": 6,
+  "tp": 3,
+  "fp": 0,
+  "fn": 0,
+  "tn": 3,
+  "precision": 1,
+  "recall": 1,
+  "claimContractAndSourceGroundingCases": 6
+}
