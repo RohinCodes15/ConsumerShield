@@ -21,7 +21,7 @@ NO-GO for public production assurance. Source-level review plus regression tests
 API tests exercise malformed JSON, impossible/future dates, empty items, oversized chunked bodies, cross-origin upload rejection, throttling/Retry-After, invalid file disguises, health privacy, grounded unknown-policy claims and request isolation. Security tests cover malformed recall payloads, transient/permanent failures, fixed HTTPS destinations, redirect rejection, schema-invalid AI outputs, PDF limits/scripts and arithmetic-gated quantities. Existing suites cover receipt arithmetic, recall candidate ranking, policy deadlines, browser storage and duplicates. These are focused regressions, not exhaustive fuzz/load coverage.
 
 ## Outstanding public-exposure gates
-1. Production build and full dependency audits now pass. Browser suite still requires an unrestricted host: Chromium fails Mach port registration before assertions.
+1. Production build, full dependency audits (0 advisories) and the 37-test browser suite pass on an unrestricted host (2026-12-11). Public-production gates below remain open.
 2. Authenticated or ingress-controlled hosted inference plus shared abuse controls; validate trusted proxy configuration.
 3. Live CPSC and FDA connectivity and known DREO model matching now pass. Broad abbreviated-name recall remains weak; static policy eligibility still needs condition/freshness confirmation.
 4. Resource-limit/load validation for OCR and PDFs, provider retention review, and claim-sheet integration acceptance.

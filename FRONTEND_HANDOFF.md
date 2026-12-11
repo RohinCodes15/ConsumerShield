@@ -16,5 +16,7 @@ No visual components, styles, branding, animations or UI libraries changed. One 
 5. Show notChecked when more than 12 items; policy eligibility is estimated, including source-backed rules. Recall listed still requires serial/lot/unit verification.
 6. Display synthetic demo versus live upload/official lookup distinctly. Copying/editing draft only; do not submit, email or transact automatically. Use text nodes, never untrusted HTML.
 
-## Acceptance still pending
-Real multipart upload → corrected verified receipt → protection → API claim shown → save/reload → same guidance or explicit refresh; duplicate save behavior; upstream outage with no false safety result; unknown/expired/possible states; consent off never calls hosted AI. Full Playwright suite attempted without exclusions: production build/server succeeded, but all 28 tests failed at Chromium startup (MachPortRendezvous bootstrap_check_in permission denied), before page assertions ran. Handler-level workflow benchmark passes with simulated review and isolated upstream fixtures; it is not browser acceptance.
+## Browser acceptance (2026-12-11)
+`npx playwright test`: 37 passed. Covers real multipart upload through review, live protection, save and reload for three receipts the older tests never used, claim guidance in the dialog, upstream outage with no false safety result, hosted AI never called without consent, labelled sample demo working with every API blocked, 390px layout, reduced motion and axe checks. Corrections are preserved after a failed protection check.
+
+Changed this pass: ScanDemo shows one muted line when hosted Claude reading is not configured on the server. No other visual change. Remaining: no human-timed run, no real phone photo test (only synthetic receipts), hosted extraction untested without a provider key and model.

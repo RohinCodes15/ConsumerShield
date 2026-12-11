@@ -5,6 +5,6 @@ Commands from web/: `npm ci --legacy-peer-deps`, `npm run typecheck`, `npm run l
 
 Optional ANTHROPIC_API_KEY is server-only and used only after per-upload consent. Validate configured vision model access before enabling hosted extraction. Local OCR must be exercised on selected host.
 
-Current gates: typecheck, lint, 60 unit tests, production build and 26 browser tests pass on the developer laptop (2026-12-11). The live recall benchmark is blocked at the moment by CPSC answering with HTTP 403. npm audit was not rerun. Copy the traineddata with `outputFileTracingIncludes` (configured in next.config.ts) and test OCR on the real host. No rollback artifact yet; retain previous validated build and lockfile and restore them together. No claims of production readiness.
+Current gates (2026-12-11): typecheck, lint (0 errors), 80 unit tests, 7 benchmark tests, 37 browser tests, production build and npm audit (0 vulnerabilities) pass on the developer laptop. Copy the traineddata with `outputFileTracingIncludes` (configured in next.config.ts) and test OCR on the real host. No rollback artifact yet; retain previous validated build and lockfile and restore them together. No claims of production readiness.
 
 Hosted extraction additionally requires ANTHROPIC_RECEIPT_MODEL set to an exact model ID available to your account. Capabilities reports hosted availability only when both model and key are configured; provider access still needs a consented smoke test. See BENCHMARKS.md for exact commands for every blocked gate.
