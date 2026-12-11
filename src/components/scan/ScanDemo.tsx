@@ -24,14 +24,14 @@ const primaryBtn = "inline-flex h-[51px] items-center justify-center gap-2 round
 const readClass = (phase: Phase, reduce: boolean | null) => (phase === "scanning" && !reduce ? "animate-row-read" : "");
 const readStyle = (phase: Phase, delaySeconds: number) => (phase === "scanning" ? { animationDelay: `${delaySeconds}s` } : undefined);
 
-/** The first-30-seconds experience: scan a receipt, see what it unlocks, save it. No real OCR runs. */
+/** The first-30-seconds experience: a labelled sample scan, or a real upload through UploadFlow. */
 export function ScanDemo() {
   const router = useRouter();
   const reduce = useReducedMotion();
   const [phase, setPhase] = useState<Phase>("idle");
   const [sampleIndex, setSampleIndex] = useState(0);
   const [upload, setUpload] = useState<File | null>(null);
-  const [aiAvailable, setAiAvailable] = useState(false);
+  const [aiAvailable, setAiAvailable] = useState<boolean | null>(null);
   const [aiConsent, setAiConsent] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -132,6 +132,7 @@ export function ScanDemo() {
                 <span>Use Claude (Anthropic) to read my next upload. The file is sent to Anthropic. Otherwise it is read on this app&apos;s server.</span>
               </label>
             )}
+            {aiAvailable === false && <p className="max-w-sm text-[13px] text-muted">Claude reading is not set up on this server. Uploads use built-in text recognition, so check every field.</p>}
             <p className="max-w-sm text-[13px] text-muted">Your upload is read once on the server and never saved. The sample receipt is made up.</p>
           </div>
         )}
