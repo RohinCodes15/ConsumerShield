@@ -4,7 +4,7 @@
 
 ConsumerShield keeps track of the deadlines on things you buy: return windows, warranties, possible recalls and price drops. When something needs action, it writes a short message you can send to the store.
 
-Built for the Creators AI Winter Challenge.
+Built for the Creators AI Winter Challenge. **Live demo: https://consumershield-omega.vercel.app**
 
 > **This is a demo.** All receipts, stores and recall notices are made up. Receipt reading is simulated, and uploaded files are never opened. Your data stays in your browser.
 
@@ -12,7 +12,7 @@ Built for the Creators AI Winter Challenge.
 
 ```bash
 cd web
-npm install --legacy-peer-deps
+npm install
 npm run dev        # open http://localhost:3000
 ```
 
