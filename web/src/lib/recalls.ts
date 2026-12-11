@@ -70,8 +70,8 @@ async function searchCpsc(words: string[], today: string, signal?: AbortSignal):
       id: `cpsc-${r.RecallID}`,
       source: "CPSC" as const,
       title: r.Title,
-      hazard: r.Hazards?.[0]?.Name ?? "See the official notice.",
-      remedy: r.Remedies?.[0]?.Name ?? "Follow the steps in the official notice.",
+      hazard: shorten(r.Hazards?.[0]?.Name ?? "See the official notice.", 220),
+      remedy: shorten(r.Remedies?.[0]?.Name ?? "Follow the steps in the official notice.", 320),
       date: r.RecallDate.slice(0, 10),
       url: r.URL,
       reference: `CPSC recall ${r.RecallNumber}`,
@@ -95,7 +95,7 @@ export function shorten(text: string, max: number): string {
 
 /** "Great Value Organic Blueberries, Net Wt 10 OZ. Ingredients: ..." becomes "Great Value Organic Blueberries". */
 export function productName(description: string): string {
-  return description.split(/net\s*wt|ingredients|contains|upc|[.;,:(]/i)[0].trim();
+  return description.replace(/^[\s\-–—*•]+/, "").split(/net\s*wt|ingredients|contains|upc|[.;,:(]/i)[0].trim();
 }
 
 async function searchFda(words: string[], today: string, signal?: AbortSignal): Promise<RecallMatch[]> {
@@ -122,12 +122,18 @@ async function searchFda(words: string[], today: string, signal?: AbortSignal): 
     }));
 }
 
-/** Checks one item against both lists. Newest recalls first, at most three. */
+// Common food words. Food is only checked against FDA food recalls: the CPSC covers products, not food,
+// so "eggs" must never match a toy sold inside a plastic egg.
+const FOOD = /\b(milk|eggs?|bread|bagels?|butter|cheese|yogh?urt|cream|banana|apple|berr(y|ies)|blueberr|strawberr|grape|orange|lemon|lime|avocado|tomato|potato|onion|garlic|lettuce|spinach|kale|salad|carrot|pepper|cucumber|broccoli|fruit|veg|beef|chicken|pork|turkey|ham|bacon|sausage|salmon|tuna|fish|shrimp|meat|rice|pasta|noodle|flour|sugar|cereal|oats?|granola|cracker|chips|cookie|snack|candy|chocolate|nut|peanut|almond|juice|soda|water|coffee|tea|wine|beer|sauce|soup|beans|tortilla|pizza|knots|sandwich|burger|fries|frozen|organic|baby food|formula|honey|jam|spice|seasoning|oil|vinegar)/i;
+
+export const isFood = (name: string) => FOOD.test(name);
+
+/** Checks one item: food against FDA food recalls, everything else against CPSC and FDA. Newest first, at most three. */
 export async function checkItem(name: string, today: string, signal?: AbortSignal): Promise<CheckResult> {
   const words = keywords(name);
   if (words.length === 0) return { status: "ok", matches: [] };
   try {
-    const [cpsc, fda] = await Promise.all([searchCpsc(words, today, signal), searchFda(words, today, signal)]);
+    const [cpsc, fda] = await Promise.all([isFood(name) ? Promise.resolve([]) : searchCpsc(words, today, signal), searchFda(words, today, signal)]);
     const seen = new Set<string>();
     const matches = [...cpsc, ...fda]
       .filter((m) => !seen.has(m.title) && seen.add(m.title))

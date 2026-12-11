@@ -1,3 +1,5 @@
+import { guessCategory, type Category } from "./categories";
+
 // Turns the text read from a receipt into a store, a date and a list of items.
 // Card numbers and other payment details are removed first, so they are never shown or saved.
 
@@ -15,6 +17,11 @@ export interface ParsedReceipt {
   removedLines: number;
   /** Return window printed on the receipt, if any ("returns within 30 days"). */
   returnDays: number | null;
+  category: Category;
+  /** Gas receipts: gallons pumped and the price per gallon. */
+  fuel: { gallons: number; pricePerGallon: number | null } | null;
+  /** Medical and dental receipts: what insurance paid. */
+  insurancePaid: number | null;
 }
 
 // A line is payment detail if it names a card or payment step, or holds a card-like number.
@@ -28,9 +35,12 @@ const MASKED_NUMBER = /[*xX#•·]{4,}[\s-]*\d{2,4}/;
 // A product barcode (UPC/EAN) printed before the item name: 12 or 13 digits, then words.
 const LEADING_BARCODE = /^\s*\d{12,13}\s+(?=[A-Za-z])/;
 
+// What the reader makes of a printed "************1234": a run of x, k, h or * ending in four digits.
+const MASKED_AS_READ = /[*xXkKhH#•·]{6,}\S{0,4}\d{4}/;
+
 export function isPaymentLine(line: string): boolean {
   const rest = line.replace(LEADING_BARCODE, "");
-  return PAYMENT_WORDS.test(rest) || LONG_NUMBER.test(rest) || MASKED_NUMBER.test(rest);
+  return PAYMENT_WORDS.test(rest) || LONG_NUMBER.test(rest) || MASKED_NUMBER.test(rest) || MASKED_AS_READ.test(rest);
 }
 
 /** Replaces anything that looks like a card number inside free text. */
@@ -74,6 +84,7 @@ function toPrice(raw: string): number {
 export function cleanName(raw: string): string {
   const name = raw
     .replace(/^\s*\d{5,}\s+/, "") // leading SKU or UPC
+    .replace(/^\s*[A-Z]\d{4}\s+/, "") // dental procedure code, like D1110
     .replace(/\s+\d{6,}\s*$/, "") // trailing UPC
     .replace(/^\s*\d+\s*[@x]\s*(\$?\d+[.,]\d{2})?\s*/i, "") // "2 @ 1.25" or "2 x"
     .replace(/[|_~=*#]+/g, " ")
@@ -113,7 +124,22 @@ export function parseReceipt(text: string): ParsedReceipt {
     if (TOTAL_LINE.test(line)) { total = Math.max(total ?? 0, price); continue; }
     if (NOT_AN_ITEM.test(line) || NOISE_LINE.test(line) || findDate(line)) continue;
     const name = cleanName(line.slice(0, priceMatch.index));
-    if (/[a-z]{2,}/i.test(name)) items.push({ name, price });
+    // Skip lines that are mostly numbers, like "10.532 GAL @ 3.459".
+    const letters = name.replace(/[^a-z]/gi, "").length;
+    if (/[a-z]{2,}/i.test(name) && letters >= name.replace(/\s/g, "").length * 0.5) items.push({ name, price });
+  }
+
+  const gallons = joined.match(/(\d{1,3}\.\d{2,3})\s*(?:gal|gallons|g)\b/i);
+  const ppg = joined.match(/(?:@|price\s*\/\s*gal(?:lon)?|\/\s*gal)\s*\$?\s*(\d\.\d{2,3})/i);
+  const insurance = joined.match(/\b(?:insurance|ins\.?|plan)\s*(?:paid|payment|portion|pmt)[^\d\n]{0,40}(\d{1,5}[.,]\d{2})/i);
+  const category = guessCategory(merchant, joined);
+  // On medical bills the total is often the full charge; what you paid is the patient portion.
+  const patient = joined.match(/\bpatient\s*(?:paid|portion|pays|responsibility|balance|pmt)[^\d\n]{0,40}(\d{1,5}[.,]\d{2})/i);
+  if (patient) total = toPrice(patient[1]);
+  // Gas receipts often list the grade without a price on the same line.
+  if (category === "fuel" && items.length === 0 && (total ?? subtotal) !== null) {
+    const grade = lines.find((l) => /\b(regular|unleaded|premium|diesel|plus|mid-?grade|super)\b/i.test(l) && !PRICE_AT_END.test(l));
+    items.push({ name: grade ? cleanName(grade) : "Fuel", price: total ?? subtotal });
   }
 
   const returns = joined.match(/\b(?:return|exchange)[a-z]*\b[^\n]{0,40}?\b(\d{1,3})\s*days?\b/i);
@@ -125,5 +151,8 @@ export function parseReceipt(text: string): ParsedReceipt {
     total: total ?? subtotal,
     removedLines,
     returnDays: returns ? Math.min(+returns[1], 365) : null,
+    category,
+    fuel: category === "fuel" && gallons ? { gallons: +gallons[1], pricePerGallon: ppg ? +ppg[1] : null } : null,
+    insurancePaid: insurance ? toPrice(insurance[1]) : null,
   };
 }

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Alert } from "@/lib/alerts";
 import { REASON_LABEL, draftClaim } from "@/lib/claim";
 import { todayIso } from "@/lib/dates";
-import type { Purchase } from "@/lib/purchases";
+import type { ClaimReason, Purchase } from "@/lib/purchases";
 import { setClaim } from "@/lib/store";
 import { buttonClass } from "./Button";
 import { Icon } from "./Icon";
@@ -15,12 +15,13 @@ type CopyState = "idle" | "copied" | "failed";
 /** What to do about an alert: safety steps for a recall, and a message for the store. Nothing is sent for the user. */
 export function ClaimSheet({ purchase, alert, onClose }: { purchase: Purchase; alert: Alert; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const reason: ClaimReason = alert.kind === "recall" ? "recall" : "return";
   const [itemId, setItemId] = useState(alert.itemId);
   const item = purchase.items.find((i) => i.id === itemId) ?? purchase.items[0];
-  const draft = draftClaim(purchase, item, alert.kind, alert.recall);
+  const draft = draftClaim(purchase, item, reason, alert.recall);
   const [message, setMessage] = useState(draft.body);
   const [copy, setCopy] = useState<CopyState>("idle");
-  const sent = purchase.claim?.sent === true && purchase.claim.itemId === item.id && purchase.claim.reason === alert.kind;
+  const sent = purchase.claim?.sent === true && purchase.claim.itemId === item.id && purchase.claim.reason === reason;
 
   useEffect(() => {
     const el = dialog.current;
@@ -28,7 +29,7 @@ export function ClaimSheet({ purchase, alert, onClose }: { purchase: Purchase; a
   }, []);
 
   const claim = (sentNow: boolean) =>
-    setClaim(purchase.id, { itemId: item.id, reason: alert.kind, startedOn: purchase.claim?.startedOn ?? todayIso(), sent: sentNow });
+    setClaim(purchase.id, { itemId: item.id, reason, startedOn: purchase.claim?.startedOn ?? todayIso(), sent: sentNow });
 
   const copyMessage = async () => {
     try {
@@ -63,7 +64,7 @@ export function ClaimSheet({ purchase, alert, onClose }: { purchase: Purchase; a
           </>
         )}
 
-        {alert.kind === "return" && purchase.items.length > 1 && (
+        {reason === "return" && purchase.items.length > 1 && (
           <label className="block text-sm"><span className="mb-1 block text-muted">Which item?</span>
             <select value={item.id} onChange={(e) => { setItemId(e.target.value); setMessage(draftClaim(purchase, purchase.items.find((i) => i.id === e.target.value) ?? item, "return").body); setCopy("idle"); }}
               className="h-10 w-full rounded-md border border-line-strong bg-white px-3">

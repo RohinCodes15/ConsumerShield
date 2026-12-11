@@ -8,9 +8,9 @@ export function SiteFooter() {
         <div className="max-w-xl space-y-2">
           <p>
             Recall data comes from the U.S. Consumer Product Safety Commission (CPSC) and the Food and Drug Administration (FDA).
-            Matches are by product name, so always confirm the brand, model or lot number with the official notice.
+            Matches are by product name, so always confirm the brand, model or lot number with the official notice. Spending, plans and claims are worked out on your device from your own receipts.
           </p>
-          <p>Built for the Creators AI Winter Challenge. Not affiliated with the CPSC or FDA. Not legal advice.</p>
+          <p>Built for the Creators AI Winter Challenge. Not affiliated with the CPSC or FDA. Not legal, tax or medical advice.</p>
         </div>
       </div>
     </footer>
