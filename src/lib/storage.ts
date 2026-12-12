@@ -32,9 +32,11 @@ function isProtection(v: unknown): boolean {
     STATUSES.includes(s.returnStatus) && STATUSES.includes(s.warrantyStatus) && ["ok", "unavailable", "skipped"].includes(s.recallCheck) &&
     isClaimList(s.claims) && Array.isArray(s.recalls) && s.recalls.length <= 10 &&
     s.recalls.every((r) => typeof r.title === "string" && isHttps(r.url) && ISO_DAY.test(r.publishedOn) && (r.level === "listed" || r.level === "possible") &&
-      isOptional(r.source, (x) => x === "cpsc" || x === "fda") && isOptional(r.noticeId, (x) => isText(x, SAVED_LIMITS.id))) &&
+      isOptional(r.source, (x) => x === "cpsc" || x === "fda") && isOptional(r.noticeId, (x) => isText(x, SAVED_LIMITS.id)) &&
+      isOptional(r.hazard, (x) => isText(x, SAVED_LIMITS.caveat)) && isOptional(r.remedy, (x) => isText(x, SAVED_LIMITS.caveat)) && isOptional(r.evidence, isTextList)) &&
     isOptional(s.recallCheckedOn, (x) => isIsoOrNull(x) && x !== null) && isOptional(s.generatedOn, (x) => isIsoOrNull(x) && x !== null) &&
     isOptional(s.recallPartial, (x) => typeof x === "boolean") &&
+    isOptional(s.recallSources, (x) => Array.isArray(x) && x.length <= 2 && x.every((v) => v === "CPSC" || v === "FDA food")) &&
     isOptional(s.returnBasis, (x) => isText(x, SAVED_LIMITS.basis)) && isOptional(s.warrantyBasis, (x) => isText(x, SAVED_LIMITS.basis)) &&
     isOptional(s.returnCaveats, isTextList) && isOptional(s.warrantyCaveats, isTextList) &&
     isOptional(s.returnSource, isSavedSource) && isOptional(s.warrantySource, isSavedSource)
@@ -92,6 +94,9 @@ export const withDemoReset = (list: readonly Purchase[], seeds: readonly Purchas
 export const withPurchase = (list: readonly Purchase[], p: Purchase): Purchase[] => [p, ...list];
 
 export const withoutPurchase = (list: readonly Purchase[], id: string): Purchase[] => list.filter((p) => p.id !== id);
+
+export const withProtection = (list: readonly Purchase[], id: string, protection: SavedProtection): Purchase[] =>
+  list.map((p) => (p.id === id ? { ...p, protection } : p));
 
 export const withClaim = (list: readonly Purchase[], id: string, claim: ClaimStatus): Purchase[] =>
   list.map((p) => (p.id === id ? { ...p, claim } : p));

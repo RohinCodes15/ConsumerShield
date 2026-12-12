@@ -29,3 +29,37 @@ export const PROTECTION_WORDS: readonly string[] = [
   ...Object.values(TRUST_LABEL), ...Object.values(TRUST_MEANING),
   NO_RETURN_POLICY, NO_WARRANTY_TERM, LEGACY_EVIDENCE, DEMO_NOTE, STALE_NOTE,
 ];
+
+/** How a saved product stands against the official recall lists. */
+export type RadarState = "listed" | "possible" | "none" | "incomplete" | "unavailable" | "skipped" | "unchecked" | "demo";
+
+export const RECALL_STATE_LABEL: Record<RadarState, string> = {
+  listed: "Listed in a recall notice",
+  possible: "Possible match, not confirmed",
+  none: "No listed recall found",
+  incomplete: "Check incomplete",
+  unavailable: "Couldn't reach the recall databases",
+  skipped: "Not searched",
+  unchecked: "Not checked yet",
+  demo: "Demo",
+};
+
+export const LISTED_NOTE = "The model on your receipt appears in this notice. Check your unit's serial number or date code in the notice.";
+export const POSSIBLE_NOTE = "Matched on the product name only. Read the notice to see whether it covers your product.";
+export const FDA_NOTE = "FDA notices are always shown as possible. Confirm on FDA's site.";
+export const FDA_LINK_TEXT = "Search FDA for this product";
+export const CPSC_LINK_TEXT = "Read the official notice";
+export const INCOMPLETE_NOTE = "One official source did not answer, so this check is incomplete. Re-check to try again.";
+export const UNAVAILABLE_NOTE = "The official recall services did not respond. This is not a safety result. Re-check later.";
+export const SKIPPED_NOTE = "The item name is too short to search. Scan the receipt again with the brand and product type.";
+export const UNCHECKED_NOTE = "This purchase was saved without a recall check. Re-check it now.";
+export const DEMO_RECALL_NOTE = "Demo data has no recall check. Scan a receipt to check a real purchase.";
+export const NO_MATCH_SUFFIX = "That is not a safety result.";
+export const RECHECK_SCOPE_NOTE = "A re-check searches by product name. Model numbers and barcodes from the original scan are not kept, so earlier matches stay on file.";
+export const REMEDY_LABEL = "Remedy as listed in the notice";
+export const HAZARD_LABEL = "Hazard as listed in the notice";
+
+export const RECALL_WORDS: readonly string[] = [
+  ...Object.values(RECALL_STATE_LABEL), LISTED_NOTE, POSSIBLE_NOTE, FDA_NOTE, FDA_LINK_TEXT, CPSC_LINK_TEXT, INCOMPLETE_NOTE,
+  UNAVAILABLE_NOTE, SKIPPED_NOTE, UNCHECKED_NOTE, DEMO_RECALL_NOTE, NO_MATCH_SUFFIX, RECHECK_SCOPE_NOTE, REMEDY_LABEL, HAZARD_LABEL,
+];

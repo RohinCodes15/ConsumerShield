@@ -1,11 +1,16 @@
 import { daysBetween } from "../dates";
 import { SAVED_LIMITS, type Purchase, type SavedProtection, type SavedSource } from "../purchases";
 import { SavedClaimSchema, type ClaimGuidance, type SavedClaim } from "./claims";
+import type { RecallMatch } from "./match";
 import type { SourceRef } from "./policy";
 import type { ItemProtection, ProtectionResult } from "./protect";
 import type { VerifiedReceipt } from "./schema";
 
 const MAX_SAVED_RECALLS = 3;
+
+/** Only the two known source names are saved. */
+export const savedSources = (checked: readonly string[]): ("CPSC" | "FDA food")[] =>
+  (["CPSC", "FDA food"] as const).filter((s) => checked.includes(s));
 
 type WithClaims = ProtectionResult & { readonly claims: readonly ClaimGuidance[] };
 
@@ -16,12 +21,20 @@ const savedSource = (source: SourceRef | null): SavedSource | undefined =>
 /** The claim message is rebuilt from saved facts when it is needed, so it is dropped here rather than stored. */
 const withoutMessage = (claims: readonly ClaimGuidance[]): SavedClaim[] => SavedClaimSchema.array().parse(claims);
 
+/** One matched notice as saved: enough official evidence to read without searching again. */
+export function savedRecall(m: RecallMatch): SavedProtection["recalls"][number] {
+  return {
+    title: m.notice.title, url: m.notice.url, publishedOn: m.notice.publishedOn, level: m.level,
+    source: m.notice.source, noticeId: clip(m.notice.id, SAVED_LIMITS.id),
+    ...(m.notice.hazard ? { hazard: clip(m.notice.hazard, SAVED_LIMITS.caveat) } : {}),
+    ...(m.notice.remedy ? { remedy: clip(m.notice.remedy, SAVED_LIMITS.caveat) } : {}),
+    evidence: clipAll(m.evidence),
+  };
+}
+
 function snapshot(result: WithClaims, item: ItemProtection, index: number): SavedProtection {
   const recalls = item.recall.status === "ok"
-    ? item.recall.matches.slice(0, MAX_SAVED_RECALLS).map((m) => ({
-      title: m.notice.title, url: m.notice.url, publishedOn: m.notice.publishedOn, level: m.level,
-      source: m.notice.source, noticeId: clip(m.notice.id, SAVED_LIMITS.id),
-    }))
+    ? item.recall.matches.slice(0, MAX_SAVED_RECALLS).map(savedRecall)
     : [];
   const returns = item.returns ?? result.returns;
   return {
@@ -29,7 +42,8 @@ function snapshot(result: WithClaims, item: ItemProtection, index: number): Save
     returnStatus: returns.status,
     warrantyEnds: item.warranty.endsOn, warrantyStatus: item.warranty.status,
     recalls, recallCheck: item.recall.status === "ok" ? "ok" : item.recall.status,
-    recallCheckedOn: result.generatedOn, recallPartial: item.recall.status === "ok" ? item.recall.partial : undefined, generatedOn: result.generatedOn,
+    recallCheckedOn: result.generatedOn, recallPartial: item.recall.status === "ok" ? item.recall.partial : undefined,
+    recallSources: item.recall.status === "ok" ? savedSources(item.recall.checked) : undefined, generatedOn: result.generatedOn,
     returnBasis: clip(returns.basis, SAVED_LIMITS.basis), returnCaveats: clipAll(returns.caveats), returnSource: savedSource(returns.source),
     warrantyBasis: clip(item.warranty.basis, SAVED_LIMITS.basis), warrantyCaveats: clipAll(item.warranty.caveats), warrantySource: savedSource(item.warranty.source),
     // Store-wide return guidance (item null) plus this line's own warranty and recall guidance.

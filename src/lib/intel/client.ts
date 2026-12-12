@@ -36,5 +36,5 @@ export const extractFile = (file: File, signal?: AbortSignal): Promise<ApiResult
   return call("/api/extract", { method: "POST", body: form, signal });
 };
 
-export const checkProtection = (receipt: VerifiedReceipt): Promise<ApiResult<ProtectionResponse>> =>
-  call("/api/protect", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ receipt }) });
+export const checkProtection = (receipt: VerifiedReceipt, signal?: AbortSignal): Promise<ApiResult<ProtectionResponse>> =>
+  call("/api/protect", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ receipt }), signal });

@@ -2,8 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { todayIso } from "./dates";
-import { createSeedPurchases, type ClaimStatus, type Purchase } from "./purchases";
-import { withClaim, withDemoReset, withPurchase, withoutPurchase } from "./storage";
+import { createSeedPurchases, type ClaimStatus, type Purchase, type SavedProtection } from "./purchases";
+import { withClaim, withDemoReset, withProtection, withPurchase, withoutPurchase } from "./storage";
 import { KEY_V2, NOTICE_NOT_SAVED, loadPurchases, writePurchases, type LoadResult } from "./storage-migrate";
 
 interface Snapshot { readonly purchases: readonly Purchase[]; readonly notice: string | null }
@@ -58,6 +58,7 @@ export function usePurchases(): { purchases: readonly Purchase[]; ready: boolean
 
 export const addPurchase = (p: Purchase): void => commit(withPurchase(read().purchases, p));
 export const removePurchase = (id: string): void => commit(withoutPurchase(read().purchases, id));
+export const setProtection = (id: string, protection: SavedProtection): void => commit(withProtection(read().purchases, id, protection));
 export const setClaim = (id: string, claim: ClaimStatus): void => commit(withClaim(read().purchases, id, claim));
 /** Replaces the made-up purchases and keeps everything scanned from a real receipt. */
 export const resetDemo = (): void => commit(withDemoReset(read().purchases, createSeedPurchases(todayIso())));

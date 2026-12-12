@@ -30,11 +30,15 @@ export interface SavedProtection {
     readonly title: string; readonly url: string; readonly publishedOn: string; readonly level: "listed" | "possible";
     /** Absent on saves made before evidence was kept. */
     readonly source?: "cpsc" | "fda"; readonly noticeId?: string;
+    /** What the notice says about the hazard and remedy, and why we matched it. Absent on older saves. */
+    readonly hazard?: string; readonly remedy?: string; readonly evidence?: readonly string[];
   }[];
   readonly recallCheck: "ok" | "unavailable" | "skipped";
   /** Day the recall lookup ran, and whether it covered every source it meant to. Absent on older saves. */
   readonly recallCheckedOn?: string;
   readonly recallPartial?: boolean;
+  /** The official sources that answered the last lookup. */
+  readonly recallSources?: readonly ("CPSC" | "FDA food")[];
   /** Day the whole protection result was produced. */
   readonly generatedOn?: string;
   /** Why each date is what it is. Per-item return restrictions live in the basis and caveats. */
