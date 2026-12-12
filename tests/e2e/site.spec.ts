@@ -27,10 +27,11 @@ test.describe("landing and scan", () => {
     await expect(page.getByText("Warmly Space Heater").first()).toBeVisible();
   });
 
-  test("scan another cycles to a different sample", async ({ page }) => {
+  test("scan another returns to a fresh scan", async ({ page }) => {
     await scanSample(page);
     await page.getByRole("button", { name: "Scan another" }).click();
-    await expect(page.getByText("Hearth & Co.").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Save to my dashboard" })).toHaveCount(0);
+    await expect(page.locator("#scan").getByRole("button", { name: /sample receipt/i }).first()).toBeVisible();
   });
 
   test("rejects an unsupported file type with a clear message", async ({ page }) => {
@@ -141,36 +142,17 @@ test.describe("landing interactions", () => {
     await expect(page.locator("#hero [aria-live=polite]").first()).toHaveText("6");
   });
 
-  test("recommendation picker validates, then matches a demo recall by item name", async ({ page }) => {
+  test("the home page stays short, and every menu and footer link lands on a real section", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    const section = page.locator("section[aria-labelledby=rec-heading]");
-    await section.getByRole("button", { name: /Show me what you/ }).click();
-    await expect(section.getByRole("alert")).toContainText("Enter what you bought");
-    await section.getByPlaceholder(/What did you buy/).fill("air fryer");
-    await section.getByRole("button", { name: /Show me what you/ }).click();
-    await expect(section.getByRole("alert")).toContainText("Pick at least one");
-    await section.getByRole("button", { name: "Something might be recalled" }).click();
-    await section.getByRole("button", { name: /Show me what you/ }).click();
-    await expect(section.getByText("Possible recall match (demo)")).toBeVisible();
-    await expect(section.getByText(/not a real recall/)).toBeVisible();
-  });
-
-  test("alert timing preview switches with the day threshold", async ({ page }) => {
-    await page.goto("/");
-    const days = page.getByLabel("Days before the window closes");
-    await days.fill("3");
-    await expect(page.getByText("Stay quiet for now")).toBeVisible();
-    await days.fill("10");
-    await expect(page.getByText("Show it at the top of the dashboard")).toBeVisible();
-  });
-
-  test("sample message dialog shows a draft and closes", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "See a sample message" }).click();
-    const dialog = page.getByRole("dialog", { name: "Sample claim message" });
-    await expect(dialog).toContainText("Warmly Space Heater");
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
+    await expect(page.locator("main > section")).toHaveCount(4);
+    const hrefs = await page.locator("header a[href^='/#'], footer a[href^='/#'], #site-footer a[href^='/#']").evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute("href")))]);
+    await page.getByRole("button", { name: "Product" }).hover();
+    const menu = await page.getByRole("region", { name: "Product menu" }).locator("a[href^='/#']").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+    for (const href of new Set([...hrefs, ...menu])) {
+      const id = href!.slice(2);
+      expect(await page.locator(`#${id}`).count(), `${href} has a target`).toBe(1);
+    }
   });
 });
 

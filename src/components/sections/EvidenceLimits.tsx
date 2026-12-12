@@ -8,7 +8,7 @@ const COLUMNS = [
 
 export function EvidenceLimits() {
   return (
-    <section aria-labelledby="limits-heading" className="container-page pb-28">
+    <section id="limits" aria-labelledby="limits-heading" className="container-page scroll-mt-20 pb-28">
       <Reveal>
         <h2 id="limits-heading" className="max-w-[760px] text-[26px] leading-8 tracking-[-0.015em] sm:text-lead">Where this comes from, and what it cannot tell you</h2>
         <div className="mt-8 grid gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-3">

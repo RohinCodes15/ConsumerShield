@@ -70,7 +70,7 @@ export function ReceiptToProtection() {
   const tall = wide && !reduce;
 
   return (
-    <section ref={ref} aria-labelledby="journey-heading" className={`relative ${tall ? "h-[260vh]" : ""}`}>
+    <section id="how" ref={ref} aria-labelledby="journey-heading" className={`relative scroll-mt-16 ${tall ? "h-[180vh]" : ""}`}>
       <div className={`container-page ${tall ? "sticky top-0 flex h-screen flex-col justify-center" : "py-20"}`}>
         <div className="mb-8 max-w-2xl">
           <h2 id="journey-heading" className="text-[30px] leading-9 tracking-[-0.015em] sm:text-h2-md sm:leading-[42px]">From a receipt to what you can do about it</h2>

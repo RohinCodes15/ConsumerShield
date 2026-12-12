@@ -2,16 +2,11 @@ import { SiteHeader } from "@/components/header/SiteHeader";
 import { Hero } from "@/components/hero/Hero";
 import { ReceiptToProtection } from "@/components/sections/ReceiptToProtection";
 import { EvidenceLimits } from "@/components/sections/EvidenceLimits";
-import { StatsStrip } from "@/components/sections/StatsStrip";
-import { Platform } from "@/components/sections/Platform";
-import { Recommend } from "@/components/sections/Recommend";
-import { SystemsDiagram } from "@/components/sections/SystemsDiagram";
-import { Testimonial } from "@/components/sections/Testimonial";
-import { CtaBand } from "@/components/sections/CtaBand";
-import { Scale } from "@/components/sections/Scale";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { SiteFooter } from "@/components/sections/SiteFooter";
 
+// Four parts, in the order a first-time visitor needs them:
+// try it, see what it produces, know where the data comes from, then start.
 export default function Home() {
   return (
     <>
@@ -22,14 +17,7 @@ export default function Home() {
       <main id="main">
         <Hero />
         <ReceiptToProtection />
-        <StatsStrip />
-        <Platform />
-        <Recommend />
-        <SystemsDiagram />
-        <Testimonial />
         <EvidenceLimits />
-        <CtaBand />
-        <Scale />
         <FinalCta />
       </main>
       <SiteFooter />

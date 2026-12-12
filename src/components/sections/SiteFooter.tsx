@@ -24,7 +24,7 @@ export function SiteFooter() {
         </div>
         <div id="about-demo" className="mt-20 scroll-mt-24 space-y-3 border-t border-white/10 pt-10 text-sm leading-6 text-white/60">
           <p>ConsumerShield is a hackathon prototype for the Creators AI Winter Challenge.</p>
-          <p className="max-w-3xl">Every receipt, purchase, store term and recall notice you see is synthetic demo data stored only in your browser. Recall matches are made-up notices, not real recalls. No refund, replacement or saving is ever guaranteed, and nothing here is legal or financial advice.</p>
+          <p className="max-w-3xl">Recall checks use official U.S. CPSC and openFDA data. The sample receipt and the demo dashboard rows are made up and labelled. Your purchases stay in this browser. No refund, replacement or saving is ever guaranteed, and nothing here is legal or financial advice.</p>
         </div>
       </div>
     </footer>
