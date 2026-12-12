@@ -7,7 +7,7 @@ import { ScannerDropzone } from "./ScannerDropzone";
 import { ScannerFlow } from "./ScannerFlow";
 
 interface Props {
-  readonly extract: (file: File) => Promise<ApiResult<{ draft: ReceiptDraft }>>;
+  readonly extract: (file: File, signal: AbortSignal) => Promise<ApiResult<{ draft: ReceiptDraft }>>;
   readonly onSample: () => void;
 }
 

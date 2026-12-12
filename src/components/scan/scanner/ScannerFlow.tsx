@@ -40,7 +40,7 @@ function Elapsed() {
 
 interface Props {
   readonly file: File;
-  readonly extract: (file: File) => Promise<ApiResult<{ draft: ReceiptDraft }>>;
+  readonly extract: (file: File, signal: AbortSignal) => Promise<ApiResult<{ draft: ReceiptDraft }>>;
   readonly onReset: () => void;
 }
 
@@ -64,11 +64,12 @@ export function ScannerFlow({ file, extract, onReset }: Props) {
 
   useEffect(() => {
     let cancelled = false;
-    extract(file).then((res) => {
+    const controller = new AbortController();
+    extract(file, controller.signal).then((res) => {
       if (cancelled) return;
       setState(res.ok ? { phase: "review", draft: res.data.draft } : { phase: "error", message: res.message });
     });
-    return () => { cancelled = true; };
+    return () => { cancelled = true; controller.abort(); };
   }, [file, extract]);
 
   useEffect(() => { heading.current?.focus(); }, [state.phase]);

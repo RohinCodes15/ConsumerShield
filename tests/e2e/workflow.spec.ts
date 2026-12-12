@@ -80,6 +80,24 @@ test.describe("failures never fall back to made-up results", () => {
     await expect(page.getByRole("button", { name: "Save to my dashboard" })).toHaveCount(0);
   });
 
+  // Regression: an empty HTTP 500 (stale build, crashed route) used to read as "We could not reach the server".
+  test("an empty server error names the server problem, not the connection", async ({ page }) => {
+    await page.route("**/api/extract", (route) => route.fulfill({ status: 500, body: "" }));
+    await page.goto("/");
+    await page.locator('input[type="file"]').setInputFiles("bench/receipts/r14-clean.png");
+    const alert = page.getByRole("alert").filter({ hasText: /HTTP 500/ });
+    await expect(alert).toBeVisible({ timeout: 15_000 });
+    await expect(alert).not.toContainText(/could not reach/i);
+    await expect(page.getByLabel("Store")).toHaveCount(0);
+  });
+
+  test("a dropped connection still says the server could not be reached", async ({ page }) => {
+    await page.route("**/api/extract", (route) => route.abort("connectionreset"));
+    await page.goto("/");
+    await page.locator('input[type="file"]').setInputFiles("bench/receipts/r14-clean.png");
+    await expect(page.getByRole("alert").filter({ hasText: /could not reach the server/i })).toBeVisible({ timeout: 15_000 });
+  });
+
   test("extraction outage shows an error and no sample data", async ({ page }) => {
     await page.route("**/api/extract", (route) => route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ ok: false, code: "internal", message: "Something went wrong reading that file." }) }));
     await page.goto("/");

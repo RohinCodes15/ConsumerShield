@@ -9,7 +9,18 @@ export const maxDuration = 60;
 const LIMIT_PER_MINUTE = 10;
 const MULTIPART_OVERHEAD_BYTES = 200 * 1024;
 
+/** Every failure leaves as the JSON envelope, never as an empty framework 500 the client cannot interpret. */
 export async function POST(request: Request): Promise<Response> {
+  try {
+    return await handle(request);
+  } catch (error) {
+    // Name only: error messages from OCR or image libraries can quote receipt text.
+    console.error("extract failed:", error instanceof Error ? error.name : "unknown");
+    return respond(fail("internal", "Something went wrong reading that file. Try again or enter the details by hand."));
+  }
+}
+
+async function handle(request: Request): Promise<Response> {
   const originError = requestOriginError(request);
   if (originError) return respond(originError);
   const limited = rateLimit(`extract:${clientKey(request.headers)}`, LIMIT_PER_MINUTE, 60_000);
