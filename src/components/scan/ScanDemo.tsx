@@ -1,21 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useReducedMotion } from "motion/react";
 import { deriveAlerts } from "@/lib/alerts";
 import { addDays, addMonths, formatDay, formatMoney, todayIso } from "@/lib/dates";
 import { SAMPLE_RECEIPTS, purchaseFromSample } from "@/lib/purchases";
 import { addPurchase } from "@/lib/store";
+import { extractFile } from "@/lib/intel/client";
 import { Icon } from "@/components/ui/Icon";
-import { UploadFlow } from "./UploadFlow";
+import { IntelligenceScanner } from "./scanner/IntelligenceScanner";
 
 type Phase = "idle" | "scanning" | "done";
 
 const SCAN_MS = 1900;
 const SCAN_MS_REDUCED = 300;
 const RECEIPT_HEIGHT = 280;
-const ACCEPTED_TYPES = "image/*,application/pdf";
+// Stable identity: ScannerFlow runs extraction in an effect keyed on this function.
+const extract = (file: File) => extractFile(file);
 
 const primaryBtn = "inline-flex h-[51px] items-center justify-center gap-2 rounded-md bg-shield px-5 text-base text-white transition-[color,background-color,transform] duration-300 ease-ramp active:scale-[0.98] hover:bg-shield-hover";
 
@@ -23,15 +25,12 @@ const primaryBtn = "inline-flex h-[51px] items-center justify-center gap-2 round
 const readClass = (phase: Phase, reduce: boolean | null) => (phase === "scanning" && !reduce ? "animate-row-read" : "");
 const readStyle = (phase: Phase, delaySeconds: number) => (phase === "scanning" ? { animationDelay: `${delaySeconds}s` } : undefined);
 
-/** The first-30-seconds experience: a labelled sample scan, or a real upload through UploadFlow. */
+/** The first-30-seconds experience: a labelled sample scan, or a real upload through ScannerFlow. */
 export function ScanDemo() {
   const router = useRouter();
   const reduce = useReducedMotion();
   const [phase, setPhase] = useState<Phase>("idle");
   const [sampleIndex, setSampleIndex] = useState(0);
-  const [upload, setUpload] = useState<File | null>(null);
-  const [fileError, setFileError] = useState<string | null>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
 
   const sample = SAMPLE_RECEIPTS[sampleIndex % SAMPLE_RECEIPTS.length];
 
@@ -41,30 +40,11 @@ export function ScanDemo() {
     return () => window.clearTimeout(timer);
   }, [phase, reduce]);
 
-  const startSample = () => {
-    setFileError(null);
-    setPhase("scanning");
-  };
-
-  const onFile = (file: File | undefined) => {
-    if (!file) return;
-    if (!file.type.startsWith("image/") && file.type !== "application/pdf") {
-      setFileError("That file type isn't supported. Choose a photo or a PDF of a receipt.");
-      return;
-    }
-    setFileError(null);
-    setUpload(file);
-  };
-
-  const resetUpload = () => {
-    setUpload(null);
-    if (fileInput.current) fileInput.current.value = "";
-  };
+  const startSample = () => setPhase("scanning");
 
   const scanAnother = () => {
     setSampleIndex((i) => i + 1);
     setPhase("idle");
-    if (fileInput.current) fileInput.current.value = "";
   };
 
   const save = () => {
@@ -76,7 +56,7 @@ export function ScanDemo() {
   const preview = phase === "done" ? purchaseFromSample(sample, todayIso(), "preview", "sample-scan") : null;
   const topAlert = preview ? deriveAlerts([preview], todayIso())[0] : undefined;
 
-  if (upload) return <UploadFlow file={upload} onReset={resetUpload} />;
+  if (phase === "idle") return <IntelligenceScanner extract={extract} onSample={startSample} />;
 
   return (
     <div className="grid gap-6 rounded-2xl border border-line bg-canvas p-4 sm:p-6 lg:grid-cols-[1fr_1.05fr] lg:gap-8">
@@ -106,22 +86,6 @@ export function ScanDemo() {
         {phase === "scanning" && (
           <div aria-hidden="true" className="mt-3 space-y-3 motion-safe:animate-pulse-dot">
             {["w-48", "w-32", "w-24", "w-40", "w-36"].map((w) => <div key={w} className={`h-4 rounded bg-line ${w}`} />)}
-          </div>
-        )}
-
-        {phase === "idle" && (
-          <div className="space-y-4">
-            <button type="button" onClick={startSample} className={`${primaryBtn} w-full sm:w-auto`}>
-              <Icon name="scan" /> Scan a sample receipt
-            </button>
-            <div>
-              <label className="inline-flex cursor-pointer items-center gap-2 text-sm underline decoration-line-strong underline-offset-4 hover:decoration-ink has-[:focus-visible]:outline-2">
-                <Icon name="upload" /> Upload your receipt (JPG, PNG or PDF)
-                <input ref={fileInput} type="file" accept={ACCEPTED_TYPES} className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
-              </label>
-              {fileError && <p role="alert" className="mt-2 text-sm text-danger">{fileError}</p>}
-            </div>
-            <p className="max-w-sm text-[13px] text-muted">Your upload is read once on the server and never saved. The sample receipt is made up.</p>
           </div>
         )}
 

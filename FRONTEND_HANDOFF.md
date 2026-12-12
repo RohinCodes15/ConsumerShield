@@ -1,5 +1,13 @@
 # Frontend handoff
 
+## Local scanner integration
+
+Local branch `integration/scanner-api-free` combines scanner 10f1583 with backend checkpoint 1ee1e9d. ScannerFlow owns upload, review, protection and saving. The old UploadFlow has no callers and was removed. Extraction takes only a file. Review preserves editable barcode fields. Claims use a receipt line index to separate equal names.
+
+Lint and typecheck passed. All 129 tests passed in isolation after one OCR test timed out during concurrent runs. The 24 synthetic multipart workflows passed with real OCR, simulated corrections and empty recall fixtures. Median 480 ms, p90 4881 ms, maximum 14377 ms. A separate regression checks captured CPSC evidence and per-line claims. Live services were not reassessed here.
+
+Browser acceptance remains open. Chromium could not register its macOS Mach port. The suite reported 33 launch failures and three cases that did not run. Verify checkbox enforcement, card expansion, animations and dashboard reload on an unrestricted host before judging.
+
 Existing styles, animations and component design are preserved. Claude's adaptive local OCR and name repair remain. Hosted model controls and capabilities were removed by Claude; no API keys or paid services are required.
 
 ## Integration changes
@@ -11,9 +19,3 @@ Existing styles, animations and component design are preserved. Claude's adaptiv
 - Warranty matching requires manufacturer and category, with accessories/consumables unknown. Merchant matching no longer mistakes Apple Market for Apple.
 
 API_CONTRACTS.md and TypeScript types are authoritative. Keep review, correction preservation, explicit outages, labelled sample data, notChecked and no-safe-result language. Copy/edit claim drafts only; never submit automatically. Purchases persist in localStorage and require user deletion/reset/clear-site-data for removal.
-
-## Acceptance
-
-Current browser command was attempted but the configured web server could not build: Turbopack's CSS-loader process cannot bind a port in this sandbox. Zero browser assertions executed. Earlier 37-test laptop results apply to the earlier revision only; the API-free suite currently collects 36 cases. Full unrestricted-host acceptance remains required: real upload, review, live lookup, save/reload, per-item claim dialog, failures, 390px layout, reduced motion and accessibility.
-
-All extraction benchmarks are synthetic; no real phone-photo or human-timed review validation has been performed. See BENCHMARKS.md for exact final gate results.

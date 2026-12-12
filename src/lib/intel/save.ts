@@ -8,7 +8,7 @@ const MAX_SAVED_RECALLS = 3;
 
 type WithClaims = ProtectionResult & { readonly claims: readonly ClaimGuidance[] };
 
-function snapshot(result: WithClaims, item: ItemProtection): SavedProtection {
+function snapshot(result: WithClaims, item: ItemProtection, index: number): SavedProtection {
   const recalls = item.recall.status === "ok"
     ? item.recall.matches.slice(0, MAX_SAVED_RECALLS).map((m) => ({ title: m.notice.title, url: m.notice.url, publishedOn: m.notice.publishedOn, level: m.level }))
     : [];
@@ -19,7 +19,7 @@ function snapshot(result: WithClaims, item: ItemProtection): SavedProtection {
     warrantyEnds: item.warranty.endsOn, warrantyStatus: item.warranty.status,
     recalls, recallCheck: item.recall.status === "ok" ? "ok" : item.recall.status,
     // Store-wide return guidance (item null) plus this line's own warranty and recall guidance.
-    claims: result.claims.filter((c) => c.item === null || c.item === item.name),
+    claims: result.claims.filter((c) => c.lineIndex === undefined ? c.item === null || c.item === item.name : c.lineIndex === index),
   };
 }
 
@@ -27,7 +27,7 @@ function snapshot(result: WithClaims, item: ItemProtection): SavedProtection {
 export function purchasesFromProtection(receipt: VerifiedReceipt, result: WithClaims, newId: () => string): Purchase[] {
   return result.items.map((item, i) => {
     const line = receipt.items[i];
-    const protection = snapshot(result, item);
+    const protection = snapshot(result, item, i);
     return {
       id: newId(), source: "receipt-scan", merchant: receipt.merchant, item: item.name,
       price: Math.max(0, line.totalCents) / 100, purchasedOn: receipt.purchaseDate,

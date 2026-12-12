@@ -23,10 +23,10 @@ function dateIssue(value: string): string | null {
   return null;
 }
 
-interface Row { key: number; name: string; quantity: string; price: string; model: string; showModel: boolean }
+interface Row { key: number; name: string; quantity: string; price: string; upc?: string; model: string; showModel: boolean }
 
 const toRows = (d: ReceiptDraft): Row[] =>
-  d.items.map((it, i) => ({ key: i, name: it.name, quantity: String(it.quantity), price: (it.totalCents / 100).toFixed(2), model: it.model ?? "", showModel: false }));
+  d.items.map((it, i) => ({ key: i, name: it.name, quantity: String(it.quantity), price: (it.totalCents / 100).toFixed(2), upc: it.upc, model: it.model ?? "", showModel: false }));
 
 interface Props {
   readonly draft: ReceiptDraft;
@@ -47,11 +47,12 @@ export function ReceiptReview({ draft, saved, busy, onConfirm, onCancel }: Props
   const [verified, setVerified] = useState(false);
 
   const parsedRows = rows.map((r) => ({ ...r, cents: parseCents(r.price), qty: Number(r.quantity) }));
-  const rowProblem = (r: (typeof parsedRows)[number]) => r.name.trim().length === 0 || r.cents === null || !Number.isInteger(r.qty) || r.qty < 1;
+  const rowProblem = (r: (typeof parsedRows)[number]) => r.name.trim().length === 0 || r.cents === null || !Number.isInteger(r.qty) || r.qty < 1 || (!!r.upc && !/^\d{12,14}$/.test(r.upc));
   const totalCents = total.trim() === "" ? null : parseCents(total);
 
   const items = parsedRows.filter((r) => !rowProblem(r)).map((r) => ({
     name: r.name.trim().slice(0, 120), quantity: r.qty, totalCents: r.cents as number,
+    ...(r.upc ? { upc: r.upc } : {}),
     ...(r.model.trim() ? { model: r.model.trim().toUpperCase().slice(0, 40) } : {}),
   }));
 
@@ -107,6 +108,10 @@ export function ReceiptReview({ draft, saved, busy, onConfirm, onCancel }: Props
               <input aria-label="Line price" inputMode="decimal" className={input} value={r.price} onChange={(e) => update(r.key, { price: e.target.value })} />
             </div>
             <div className="flex items-center justify-between gap-3 text-sm">
+              {r.upc !== undefined && <label>Barcode
+                <input className={`${input} h-8 w-40`} value={r.upc} inputMode="numeric" maxLength={14} onChange={(e) => update(r.key, { upc: e.target.value })} />
+                {r.upc && !/^\d{12,14}$/.test(r.upc) && <span role="alert">Enter 12–14 digits or clear this barcode.</span>}
+              </label>}
               {r.showModel || r.model ? (
                 <label className="flex items-center gap-2 text-muted">Model number
                   <input aria-label="Model number" className={`${input} h-8 w-40`} value={r.model} maxLength={40} onChange={(e) => update(r.key, { model: e.target.value })} />
@@ -137,7 +142,7 @@ export function ReceiptReview({ draft, saved, busy, onConfirm, onCancel }: Props
 
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" checked={verified} onChange={(e) => setVerified(e.target.checked)} className="mt-1 accent-shield" />
-        <span>I checked the merchant, date, item names, model numbers and quantities against my receipt.</span>
+        <span>I checked the merchant, date, item names, model numbers, barcodes and quantities against my receipt.</span>
       </label>
       {attempted && !verified && <p role="alert" className="text-sm text-danger">Confirm you checked the details before we look anything up.</p>}
 

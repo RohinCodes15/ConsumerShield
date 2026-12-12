@@ -40,7 +40,7 @@ const daysText = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
 
 function ReturnBlock({ r, merchant, itemName }: { r: ReturnResult; merchant: string; itemName?: string }) {
   return (
-    <section aria-label={itemName ? `Return window for ${itemName}` : "Return window"} className="rounded-xl border border-line bg-white p-4">
+    <section aria-label={itemName ? `Return details for ${itemName}` : "Return window"} className="rounded-xl border border-line bg-white p-4">
       <p className="flex flex-wrap items-center gap-2">
         <Icon name="clock" />
         <span className="text-base">
@@ -124,8 +124,8 @@ export function ProtectionResults({ result, onSave, onRetry, onRestart }: Props)
       </div>
       <ReturnBlock r={result.returns} merchant={result.merchant} />
       <ul className="space-y-4">
-        {result.items.map((it) => (
-          <li key={it.name} className="space-y-3 rounded-xl border border-line bg-white p-4">
+        {result.items.map((it, index) => (
+          <li key={index} className="space-y-3 rounded-xl border border-line bg-white p-4">
             <p className="text-base">{it.name}</p>
             <RecallBlock item={it} onRetry={onRetry} />
             {it.returns && <ReturnBlock r={it.returns} merchant={result.merchant} itemName={it.name} />}
