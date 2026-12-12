@@ -1,12 +1,13 @@
 import { SiteHeader } from "@/components/header/SiteHeader";
 import { Hero } from "@/components/hero/Hero";
+import { Coverage } from "@/components/sections/Coverage";
 import { ReceiptToProtection } from "@/components/sections/ReceiptToProtection";
 import { EvidenceLimits } from "@/components/sections/EvidenceLimits";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { SiteFooter } from "@/components/sections/SiteFooter";
 
-// Four parts, in the order a first-time visitor needs them:
-// try it, see what it produces, know where the data comes from, then start.
+// Five parts, in the order a first-time visitor needs them: try it, see what it keeps track of,
+// see what it produces, know where the data comes from, then start.
 export default function Home() {
   return (
     <>
@@ -16,6 +17,7 @@ export default function Home() {
       <SiteHeader />
       <main id="main">
         <Hero />
+        <Coverage />
         <ReceiptToProtection />
         <EvidenceLimits />
         <FinalCta />
