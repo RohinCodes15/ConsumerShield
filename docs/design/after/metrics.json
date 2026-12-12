@@ -1,0 +1,74 @@
+{
+ "home-390": {
+  "lcpMs": 264,
+  "cls": 0,
+  "jsKB": 287,
+  "jsFiles": 13,
+  "dom": 662,
+  "overflowX": false,
+  "docHeight": 11587
+ },
+ "dashboard-390": {
+  "lcpMs": 132,
+  "cls": 0,
+  "jsKB": 287,
+  "jsFiles": 13,
+  "dom": 283,
+  "overflowX": false,
+  "docHeight": 3902
+ },
+ "home-768": {
+  "lcpMs": 128,
+  "cls": 0,
+  "jsKB": 287,
+  "jsFiles": 13,
+  "dom": 662,
+  "overflowX": false,
+  "docHeight": 10490
+ },
+ "dashboard-768": {
+  "lcpMs": 116,
+  "cls": 0,
+  "jsKB": 287,
+  "jsFiles": 13,
+  "dom": 283,
+  "overflowX": false,
+  "docHeight": 2951
+ },
+ "home-1024": {
+  "lcpMs": 184,
+  "cls": 0,
+  "jsKB": 287,
+  "jsFiles": 13,
+  "dom": 662,
+  "overflowX": false,
+  "docHeight": 9901
+ },
+ "dashboard-1024": {
+  "lcpMs": 112,
+  "cls": 0,
+  "jsKB": 287,
+  "jsFiles": 13,
+  "dom": 283,
+  "overflowX": false,
+  "docHeight": 2480
+ },
+ "home-1440": {
+  "lcpMs": 160,
+  "cls": 0,
+  "jsKB": 287,
+  "jsFiles": 13,
+  "dom": 666,
+  "overflowX": false,
+  "docHeight": 10236
+ },
+ "dashboard-1440": {
+  "lcpMs": 116,
+  "cls": 0,
+  "jsKB": 287,
+  "jsFiles": 13,
+  "dom": 283,
+  "overflowX": false,
+  "docHeight": 2444
+ }
+}

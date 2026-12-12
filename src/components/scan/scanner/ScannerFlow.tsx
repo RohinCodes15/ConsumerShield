@@ -15,6 +15,7 @@ import { ExtractionChips } from "./ExtractionChips";
 import { ProtectionBranches } from "./ProtectionBranches";
 import { ProtectionCards } from "./ProtectionCards";
 import { ScanSheet } from "./ScanSheet";
+import { ShieldMark } from "./ShieldMark";
 import { completion, summarize } from "./outcomes";
 
 type State =
@@ -106,6 +107,7 @@ export function ScannerFlow({ file, extract, onReset }: Props) {
         <div className="min-w-0">
           {state.phase === "reading" && (
             <div className="flex h-full flex-col justify-center gap-3">
+              <ShieldMark size={48} working />
               <p className="text-base">Reading your receipt…</p>
               <p className="text-sm text-muted">This runs on the server and usually takes a few seconds. The file is not saved.</p>
               <Elapsed />
