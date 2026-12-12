@@ -145,7 +145,9 @@ test.describe("landing interactions", () => {
   test("the home page stays short, and every menu and footer link lands on a real section", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    await expect(page.locator("main > section")).toHaveCount(4);
+    await expect(page.locator("main > section")).toHaveCount(5);
+    const coverage = page.getByRole("region", { name: "What ConsumerShield keeps track of" });
+    for (const name of ["Receipts", "Products", "Return windows", "Warranties", "Recalls", "Claims"]) await expect(coverage.getByText(name, { exact: true })).toBeVisible();
     const hrefs = await page.locator("header a[href^='/#'], footer a[href^='/#'], #site-footer a[href^='/#']").evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute("href")))]);
     await page.getByRole("button", { name: "Product" }).hover();
     const menu = await page.getByRole("region", { name: "Product menu" }).locator("a[href^='/#']").evaluateAll((els) => els.map((e) => e.getAttribute("href")));

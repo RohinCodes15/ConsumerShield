@@ -36,6 +36,7 @@ export const NAV: readonly NavMenu[] = [
     label: "Learn",
     groups: [
       { label: "About", items: [
+        { name: "What it tracks", blurb: "Receipts, products, warranties and more", icon: "receipt", href: "/#coverage" },
         { name: "How it works", blurb: "From receipt to request", icon: "scan", href: "/#how" },
         { name: "Sources and limits", blurb: "What is real and what is not", icon: "alert", href: "/#limits" },
       ] },
