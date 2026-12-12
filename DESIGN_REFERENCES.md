@@ -40,3 +40,7 @@ WebGL, shaders, cursor trail simulations, Background Beams, Wobble Card, 3D card
 ## Honesty rules carried into the design
 
 Demo data is labelled as demo data. There are no testimonials, no usage counters, no savings figures and no partnerships. Every status keeps its own shape and word, not only a colour.
+
+## What shipped in P5
+
+Ideas only, no third-party code. Glare on the receipt follows Glare Hover. The pinned receipt story follows Motion's scroll-zoom hero and Skiper16 card stack. The count tiles follow Skiper37. The filter pill and nav indicator follow Motion's shared layout example. All were re-implemented with Motion and CSS. No dependency was added.

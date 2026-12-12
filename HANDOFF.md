@@ -136,3 +136,17 @@ Audited and left alone: animation easing. Reveals share one expo-out curve and l
 Recall benchmark note. The 2026-12-12 benchmark run happened while the CPSC recall API was returning its own database error as an HTTP 200 record, so that run saw 0 feed notices. Its result files were not committed. The committed `bench/results-*.json` are from the last run with CPSC up (recall@3 on full names 97.5%, abbreviated 37.5%). The app treats that CPSC error record as "unavailable", never as "no recall found" (`intel.test.ts`). No live CPSC lookup has been verified end to end since the outage began.
 
 Still open: scanned purchases saved before P0 have no stored sources, FDA coverage is food only, and unrestricted public production stays NO-GO for the reasons in "Still open".
+
+## Frontend polish (P5)
+
+Frontend only. No backend, pipeline or storage change.
+
+- Design system: lime is for action and activity only (primary buttons, scan beam, nav indicator, filter pill). It is never a status colour. Motion tokens live in `src/lib/motion.ts` and `globals.css` (150 / 280 / 420 ms, one layout spring) and are checked by `src/lib/design-tokens.test.ts`.
+- Landing: product-first hero with one lime "Scan a receipt" button and the scanner at `#scan`. A pinned, scroll-driven story (`ReceiptToProtection.tsx`) turns a made-up receipt into return, warranty and recall panels. It is labelled illustrative. It only pins at 1100px and wider. Below that it is a plain stack. With reduced motion it is also a plain stack. `EvidenceLimits.tsx` names the sources and what the product cannot tell you. The fake usage ticker was removed.
+- Scanner: shield works while reading, completion titles say "finished with gaps" when a check did not finish, and save can jump straight to a claim or Recall Radar.
+- Dashboard: four real count tiles (counted up once, screen readers get the final number), filter chips with one shared-layout pill, plain-text search, and a "no match" state. Logic is in `src/lib/dashboard-view.ts`.
+- Header: one shared-layout indicator under the current page or the open menu.
+- Tests: `tests/e2e/landing.spec.ts` (new), plus additions to `integration.spec.ts`. The `settled` helper in `scanner.spec.ts` ignores scroll-linked animations, which only finish at the end of a scroll.
+- Measurements and screenshots: `docs/design/before`, `docs/design/after`, `docs/design/walkthrough/receipt-to-dashboard.webm` (synthetic benchmark receipt, real pipeline). Re-measure with `node scripts/ui-measure.mjs <url> <dir>`.
+
+Known limits: the recall services (CPSC) were down during testing, so the walkthrough shows the honest "finished with gaps" outcome. The timeline, Recall Radar and Claim Builder were audited and left as they were.
