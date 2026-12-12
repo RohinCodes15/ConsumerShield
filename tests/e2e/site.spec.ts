@@ -228,7 +228,7 @@ test.describe("dashboard and claims", () => {
     await page.goto("/app");
     const row = page.locator("details", { hasText: "Linen Throw Blanket" });
     await row.locator("summary").click();
-    await expect(row.getByText("Return window")).toBeVisible();
+    await expect(row.getByRole("list", { name: /Protection timeline for Linen Throw Blanket/ }).getByRole("button", { name: /Return window/ })).toBeVisible();
     await row.getByRole("button", { name: "Remove this purchase" }).click();
     await expect(page.getByText("Linen Throw Blanket")).toHaveCount(0);
     await page.getByRole("button", { name: "Reset demo" }).click();
