@@ -15,8 +15,8 @@ const isText = (v: unknown, max: number) => typeof v === "string" && v.length <=
 const isOptional = (v: unknown, ok: (x: unknown) => boolean) => v === undefined || ok(v);
 const isTextList = (v: unknown) => Array.isArray(v) && v.length <= SAVED_LIMITS.caveats && v.every((t) => isText(t, SAVED_LIMITS.caveat));
 const isSavedSource = (v: unknown) => {
-  const s = v as { url?: unknown; retrievedOn?: unknown; effectiveOn?: unknown; quote?: unknown };
-  return typeof s === "object" && s !== null && isHttps(s.url) && typeof s.retrievedOn === "string" && ISO_DAY.test(s.retrievedOn) &&
+  const s = v as { url?: unknown; verification?: unknown; retrievedOn?: unknown; effectiveOn?: unknown; quote?: unknown };
+  return typeof s === "object" && s !== null && isHttps(s.url) && isOptional(s.verification, (x) => x === "verified" || x === "reported") && typeof s.retrievedOn === "string" && ISO_DAY.test(s.retrievedOn) &&
     isIsoOrNull(s.effectiveOn) && (s.quote === null || isText(s.quote, SAVED_LIMITS.quote));
 };
 

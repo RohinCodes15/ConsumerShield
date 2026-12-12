@@ -1,5 +1,6 @@
-import { addDays, addMonths, daysBetween } from "./dates";
+import { addDays, daysBetween } from "./dates";
 import type { ClaimReason, Purchase } from "./purchases";
+import { isOpenDeadline, returnEvent, warrantyEvent } from "./timeline";
 
 export type AlertKind = "return" | "warranty" | "recall" | "refund";
 export type Severity = "urgent" | "soon" | "info";
@@ -44,10 +45,9 @@ export function matchRecall(item: string): DemoRecall | undefined {
 const plural = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
 
 function returnAlert(p: Purchase, today: string): Alert | null {
-  const deadline = p.protection ? p.protection.returnBy : addDays(p.purchasedOn, p.returnDays);
-  if (!deadline || (!p.protection && p.returnDays === 0)) return null;
-  const daysLeft = daysBetween(today, deadline);
-  if (daysLeft < 0 || daysLeft > SOON_RETURN_DAYS) return null;
+  const event = returnEvent(p, today);
+  if (!event || !isOpenDeadline(event) || event.daysLeft === null || event.daysLeft > SOON_RETURN_DAYS) return null;
+  const daysLeft = event.daysLeft;
   return {
     id: `${p.id}-return`, purchaseId: p.id, kind: "return", reason: "return", daysLeft,
     severity: daysLeft <= URGENT_DAYS ? "urgent" : "soon",
@@ -58,10 +58,9 @@ function returnAlert(p: Purchase, today: string): Alert | null {
 }
 
 function warrantyAlert(p: Purchase, today: string): Alert | null {
-  const ends = p.protection ? p.protection.warrantyEnds : p.warrantyMonths === 0 ? null : addMonths(p.purchasedOn, p.warrantyMonths);
-  if (!ends) return null;
-  const daysLeft = daysBetween(today, ends);
-  if (daysLeft < 0 || daysLeft > SOON_WARRANTY_DAYS) return null;
+  const event = warrantyEvent(p, today);
+  if (!event || !isOpenDeadline(event) || event.daysLeft === null || event.daysLeft > SOON_WARRANTY_DAYS) return null;
+  const daysLeft = event.daysLeft;
   return {
     id: `${p.id}-warranty`, purchaseId: p.id, kind: "warranty", reason: "warranty", daysLeft,
     severity: daysLeft <= URGENT_DAYS ? "urgent" : "soon",

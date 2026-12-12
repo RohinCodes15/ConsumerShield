@@ -116,7 +116,7 @@ describe("nextDeadline and todayProgress", () => {
     const open = deriveTimeline(scanned({ purchasedOn: addDays(TODAY, -5) }, { returnBy: addDays(TODAY, 5) }), TODAY);
     expect(todayProgress(open, TODAY)).toBeGreaterThan(0);
     expect(todayProgress(open, TODAY)).toBeLessThan(1);
-    const closed = deriveTimeline(scanned({}, { returnBy: addDays(TODAY, -1) }), TODAY);
+    const closed = deriveTimeline(scanned({}, { returnBy: addDays(TODAY, -1), warrantyEnds: addDays(TODAY, -2), warrantyStatus: "estimated" }), TODAY);
     expect(todayProgress(closed, TODAY)).toBe(1);
   });
 

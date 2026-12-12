@@ -12,6 +12,8 @@ export const SAVED_LIMITS = { basis: 1000, caveat: 500, caveats: 10, quote: 800,
 /** The official source a saved date rests on, with the day we retrieved it. */
 export interface SavedSource {
   readonly url: string;
+  /** "reported" means the page was read once and could not be re-checked. Absent on older saves. */
+  readonly verification?: "verified" | "reported";
   readonly retrievedOn: string;
   readonly effectiveOn: string | null;
   readonly quote: string | null;

@@ -12,7 +12,7 @@ type WithClaims = ProtectionResult & { readonly claims: readonly ClaimGuidance[]
 const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
 const clipAll = (texts: readonly string[]) => texts.slice(0, SAVED_LIMITS.caveats).map((t) => clip(t, SAVED_LIMITS.caveat));
 const savedSource = (source: SourceRef | null): SavedSource | undefined =>
-  source ? { url: source.url, retrievedOn: source.retrievedOn, effectiveOn: source.effectiveOn, quote: source.quote === null ? null : clip(source.quote, SAVED_LIMITS.quote) } : undefined;
+  source ? { url: source.url, verification: source.verification, retrievedOn: source.retrievedOn, effectiveOn: source.effectiveOn, quote: source.quote === null ? null : clip(source.quote, SAVED_LIMITS.quote) } : undefined;
 /** The claim message is rebuilt from saved facts when it is needed, so it is dropped here rather than stored. */
 const withoutMessage = (claims: readonly ClaimGuidance[]): SavedClaim[] => SavedClaimSchema.array().parse(claims);
 

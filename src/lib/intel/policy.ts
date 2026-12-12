@@ -5,7 +5,7 @@ import { RETURN_RULES, WARRANTY_RULES, type PolicySource } from "./policy-data";
 /** verified: official rule read and applied. estimated: weaker evidence. unknown: no rule. expired: deadline passed. */
 export type ProtectionStatus = "verified" | "estimated" | "unknown" | "expired";
 
-export interface SourceRef { readonly url: string; readonly retrievedOn: string; readonly effectiveOn: string | null; readonly quote: string | null }
+export interface SourceRef { readonly url: string; readonly retrievedOn: string; readonly effectiveOn: string | null; readonly quote: string | null; readonly verification: "verified" | "reported" }
 
 export interface ReturnResult {
   readonly status: ProtectionStatus;
@@ -25,7 +25,7 @@ export interface WarrantyResult {
   readonly caveats: readonly string[];
 }
 
-const ref = (s: PolicySource): SourceRef => ({ url: s.url, retrievedOn: s.retrievedOn, effectiveOn: s.effectiveOn, quote: s.quote });
+const ref = (s: PolicySource): SourceRef => ({ url: s.url, retrievedOn: s.retrievedOn, effectiveOn: s.effectiveOn, quote: s.quote, verification: s.verification });
 /**
  * Exact alias, or the alias with its final word cut short by print width or OCR ("apple stor").
  * Deliberately narrow: same word count, every earlier word identical, a cut of at most two letters
