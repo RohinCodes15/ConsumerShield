@@ -49,6 +49,9 @@
   --animate-page-in: page-in 0.25s ease-out both;
   --animate-scan: scan 1.9s var(--ease-ramp) forwards;
   --animate-pulse-dot: pulse-dot 1.8s ease-in-out infinite;
+  --animate-beam: beam 7s linear infinite;
+  --animate-scan-loop: scan 2.2s var(--ease-ramp) infinite alternate;
+  --animate-dash: dash 1.1s linear infinite;
 
   @keyframes marquee {
     from { transform: translateX(0); }
@@ -77,6 +80,12 @@
   @keyframes pulse-dot {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.35; }
+  }
+  @keyframes beam {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes dash {
+    to { stroke-dashoffset: -32; }
   }
   @keyframes float {
     0%, 100% { transform: translateY(0); }
