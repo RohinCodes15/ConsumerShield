@@ -61,3 +61,7 @@ git push origin HEAD:refs/heads/consumershield-final
 ```
 
 Never run a force-push or update `main`.
+
+## Keeping a demo server alive
+
+`next dev`, `next build` and `next start` all use `.next`. A build run while `next start` is serving rewrites that directory and the running server starts returning empty 500 replies. Serve the demo from its own copy of the built app (for example `git worktree add ../web-demo <commit>`, then `npm ci && npm run build && npx next start -p 3200` there) and do all other builds in the working checkout. Set `TRUST_PROXY_HEADERS=1` only behind a proxy you control.

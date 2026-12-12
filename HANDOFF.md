@@ -1,5 +1,28 @@
 # ConsumerShield handoff
 
+## Final stabilization (2026-12-11)
+
+This section supersedes the older sections below where they disagree.
+
+Verdicts. Hackathon demo: GO, using the local production server, the sample receipt as a fallback, and a human reviewing every extraction. Unrestricted public production: NO-GO, for the reasons in "Still open".
+
+Gates on the final code: 162 unit tests in 17 files, 60 browser tests (Playwright, one worker), 7 of 7 benchmark files including live CPSC/FDA, lint with no problems, typecheck clean, both `npm audit` runs report 0 vulnerabilities, production build passes.
+
+Fixed in this pass:
+- Upload errors. A fetch failure, a cancelled request and an unreadable server reply are now three different messages. The extract route always answers with a JSON envelope, so a crash no longer shows as "We could not reach the server".
+- Cancel. Leaving or resetting the scanner aborts the request, and a Cancel button appears while reading. Six aborted uploads left the server healthy and answering at normal speed.
+- 12 MP phone photos. The browser scales JPEG and PNG files to at most 3000 px on the long edge before upload, so they stay under the server's 12 MP and 6 MiB limits. Server limits are unchanged.
+- Truncated store names. A final word cut by at most two letters, with at least four kept, now matches a known store ("APPLE STOR"). "Apple Market" and similar look-alikes still do not match.
+- Axe contrast. The scanner accessibility test waited on nothing and measured text while it was still fading in. It now waits for finite animations to finish. The assertions are unchanged.
+- Test isolation. Browser tests run one at a time, each as its own client, because the server admits two extractions at once and allows ten uploads a minute per client by design. Only the test server sets `TRUST_PROXY_HEADERS=1`.
+- Stale server. `next dev`, `next build` and `next start` share `.next`, so a build under a running server breaks it. Run the demo server from a separate checkout or copy.
+
+Still open:
+- Only synthetic receipts and generated phone-style photos were tested. No real phone photos, no human-timed run.
+- Abbreviated product names still recall poorly (15 of 40 within the top 3). Heavy blur is unreadable.
+- Not covered: ingress abuse controls, load testing on the target host, Safari and Firefox, Node 22.
+- The 6000 px and 12 MP server limits still reject very large files that are not JPEG or PNG-decodable in the browser (HEIC is refused with a message).
+
 ## Final release audit
 
 The code reviewed for this release is `82292671eced17f483830960940306148572cb61`. It includes scanner `10f1583`, integration `bd73a30`, and backend audit fixes `c1939ed`. The release documentation commit changes only Markdown.

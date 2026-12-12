@@ -1,8 +1,8 @@
 {
   "receipts": 1,
   "mode": "real OCR + verified schema + live official recall queries + claim guidance; simulated user correction of DREO model from synthetic fixture identity; excludes review time, HTTP transport and browser rendering",
-  "extractionMs": 591,
-  "totalMs": 8987,
+  "extractionMs": 579,
+  "totalMs": 812,
   "recallClaims": 1,
   "generatedOn": "2026-12-11"
 }

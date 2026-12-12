@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
 
 interface Label { id: string; merchant: string; items: { name: string }[] }
 const LABELS: Label[] = JSON.parse(readFileSync("bench/receipts/labels.json", "utf8"));

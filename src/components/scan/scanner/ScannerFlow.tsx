@@ -104,6 +104,7 @@ export function ScannerFlow({ file, extract, onReset }: Props) {
               <p className="text-base">Reading your receipt…</p>
               <p className="text-sm text-muted">This runs on the server and usually takes a few seconds. The file is not saved.</p>
               <Elapsed />
+              <button type="button" onClick={onReset} className="self-start text-sm underline underline-offset-4">Cancel</button>
             </div>
           )}
 

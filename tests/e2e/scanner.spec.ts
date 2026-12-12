@@ -1,6 +1,17 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
+
+// Axe must measure the settled state. The page fades in and scroll-reveals sections for up to 0.7s, and a mid-fade
+// element reads as near-transparent text. Looping scan animations never finish, so only finite ones are awaited.
+const settled = (page: Page) => page.evaluate(async () => {
+  for (let pass = 0; pass < 4; pass++) {
+    const finite = document.getAnimations().filter(a => a.effect?.getComputedTiming().iterations !== Infinity);
+    await Promise.allSettled(finite.map(a => a.finished));
+    await new Promise(resolve => requestAnimationFrame(() => resolve(null)));
+  }
+});
 
 const image = readFileSync("bench/receipts/r02-clean.png").toString("base64");
 
@@ -12,6 +23,7 @@ for (const input of ["drop", "paste"] as const) {
       await page.emulateMedia({ reducedMotion: "reduce" });
     }
     const axe = async () => {
+      await settled(page);
       const result = await new AxeBuilder({ page }).analyze();
       expect(result.violations.filter(v => v.impact === "serious" || v.impact === "critical")).toEqual([]);
     };

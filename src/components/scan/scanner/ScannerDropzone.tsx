@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { Icon } from "@/components/ui/Icon";
 import { RECEIPT_ACCEPT, validateReceiptFile } from "./file";
+import { prepareReceiptFile } from "./prepare";
 import { ReceiptStack } from "./ReceiptStack";
 
 const CORNERS = [
@@ -28,6 +29,8 @@ export function ScannerDropzone({ onFile, onSample }: Props) {
   const [focused, setFocused] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const attempt = useRef(0);
   const px = useMotionValue(0);
   const py = useMotionValue(0);
   const lightX = useMotionValue(0);
@@ -36,11 +39,20 @@ export function ScannerDropzone({ onFile, onSample }: Props) {
   const lightTx = useTransform(lightX, (v) => v - 180);
   const lightTy = useTransform(lightY, (v) => v - 180);
 
-  const accept = useCallback((file: File | undefined) => {
+  // Large photos are scaled down first, so the size limit applies to what would actually be uploaded.
+  const accept = useCallback(async (file: File | undefined) => {
     if (!file) return;
-    const problem = validateReceiptFile(file);
+    const current = ++attempt.current;
+    const early = validateReceiptFile(file, { imageSizeUnchecked: true });
+    setError(early);
+    if (early) return;
+    setPreparing(true);
+    const prepared = await prepareReceiptFile(file);
+    if (current !== attempt.current) return;
+    setPreparing(false);
+    const problem = validateReceiptFile(prepared);
     setError(problem);
-    if (!problem) onFile(file);
+    if (!problem) onFile(prepared);
   }, [onFile]);
 
   // A drag anywhere over the page arms the zone, so it feels like it reaches for the file.
@@ -60,7 +72,7 @@ export function ScannerDropzone({ onFile, onSample }: Props) {
       const file = e.clipboardData?.files?.[0];
       if (!file) return;
       e.preventDefault();
-      accept(file);
+      void accept(file);
     };
     document.addEventListener("paste", paste);
     return () => document.removeEventListener("paste", paste);
@@ -87,7 +99,7 @@ export function ScannerDropzone({ onFile, onSample }: Props) {
       onPointerMove={track} onPointerLeave={leaveStage}
       onFocusCapture={() => setFocused(true)} onBlurCapture={() => setFocused(false)}
       onDragOver={(e) => { if (hasFiles(e)) e.preventDefault(); }}
-      onDrop={(e) => { e.preventDefault(); setDragging(false); accept(e.dataTransfer.files?.[0]); }}
+      onDrop={(e) => { e.preventDefault(); setDragging(false); void accept(e.dataTransfer.files?.[0]); }}
       animate={{ scale: armed ? 1.025 : 1 }} transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 22 }}
       className="relative overflow-hidden rounded-2xl"
     >
@@ -114,8 +126,8 @@ export function ScannerDropzone({ onFile, onSample }: Props) {
             <button type="button" onClick={() => input.current?.click()} className={primaryBtn}><Icon name="upload" /> Choose a receipt</button>
             <button type="button" onClick={onSample} className="inline-flex items-center gap-2 text-sm underline decoration-line-strong underline-offset-4 hover:decoration-ink"><Icon name="scan" /> Scan a sample receipt</button>
           </div>
-          <input ref={input} type="file" accept={RECEIPT_ACCEPT} className="sr-only" tabIndex={-1} aria-label="Receipt file" onChange={(e) => { accept(e.target.files?.[0]); e.target.value = ""; }} />
-          <div aria-live="polite" className="min-h-5">{error && <p role="alert" className="text-sm text-danger">{error}</p>}</div>
+          <input ref={input} type="file" accept={RECEIPT_ACCEPT} className="sr-only" tabIndex={-1} aria-label="Receipt file" onChange={(e) => { void accept(e.target.files?.[0]); e.target.value = ""; }} />
+          <div aria-live="polite" className="min-h-5">{preparing && <p className="text-sm text-muted">Resizing your photo…</p>}{error && <p role="alert" className="text-sm text-danger">{error}</p>}</div>
           <p className="max-w-sm text-[13px] text-muted">Your upload is read once on the server and never saved. The sample receipt is made up.</p>
         </div>
       </div>

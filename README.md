@@ -2,7 +2,7 @@
 
 ## Final release audit
 
-A clean checkout installed from the lockfile and passed the production build, lint, typecheck and all 140 unit tests using Node 26.8.1 and npm 11.19.0. Runtime requires zero API keys. Node 22 and browser acceptance remain open. See BENCHMARKS.md for exact evidence.
+A clean checkout installed from the lockfile and passed the production build, lint, typecheck and all 162 unit tests and 60 browser tests using Node 26.8.1 and npm 11.19.0. Runtime requires zero API keys. Node 22 and browser acceptance remain open. See BENCHMARKS.md for exact evidence.
 
 Upload a receipt, review its fields, check official recall notices and source-backed policy estimates, then save claim guidance locally. Built for the Creators AI Winter Challenge.
 

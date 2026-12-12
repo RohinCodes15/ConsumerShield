@@ -26,6 +26,21 @@ export interface WarrantyResult {
 }
 
 const ref = (s: PolicySource): SourceRef => ({ url: s.url, retrievedOn: s.retrievedOn, effectiveOn: s.effectiveOn, quote: s.quote });
+/**
+ * Exact alias, or the alias with its final word cut short by print width or OCR ("apple stor").
+ * Deliberately narrow: same word count, every earlier word identical, a cut of at most two letters
+ * and at least four letters kept. Anything looser would again match "Apple Market" to Apple.
+ */
+export function merchantMatchesAlias(merchant: string, alias: string): boolean {
+  if (merchant === alias) return true;
+  const m = merchant.split(" ");
+  const a = alias.split(" ");
+  if (m.length !== a.length || m.length < 2 || !m.slice(0, -1).every((word, i) => word === a[i])) return false;
+  const kept = m[m.length - 1];
+  const full = a[a.length - 1];
+  return kept.length >= 4 && full.length - kept.length <= 2 && full.startsWith(kept);
+}
+
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 
 function settle(
@@ -41,7 +56,7 @@ export function evaluateReturn(
   today: string,
 ): ReturnResult {
   const merchant = norm(input.merchant).replace(/ [0-9]+$/, "");
-  const rule = RETURN_RULES.find((r) => r.aliases.some((a) => merchant === a));
+  const rule = RETURN_RULES.find((r) => r.aliases.some((a) => merchantMatchesAlias(merchant, a)));
 
   if (rule) {
     let deadline = addDays(input.purchaseDate, rule.windowDays);

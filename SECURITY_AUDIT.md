@@ -1,5 +1,7 @@
 # Engineering security review
 
+> Update 2026-12-11: after the final stabilization pass, 162 unit tests, 60 browser tests and 7 benchmark files pass, and both `npm audit` runs report 0 vulnerabilities. Verdicts are unchanged: public production stays NO-GO. See HANDOFF.md.
+
 ## Final release audit
 
 A clean checkout at 8229267 contained 227 tracked files, including the lockfile, 72 synthetic receipt images and their labels, the official recall fixture, and all scanner and backend tests. Pattern checks across reachable commits found no common provider tokens, embedded URL credentials or private keys. The only tracked environment file is .env.example. Runtime reads only the optional TRUST_PROXY_HEADERS flag. The scan covers recognizable credential formats. Both npm audits reported zero known vulnerabilities. Public production remains blocked by browser acceptance, ingress abuse controls, and host-level resource validation.

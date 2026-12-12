@@ -1,5 +1,12 @@
 # Verification evidence
 
+## Final stabilization run (2026-12-11)
+
+- Unit/API/security: 162 passed in 17 files. Lint clean, typecheck clean. Production build passes. `npm audit` and `npm audit --omit=dev`: 0 vulnerabilities.
+- Browser: 60 passed with `npx playwright test` (one worker). Covers desktop, mobile and reduced motion with console, hydration and network error checks, no horizontal overflow from 320 to 1440 px, a 12 MP photo, repeated uploads, cancel, invalid files, axe on the landing page, the app page, the scanner and the claim dialog.
+- Benchmarks: `npm run bench` 7 of 7 files passed. Synthetic extraction on the three sets: fully correct receipts 79.2% (receipts), 70.8% (holdout), 75.0% (holdout2); merchant 100% on all three. Live CPSC: recall@3 97.5% for full names, 37.5% for abbreviated names (15 of 40). 24 synthetic workflows: median 316 ms, p90 4467 ms, max 5199 ms. Everyday-product probes: no false listings.
+- Live checks against a production server: six aborted uploads did not slow later requests; a 6-page PDF, a text-less PDF and a 2.2 MB PDF were each refused with a specific message; a one-page text PDF read in 85 ms.
+
 ## Final release audit
 
 The clean checkout passed npm ci, 140 unit tests across 13 files, lint, typecheck, production build and both npm audits (zero known vulnerabilities). The browser suite scheduled 38 cases. Chromium failed at launch for 35, and three serial cases did not run. No browser assertions executed.
