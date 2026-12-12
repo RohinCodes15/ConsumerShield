@@ -40,7 +40,7 @@ function ChatAndCard() {
           <p className="mt-1 text-base">Return window closes in 6 days</p>
           <p className="mt-1 text-sm text-muted">Warmly Space Heater from DemoMart</p>
         </div>
-        <p className="mt-4 w-fit rounded-md bg-shield px-3 py-2 text-xs text-white">Start a return</p>
+        <p className="mt-4 w-fit rounded-md bg-lime px-3 py-2 text-xs text-ink">Start a return</p>
       </div>
     </div>
   );
@@ -124,7 +124,7 @@ function MessagePreview() {
         <p className="mt-2">I&apos;d like to return the Warmly Space Heater for a refund.</p>
         <p className="mt-2 text-muted">Purchase date, store and price are filled in for you.</p>
       </div>
-      <p className="flex w-fit items-center gap-2 rounded-full bg-shield px-4 py-2 text-xs text-white">Copy message</p>
+      <p className="flex w-fit items-center gap-2 rounded-full bg-lime px-4 py-2 text-xs text-ink">Copy message</p>
       <ul className="space-y-1.5 text-xs text-muted"><li>Have your receipt or order number</li><li>Bring the item and its packaging</li></ul>
     </div>
   );

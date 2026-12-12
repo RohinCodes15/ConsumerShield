@@ -19,7 +19,7 @@ const RECEIPT_HEIGHT = 280;
 // Stable identity: ScannerFlow runs extraction in an effect keyed on this function.
 const extract = (file: File, signal: AbortSignal) => extractFile(file, signal);
 
-const primaryBtn = "inline-flex h-[51px] items-center justify-center gap-2 rounded-md bg-shield px-5 text-base text-white transition-[color,background-color,transform] duration-300 ease-ramp active:scale-[0.98] hover:bg-shield-hover";
+const primaryBtn = "inline-flex h-[51px] items-center justify-center gap-2 rounded-md bg-lime px-5 text-base text-ink transition-[color,background-color,transform] duration-300 ease-ramp active:scale-[0.98] hover:bg-lime-hover";
 
 // Each receipt line lights up as the scan sweep passes it (skipped under reduced motion).
 const readClass = (phase: Phase, reduce: boolean | null) => (phase === "scanning" && !reduce ? "animate-row-read" : "");

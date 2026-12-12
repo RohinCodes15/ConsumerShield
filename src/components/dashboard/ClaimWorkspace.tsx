@@ -104,7 +104,7 @@ export function ClaimWorkspace({ purchase, claim, sent, onCopied, onMarkSent, on
               <p className="text-xs text-muted">{CLAIM_PRIVATE_NOTE}</p>
               <p className="rounded-lg bg-canvas p-3 text-xs text-muted">{CLAIM_SEND_NOTE}</p>
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-                <button type="button" onClick={copyMessage} className="inline-flex h-[43px] w-full items-center justify-center gap-2 rounded-md bg-shield px-4 text-white transition-[color,background-color,transform] duration-300 ease-ramp hover:bg-shield-hover active:scale-[0.98] sm:w-auto">
+                <button type="button" onClick={copyMessage} className="inline-flex h-[43px] w-full items-center justify-center gap-2 rounded-md bg-lime px-4 text-ink transition-[color,background-color,transform] duration-300 ease-ramp hover:bg-lime-hover active:scale-[0.98] sm:w-auto">
                   <Icon name="copy" /> Copy message
                 </button>
                 {sent ? <span className="inline-flex items-center gap-1.5 text-ok"><Icon name="check" /> Marked as sent</span> : <button type="button" onClick={onMarkSent} className="underline underline-offset-4">Mark as sent</button>}

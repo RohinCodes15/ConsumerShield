@@ -21,6 +21,11 @@
   --color-night-hover: #202020;
   --color-footer: #141414;
   --color-sand: #eae2d9;
+  /* Accent. Lime is for action and activity (primary buttons, active indicators, the scan beam), never for a status. */
+  --color-lime: #d4f542;
+  --color-lime-hover: #c4e830;
+  --color-lime-soft: #f3fbc9;
+  --color-lime-deep: #4a6300;
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -41,6 +46,9 @@
 
   --ease-ramp: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 150ms;
+  --dur-component: 280ms;
+  --dur-layout: 420ms;
 
   --animate-marquee: marquee 38s linear infinite;
   --animate-word-in: word-in 0.7s var(--ease-out-expo) both;

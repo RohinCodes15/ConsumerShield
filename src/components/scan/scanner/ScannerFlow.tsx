@@ -115,7 +115,7 @@ export function ScannerFlow({ file, extract, onReset }: Props) {
             <div className="space-y-4">
               <p role="alert" className="rounded-lg bg-danger-soft p-3 text-sm text-danger">{state.message}</p>
               <div className="flex flex-wrap gap-4">
-                <button type="button" onClick={onReset} className="inline-flex h-[43px] items-center rounded-md bg-shield px-4 text-white hover:bg-shield-hover">Try another file</button>
+                <button type="button" onClick={onReset} className="inline-flex h-[43px] items-center rounded-md bg-lime px-4 text-ink hover:bg-lime-hover">Try another file</button>
                 <button type="button" onClick={() => setState({ phase: "review", draft: manualDraft() })} className="text-sm underline underline-offset-4">Enter the details by hand</button>
               </div>
             </div>

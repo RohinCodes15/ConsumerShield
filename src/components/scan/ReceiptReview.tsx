@@ -147,7 +147,7 @@ export function ReceiptReview({ draft, saved, busy, onConfirm, onCancel }: Props
       {attempted && !verified && <p role="alert" className="text-sm text-danger">Confirm you checked the details before we look anything up.</p>}
 
       <div className="flex flex-wrap items-center gap-4">
-        <button type="button" disabled={busy} onClick={submit} className="inline-flex h-[51px] items-center justify-center rounded-md bg-shield px-5 text-base text-white transition-[color,background-color,transform] duration-300 ease-ramp hover:bg-shield-hover active:scale-[0.98] disabled:opacity-60">
+        <button type="button" disabled={busy} onClick={submit} className="inline-flex h-[51px] items-center justify-center rounded-md bg-lime px-5 text-base text-ink transition-[color,background-color,transform] duration-300 ease-ramp hover:bg-lime-hover active:scale-[0.98] disabled:opacity-60">
           {busy ? "Checking…" : "Check protection"}
         </button>
         <button type="button" onClick={onCancel} className="text-sm underline underline-offset-4">Start over</button>

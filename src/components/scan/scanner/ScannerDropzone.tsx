@@ -14,7 +14,7 @@ const CORNERS = [
   { id: "br", d: "M22 2v14a6 6 0 01-6 6H2", cls: "bottom-3 right-3" },
 ] as const;
 
-const primaryBtn = "inline-flex h-[51px] items-center justify-center gap-2 rounded-md bg-shield px-5 text-base text-white transition-[color,background-color,transform] duration-300 ease-ramp hover:bg-shield-hover active:scale-[0.98]";
+const primaryBtn = "inline-flex h-[51px] items-center justify-center gap-2 rounded-md bg-lime px-5 text-base text-ink transition-[color,background-color,transform] duration-300 ease-ramp hover:bg-lime-hover active:scale-[0.98]";
 const hasFiles = (e: DragEvent | React.DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 

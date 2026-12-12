@@ -138,7 +138,7 @@ export function ProtectionResults({ result, onSave, onRetry, onRestart }: Props)
         Recalls come from the U.S. Consumer Product Safety Commission (and openFDA for food). Policies come from the pages linked above and may have changed. Nothing here is a guarantee of a refund, replacement or safety.
       </p>
       <div className="flex flex-wrap items-center gap-4">
-        <button type="button" onClick={onSave} className="inline-flex h-[51px] items-center justify-center rounded-md bg-shield px-5 text-base text-white transition-[color,background-color,transform] duration-300 ease-ramp hover:bg-shield-hover active:scale-[0.98]">Save to my dashboard</button>
+        <button type="button" onClick={onSave} className="inline-flex h-[51px] items-center justify-center rounded-md bg-lime px-5 text-base text-ink transition-[color,background-color,transform] duration-300 ease-ramp hover:bg-lime-hover active:scale-[0.98]">Save to my dashboard</button>
         <button type="button" onClick={onRestart} className="text-sm underline underline-offset-4">Scan another</button>
       </div>
     </div>

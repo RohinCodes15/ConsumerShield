@@ -89,7 +89,7 @@ function AlertCard({ alert, first, onOpen }: { alert: Alert; first: boolean; onO
         </div>
       </div>
       <button type="button" onClick={onOpen}
-        className={`h-[43px] shrink-0 rounded-md px-4 text-sm transition-[color,background-color,transform] duration-300 ease-ramp active:scale-[0.98] ${first ? "bg-shield text-white hover:bg-shield-hover" : "bg-canvas hover:bg-line"}`}>
+        className={`h-[43px] shrink-0 rounded-md px-4 text-sm transition-[color,background-color,transform] duration-300 ease-ramp active:scale-[0.98] ${first ? "bg-lime text-ink hover:bg-lime-hover" : "bg-canvas hover:bg-line"}`}>
         {alert.action}
       </button>
     </li>
@@ -145,12 +145,12 @@ export function Dashboard() {
           <h1 id="attention-title" className="text-[32px] leading-9 tracking-[-0.02em] sm:text-h2-md">
             {alerts.length === 0 ? "You're all caught up" : `${alerts.length} ${alerts.length === 1 ? "thing needs" : "things need"} your attention`}
           </h1>
-          <Link href="/#scan" className="inline-flex h-[43px] items-center gap-2 rounded-md bg-shield px-4 text-sm text-white transition-[background-color,transform] duration-300 ease-ramp hover:bg-shield-hover active:scale-[0.98]"><Icon name="shield-check" size={18} /> Scan a receipt</Link>
+          <Link href="/#scan" className="inline-flex h-[43px] items-center gap-2 rounded-md bg-lime px-4 text-sm text-ink transition-[background-color,transform] duration-300 ease-ramp hover:bg-lime-hover active:scale-[0.98]"><Icon name="shield-check" size={18} /> Scan a receipt</Link>
         </div>
         {alerts.length === 0 ? (
           <div className="rounded-xl border border-dashed border-line-strong p-8 text-center">
             <p className="text-muted">Nothing is closing soon. Scan a receipt to track a new purchase.</p>
-            <Link href="/#scan" className="mt-4 inline-flex h-[43px] items-center rounded-md bg-shield px-4 text-white hover:bg-shield-hover">Scan a receipt</Link>
+            <Link href="/#scan" className="mt-4 inline-flex h-[43px] items-center rounded-md bg-lime px-4 text-ink hover:bg-lime-hover">Scan a receipt</Link>
           </div>
         ) : (
           <ul className="space-y-3">
@@ -176,7 +176,7 @@ export function Dashboard() {
         {purchases.length === 0 ? (
           <div className="rounded-xl border border-dashed border-line-strong p-8 text-center">
             <p className="text-muted">No purchases yet. Scan a receipt and its return and warranty dates will line up here, each with its source.</p>
-            <Link href="/#scan" className="mt-4 inline-flex h-[43px] items-center rounded-md bg-shield px-4 text-white hover:bg-shield-hover">Scan a receipt</Link>
+            <Link href="/#scan" className="mt-4 inline-flex h-[43px] items-center rounded-md bg-lime px-4 text-ink hover:bg-lime-hover">Scan a receipt</Link>
           </div>
         ) : (
           <>
