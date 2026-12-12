@@ -50,3 +50,6 @@ next-env.d.ts
 /lighthouse/
 /lighthouse-mobile/
 .DS_Store
+
+# local assistant tooling
+.serena/
