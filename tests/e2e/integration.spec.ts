@@ -112,6 +112,51 @@ test.describe("save and go straight to", () => {
   });
 });
 
+test.describe("summary and filters", () => {
+  const day = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  const line = (id: string, item: string, returnBy: string, status: string) => ({ id, receiptId: `r-${id}`, lineKey: `r-${id}:0`, merchant: "Apple", item, price: 20, purchasedOn: day(-5), returnDays: 14, warrantyMonths: 0, source: "receipt-scan",
+    protection: { returnBy, returnStatus: status, warrantyEnds: null, warrantyStatus: "unknown", recalls: [], recallCheck: "ok" } });
+  const seedMany = (page: Page) => page.addInitScript(([k, rows]) => localStorage.setItem(k as string, JSON.stringify({ version: 2, purchases: rows })),
+    [V2, [line("a", "Open case", day(9), "estimated"), line("b", "Closed cable", day(-3), "expired")]] as const);
+
+  test("the summary shows real counts and nothing else", async ({ page }) => {
+    await seedMany(page);
+    await page.goto("/app");
+    const summary = page.getByRole("region", { name: "Summary" });
+    await expect(summary.getByText("Purchases", { exact: true })).toBeVisible();
+    await expect(summary.getByTestId("count-purchases")).toHaveText("2");
+    await expect(summary.getByTestId("count-open")).toHaveText("1");
+    await expect(summary.getByTestId("count-recall")).toHaveText("0");
+    await expect(summary).not.toContainText(/score|saved \$|%/i);
+  });
+
+  test("a filter narrows the list, search narrows it further, and clearing restores it", async ({ page }) => {
+    await seedMany(page);
+    await page.goto("/app");
+    const list = page.getByRole("list", { name: /Purchases, soonest deadline first/ });
+    await expect(list.getByText("Open case")).toBeVisible();
+    await expect(list.getByText("Closed cable")).toBeVisible();
+    await page.getByRole("button", { name: /^Expired/ }).click();
+    await expect(page.getByRole("button", { name: /^Expired/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(list.getByText("Closed cable")).toBeVisible();
+    await expect(list.getByText("Open case")).toHaveCount(0);
+    await page.getByRole("searchbox", { name: "Search purchases" }).fill("zzz-nothing");
+    await expect(page.getByText("No purchases match")).toBeVisible();
+    await page.getByRole("button", { name: "Clear filters" }).click();
+    await expect(list.getByText("Open case")).toBeVisible();
+    await expect(list.getByText("Closed cable")).toBeVisible();
+  });
+
+  test("filters work from the keyboard", async ({ page }) => {
+    await seedMany(page);
+    await page.goto("/app");
+    await page.getByRole("button", { name: /^Open deadlines/ }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: /^Open deadlines/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("list", { name: /Purchases, soonest/ }).getByText("Closed cable")).toHaveCount(0);
+  });
+});
+
 test.describe("dashboard shell", () => {
   test("scanning stays one click away and leads back to the scanner", async ({ page }) => {
     await seedOne(page);
