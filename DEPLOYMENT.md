@@ -1,11 +1,15 @@
 # Deployment preparation
 
+## Final release audit
+
+The lockfile install and production build passed in a clean checkout on Node 26.8.1. The recommended Node 22 line still needs a clean run. Local production HTTP extraction took 722 ms cold and 272 ms warm median. Standalone peak RSS was 355.9 MiB. Render Free remains a candidate pending a production server RSS, CPU latency, concurrency and idle wake-up smoke on the host.
+
 No deployment or service purchase is authorized. No API keys or paid services are needed by the application.
 
 ## Repository and runtime
 
 - `origin/main` has separate history and the existing simulated Vercel demo. Do not overwrite or force-push it.
-- The intended full-pipeline branch is `consumershield-final`. Its app is at repository root (`package.json` at `.`). The local checkout historically calls this branch `main` while tracking `origin/consumershield-final`; use the explicit push ref below.
+- The intended full-pipeline branch is `consumershield-final`. Its app is at repository root (`package.json` at `.`). The integrated release was assembled on `integration/scanner-api-free`. Use the explicit push ref below.
 - Node >=22.12.0 is required by `package.json`; `.nvmrc` selects the Node 22 line. This verification host ran Node 26.8.1. A Node 22 clean install remains a release gate.
 - Commit the lockfile, all new tests, preprocessing code and synthetic holdout fixtures together. Never include `.env.local` or real receipts.
 

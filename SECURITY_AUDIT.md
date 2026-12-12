@@ -1,5 +1,9 @@
 # Engineering security review
 
+## Final release audit
+
+A clean checkout at 8229267 contained 227 tracked files, including the lockfile, 72 synthetic receipt images and their labels, the official recall fixture, and all scanner and backend tests. Pattern checks across reachable commits found no common provider tokens, embedded URL credentials or private keys. The only tracked environment file is .env.example. Runtime reads only the optional TRUST_PROXY_HEADERS flag. The scan covers recognizable credential formats. Both npm audits reported zero known vulnerabilities. Public production remains blocked by browser acceptance, ingress abuse controls, and host-level resource validation.
+
 ## Post-integration audit, 2026-12-12 UTC
 
 The integrated backend retains a 45-second OCR budget across queue, image preparation and recognition. Late startup cannot begin an expired read. Sharp cancellation now avoids emitting an unhandled stream error. Native cleanup can outlast the response deadline. One PDF worker accepts up to 2 MiB, five pages and 100,000 characters, with a 10-second timer and 96 MiB old-generation limit. The slot recovers after shutdown errors. Heap limits do not cap total native RSS.

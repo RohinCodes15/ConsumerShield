@@ -1,5 +1,13 @@
 # Verification evidence
 
+## Final release audit
+
+The clean checkout passed npm ci, 140 unit tests across 13 files, lint, typecheck, production build and both npm audits (zero known vulnerabilities). The browser suite scheduled 38 cases. Chromium failed at launch for 35, and three serial cases did not run. No browser assertions executed.
+
+The most recent extraction and recall reruns are recorded below and in the committed JSON. All three synthetic sets scored 54/72 combined, with 0/12 heavy-blur receipts fully correct. Live recall@3 was 39/40 for full names and 15/40 for abbreviations. Of 21 everyday probes, zero were listed and four returned possible candidates. The earlier 24/24 receipt-to-claim run used simulated user corrections and empty upstream fixtures.
+
+The integrated production HTTP smoke measured 162 ms server startup, 722 ms first extraction and 272 ms median across five warm extractions. The standalone backend profile peaked at 355.9 MiB RSS, excluding Next.js overhead.
+
 ## Post-integration audit, 2026-12-12 UTC
 
 All 140 tests passed across 13 files. Lint and typecheck passed. Both full and production npm audits reported zero known vulnerabilities.
