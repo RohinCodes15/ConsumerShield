@@ -116,6 +116,26 @@ describe("recall lookup resilience", () => {
     expect(r.status).toBe("unavailable");
     expect(f.mock.calls.length).toBeGreaterThan(1);
   });
+  // CPSC reports its own database outages as HTTP 200 with one fake "recall" whose title is the error.
+  const cpscErrorRecord = [{ RecallID: 0, RecallNumber: null, RecallDate: null, Description: null, URL: null, Title: "Error retrieving Recalls: The underlying provider failed on Open.", Products: [], Manufacturers: [], Hazards: [], Remedies: [], RemedyOptions: [] }];
+  it("treats CPSC's in-band error record as unavailable, never as 'no recall found'", async () => {
+    const f = vi.fn(async () => ok(cpscErrorRecord));
+    const r = await lookupRecalls(item("ACME SPACE HEATER"), deps(f as unknown as typeof fetch));
+    expect(r.status).toBe("unavailable");
+    expect(f.mock.calls.length).toBeGreaterThan(1);
+  });
+  it("does not cache the error record, so the next lookup asks again", async () => {
+    let healthy = false;
+    const f = vi.fn(async () => ok(healthy ? cpscBody : cpscErrorRecord));
+    expect((await lookupRecalls(item("ACME SPACE HEATER"), deps(f as unknown as typeof fetch))).status).toBe("unavailable");
+    healthy = true;
+    expect((await lookupRecalls(item("ACME SPACE HEATER"), deps(f as unknown as typeof fetch))).status).toBe("ok");
+  });
+  it("a real answer for one query and an error record for another is partial, not complete", async () => {
+    const f = vi.fn(async (url: string | URL | Request) => ok(String(url).includes("RecallTitle") ? cpscBody : cpscErrorRecord));
+    const r = await lookupRecalls(item("ACME SPACE HEATER"), deps(f as unknown as typeof fetch));
+    expect(r.status === "ok" && r.partial).toBe(true);
+  });
   it("retries a transient failure and then succeeds", async () => {
     let n = 0;
     const f = vi.fn(async () => (n++ === 0 ? new Response("x", { status: 500 }) : ok(cpscBody)));
