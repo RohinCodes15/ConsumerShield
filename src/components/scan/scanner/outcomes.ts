@@ -3,7 +3,11 @@ import type { ProtectionResponse } from "@/lib/intel/claims";
 
 export type Kind = "return" | "warranty" | "recall";
 export type Tone = "ok" | "warn" | "quiet";
-export interface Outcome { readonly kind: Kind; readonly title: string; readonly headline: string; readonly detail: string; readonly tone: Tone }
+export interface Outcome {
+  readonly kind: Kind; readonly title: string; readonly headline: string; readonly detail: string; readonly tone: Tone;
+  /** True when a check could not finish, so the summary must not read as a clean result. */
+  readonly incomplete?: boolean;
+}
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -32,7 +36,17 @@ export function summarize(result: ProtectionResponse): readonly Outcome[] {
     kind: "recall", title: "Recalls",
     headline: notices > 0 ? `${plural(notices, "notice")} to read` : incomplete > 0 ? "Check incomplete" : "No notice found",
     detail: incomplete > 0 ? `${plural(incomplete, "item")} not fully checked` : notices > 0 ? "Compare model and serial" : "Not proof an item is safe",
-    tone: notices > 0 ? "warn" : "quiet",
+    tone: notices > 0 ? "warn" : "quiet", incomplete: incomplete > 0,
   };
   return [returnOutcome, warrantyOutcome, recallOutcome];
+}
+
+const NO_GUARANTEE = "This does not guarantee a product is safe or covered.";
+
+/** The line under the finished shield. "Complete" is only said when every check finished. */
+export function completion(outcomes: readonly Outcome[]): { readonly title: string; readonly note: string; readonly gaps: boolean } {
+  const gaps = outcomes.some((o) => o.incomplete);
+  return gaps
+    ? { title: "Analysis finished with gaps", note: `The recall check did not finish for every item. ${NO_GUARANTEE}`, gaps }
+    : { title: "Analysis complete", note: NO_GUARANTEE, gaps };
 }

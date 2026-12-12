@@ -33,14 +33,14 @@ export function ScanSheet({ fileName, previewUrl, scanning, done }: Props) {
       </motion.div>
 
       {CORNERS.map((c) => (
-        <span key={c} aria-hidden="true" className={`pointer-events-none absolute size-5 transition-colors duration-500 ${c} ${scanning || done ? "border-shield" : "border-line-strong"}`} />
+        <span key={c} aria-hidden="true" className={`pointer-events-none absolute size-5 transition-colors duration-500 ${c} ${scanning || done ? "border-lime-deep" : "border-line-strong"}`} />
       ))}
 
       {scanning && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-12 motion-safe:animate-scan-loop border-b-2 border-shield bg-gradient-to-b from-transparent via-shield/20 to-shield/45" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-12 motion-safe:animate-scan-loop border-b-2 border-lime-deep bg-gradient-to-b from-transparent via-lime/25 to-lime/60" />
       )}
       {done && (
-        <motion.span aria-hidden="true" className="absolute right-8 top-8 inline-flex size-7 items-center justify-center rounded-full bg-shield text-white"
+        <motion.span aria-hidden="true" className="absolute right-8 top-8 inline-flex size-7 items-center justify-center rounded-full bg-ink text-lime"
           initial={reduce ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 18 }}>
           <Icon name="check" />
         </motion.span>

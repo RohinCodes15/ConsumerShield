@@ -7,6 +7,7 @@ import { checkProtection } from "@/lib/intel/client";
 import { purchasesFromProtection } from "@/lib/intel/save";
 import type { ProtectionResponse } from "@/lib/intel/claims";
 import type { ApiResult, ReceiptDraft, VerifiedReceipt } from "@/lib/intel/schema";
+import type { Next } from "@/lib/handoff";
 import { addPurchase, usePurchases } from "@/lib/store";
 import { ReceiptReview } from "../ReceiptReview";
 import { ProtectionResults } from "../ProtectionResults";
@@ -14,7 +15,7 @@ import { ExtractionChips } from "./ExtractionChips";
 import { ProtectionBranches } from "./ProtectionBranches";
 import { ProtectionCards } from "./ProtectionCards";
 import { ScanSheet } from "./ScanSheet";
-import { summarize } from "./outcomes";
+import { completion, summarize } from "./outcomes";
 
 type State =
   | { phase: "reading" }
@@ -82,15 +83,16 @@ export function ScannerFlow({ file, extract, onReset }: Props) {
     setState(res.ok ? { phase: "results", draft, receipt, result: res.data } : { phase: "review", draft: corrected, notice: res.message });
   };
 
-  const save = (receipt: VerifiedReceipt, result: ProtectionResponse) => {
+  const save = (receipt: VerifiedReceipt, result: ProtectionResponse, next?: Next) => {
     const saved = purchasesFromProtection(receipt, result, () => crypto.randomUUID());
     for (const p of saved) addPurchase(p);
     // The receipt id tells the dashboard which scan to open. It is a random id, not receipt content.
     const receiptId = saved[0]?.receiptId;
-    router.push(receiptId ? `/app?saved=${encodeURIComponent(receiptId)}` : "/app");
+    router.push(receiptId ? `/app?saved=${encodeURIComponent(receiptId)}${next ? `&next=${next}` : ""}` : "/app");
   };
 
   const outcomes = useMemo(() => (state.phase === "results" ? summarize(state.result) : null), [state]);
+  const done = completion(outcomes ?? []);
   const checking = state.phase === "checking";
 
   return (
@@ -139,10 +141,10 @@ export function ScannerFlow({ file, extract, onReset }: Props) {
           {state.phase === "results" && outcomes && (
             <div className="space-y-6">
               <div>
-                <ProtectionBranches outcomes={outcomes} caption={<><p className="text-sm">Analysis complete</p><p className="text-xs text-muted">This does not guarantee a product is safe or covered.</p></>} />
+                <ProtectionBranches outcomes={outcomes} caption={<><p className="text-sm">{done.title}</p><p className="text-xs text-muted">{done.note}</p></>} />
               </div>
               <ProtectionCards outcomes={outcomes} claims={state.result.claims} />
-              <ProtectionResults result={state.result} onSave={() => save(state.receipt, state.result)} onRetry={() => runCheck(state.draft, state.receipt)} onRestart={onReset} />
+              <ProtectionResults result={state.result} canClaim={state.result.claims.length > 0} onSave={(next) => save(state.receipt, state.result, next)} onRetry={() => runCheck(state.draft, state.receipt)} onRestart={onReset} />
             </div>
           )}
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import type { Next } from "@/lib/handoff";
 import { formatDay } from "@/lib/dates";
 import type { ItemProtection, ProtectionResult } from "@/lib/intel/protect";
 import type { ProtectionStatus, ReturnResult, SourceRef, WarrantyResult } from "@/lib/intel/policy";
@@ -113,9 +114,9 @@ function RecallBlock({ item, onRetry }: { item: ItemProtection; onRetry: () => v
   );
 }
 
-interface Props { readonly result: ProtectionResult; readonly onSave: () => void; readonly onRetry: () => void; readonly onRestart: () => void }
+interface Props { readonly result: ProtectionResult; readonly canClaim: boolean; readonly onSave: (next?: Next) => void; readonly onRetry: () => void; readonly onRestart: () => void }
 
-export function ProtectionResults({ result, onSave, onRetry, onRestart }: Props) {
+export function ProtectionResults({ result, canClaim, onSave, onRetry, onRestart }: Props) {
   return (
     <div className="space-y-5">
       <div>
@@ -138,9 +139,14 @@ export function ProtectionResults({ result, onSave, onRetry, onRestart }: Props)
         Recalls come from the U.S. Consumer Product Safety Commission (and openFDA for food). Policies come from the pages linked above and may have changed. Nothing here is a guarantee of a refund, replacement or safety.
       </p>
       <div className="flex flex-wrap items-center gap-4">
-        <button type="button" onClick={onSave} className="inline-flex h-[51px] items-center justify-center rounded-md bg-lime px-5 text-base text-ink transition-[color,background-color,transform] duration-300 ease-ramp hover:bg-lime-hover active:scale-[0.98]">Save to my dashboard</button>
+        <button type="button" onClick={() => onSave()} className="inline-flex h-[51px] items-center justify-center rounded-md bg-lime px-5 text-base text-ink transition-[color,background-color,transform] duration-300 ease-ramp hover:bg-lime-hover active:scale-[0.98]">Save to my dashboard</button>
         <button type="button" onClick={onRestart} className="text-sm underline underline-offset-4">Scan another</button>
       </div>
+      <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+        <span>Or save and go straight to</span>
+        {canClaim && <button type="button" onClick={() => onSave("claim")} className="text-ink underline underline-offset-4">Save and build a claim</button>}
+        <button type="button" onClick={() => onSave("radar")} className="text-ink underline underline-offset-4">Save and see Recall Radar</button>
+      </p>
     </div>
   );
 }

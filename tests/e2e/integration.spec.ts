@@ -68,6 +68,50 @@ test.describe("accessibility of the new handoff states", () => {
   });
 });
 
+test.describe("save and go straight to", () => {
+  const claim = { kind: "return", eligibility: "possible", deadline: null, sources: [], steps: ["Check the store policy."], stepOrigins: ["ours"], documents: [], basis: "Estimate.", caveats: [], item: null };
+  const seedWithClaim = (page: Page) => seedOne(page, { protection: { returnBy: new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10), returnStatus: "estimated", warrantyEnds: null, warrantyStatus: "unknown", recalls: [], recallCheck: "ok", claims: [claim] } });
+
+  test("next=claim opens that receipt's claim workspace", async ({ page }) => {
+    await seedWithClaim(page);
+    await page.goto("/app?saved=rcpt-1&next=claim");
+    await expect(page.getByRole("dialog").getByRole("navigation", { name: "Claim steps" })).toBeVisible();
+    await expect(page).toHaveURL(/\/app$/);
+  });
+
+  test("next=radar brings Recall Radar into view", async ({ page }) => {
+    await seedWithClaim(page);
+    await page.goto("/app?saved=rcpt-1&next=radar");
+    await expect(page.locator("#radar")).toBeInViewport();
+  });
+
+  test("an unknown next value does nothing", async ({ page }) => {
+    await seedWithClaim(page);
+    await page.goto("/app?saved=rcpt-1&next=javascript:alert(1)");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("the scanner offers the two shortcuts and an incomplete recall check never reads as complete", async ({ page }) => {
+    await page.route("**/api/protect", async (route) => {
+      const res = await route.fetch();
+      const body = await res.json();
+      for (const item of body.data.items) item.recall = { status: "unavailable", reason: "The official recall services did not respond. Try again later. This is not a safety result." };
+      await route.fulfill({ response: res, json: body });
+    });
+    await page.addInitScript(() => localStorage.setItem("consumershield.demo.v1", "[]"));
+    await page.goto("/");
+    await page.locator('input[type="file"]').setInputFiles("bench/receipts/r07-clean-hd.png");
+    await expect(page.getByLabel("Store")).not.toHaveValue("", { timeout: 40_000 });
+    await page.getByLabel(/I checked the merchant/).check();
+    await page.getByRole("button", { name: "Check protection" }).click();
+    await expect(page.getByText("Analysis finished with gaps")).toBeVisible({ timeout: 40_000 });
+    await expect(page.getByText("Analysis complete", { exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "Save and see Recall Radar" }).click();
+    await expect(page).toHaveURL(/\/app$/);
+    await expect(page.locator("#radar")).toBeInViewport();
+  });
+});
+
 test.describe("dashboard shell", () => {
   test("scanning stays one click away and leads back to the scanner", async ({ page }) => {
     await seedOne(page);

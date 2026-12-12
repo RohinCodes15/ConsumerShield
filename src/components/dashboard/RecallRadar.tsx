@@ -57,7 +57,7 @@ export function RecallRadar({ purchases }: { readonly purchases: readonly Purcha
   }
 
   return (
-    <section aria-labelledby="radar-title" className="space-y-6">
+    <section id="radar" aria-labelledby="radar-title" className="scroll-mt-24 space-y-6">
       <div className="grid gap-8 md:grid-cols-[280px_1fr] md:items-center">
         <RadarDial purchases={ordered} scanning={checkingIds.size > 0} checkingIds={checkingIds} />
         <div className="space-y-4">

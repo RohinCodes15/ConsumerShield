@@ -6,7 +6,7 @@ import { LayoutGroup, MotionConfig, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { deriveAlerts, type Alert, type Severity } from "@/lib/alerts";
 import { formatDay, todayIso } from "@/lib/dates";
-import { hasDemoRows, savedReceipt } from "@/lib/handoff";
+import { hasDemoRows, parseNext, savedReceipt } from "@/lib/handoff";
 import type { ClaimReason } from "@/lib/purchases";
 import { resetDemo, usePurchases } from "@/lib/store";
 import { groupPurchases, type PurchaseGroup } from "@/lib/timeline";
@@ -106,14 +106,17 @@ export function Dashboard() {
   // The value is only ever matched against receipts on file.
   const router = useRouter();
   const [savedId] = useState(() => params.get("saved"));
+  const [next] = useState(() => parseNext(params.get("next")));
+  const [autoClosed, setAutoClosed] = useState(false);
   useEffect(() => { if (savedId) router.replace("/app", { scroll: false }); }, [savedId, router]);
   const saved = ready ? savedReceipt(purchases, savedId) : null;
   const savedReceiptId = saved?.receiptId;
   useEffect(() => {
     if (!savedReceiptId) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById(`receipt-${savedReceiptId}`)?.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
-  }, [savedReceiptId]);
+    const target = next === "radar" ? "radar" : `receipt-${savedReceiptId}`;
+    document.getElementById(target)?.scrollIntoView({ block: next === "radar" ? "start" : "center", behavior: calm ? "auto" : "smooth" });
+  }, [savedReceiptId, next]);
 
   if (!ready) return <DashboardSkeleton />;
 
@@ -121,7 +124,10 @@ export function Dashboard() {
   const alerts = deriveAlerts(purchases, today);
   const groups = groupPurchases(purchases, today);
   const shown = showAll ? alerts : alerts.slice(0, VISIBLE_ALERTS);
-  const target = open ? purchases.find((p) => p.id === open.purchaseId) : undefined;
+  // "Save and build a claim" opens that receipt's claim once, derived rather than set from an effect.
+  const autoOpen: OpenClaim | null = next === "claim" && !autoClosed && saved?.claimTarget ? saved.claimTarget : null;
+  const active = open ?? autoOpen;
+  const target = active ? purchases.find((p) => p.id === active.purchaseId) : undefined;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -186,7 +192,7 @@ export function Dashboard() {
         )}
       </section>
 
-      {open && target && <ClaimSheet key={`${target.id}-${open.reason}`} purchase={target} reason={open.reason} onClose={() => setOpen(null)} />}
+      {active && target && <ClaimSheet key={`${target.id}-${active.reason}`} purchase={target} reason={active.reason} onClose={() => { setOpen(null); setAutoClosed(true); }} />}
     </div>
     </MotionConfig>
   );

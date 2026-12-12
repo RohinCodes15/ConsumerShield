@@ -46,6 +46,17 @@ function SideReceipt({ card, px, py, spread, pulled }: Props & { card: Card }) {
   );
 }
 
+/** A soft highlight that follows the pointer across the paper. Transform only, and nothing runs while the pointer is still. */
+function Glare({ px, py }: { px: MotionValue<number>; py: MotionValue<number> }) {
+  const x = useTransform(px, [-0.5, 0.5], ["-35%", "35%"]);
+  const y = useTransform(py, [-0.5, 0.5], ["-35%", "35%"]);
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-lg">
+      <motion.span className="absolute -inset-1/2 block bg-[radial-gradient(circle_at_center,rgb(255_255_255/0.85),transparent_42%)] mix-blend-soft-light" style={{ x, y }} />
+    </span>
+  );
+}
+
 /** Three made-up receipts and a shield. Decorative only: nothing here pretends to be real data. */
 export function ReceiptStack(props: Props) {
   const reduce = useReducedMotion();
@@ -60,7 +71,8 @@ export function ReceiptStack(props: Props) {
       <motion.div className="absolute left-1/2 top-1/2 -ml-[64px] -mt-[88px]" style={{ x: cx, y: cy }}>
         <motion.div layoutId={SHEET_LAYOUT_ID} transition={{ type: "spring", stiffness: 210, damping: 26 }}
           animate={{ y: rising, scale: props.pulled ? 1.05 : 1 }}
-          className="flex h-[176px] w-[128px] flex-col items-center rounded-lg border border-line-strong bg-white p-3 shadow-md">
+          className="paper relative flex h-[176px] w-[128px] flex-col items-center overflow-visible rounded-lg border border-line-strong p-3 shadow-md">
+          <Glare px={px} py={py} />
           <ShieldMark size={42} />
           <div className="mt-3 w-full space-y-2">{["w-full", "w-4/5", "w-3/5", "w-full"].map((w, i) => <div key={i} className={`${BAR} ${w}`} />)}</div>
           <motion.span className="absolute -bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-line bg-white px-2 py-1 text-xs text-ink shadow-sm"
