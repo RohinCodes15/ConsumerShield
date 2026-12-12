@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { NAV } from "@/lib/content";
+import { SPRING } from "@/lib/motion";
 import { Button } from "@/components/ui/Button";
 import { Chevron } from "@/components/ui/Icon";
 import { Wordmark } from "@/components/ui/Wordmark";
@@ -59,6 +60,9 @@ export function SiteHeader() {
   const closeMobile = useCallback(() => setMobileOpen(false), []);
   const activeMenu = NAV.find((m) => m.label === openLabel);
   const tone = overDark ? "bg-footer text-white border-white/10" : "bg-white text-ink border-line";
+  // One indicator for the whole bar: it sits under the open menu, otherwise under the current page, and slides between them.
+  const marked = openLabel ?? (onDashboard ? "Dashboard" : null);
+  const indicator = <motion.span data-nav-indicator layoutId="nav-indicator" transition={SPRING.layout} aria-hidden="true" className="pointer-events-none absolute inset-x-3 -bottom-[14px] h-[3px] rounded-full bg-lime" />;
   const idle = overDark ? "text-white/80 hover:text-white" : "text-ink";
 
   return (
@@ -75,12 +79,12 @@ export function SiteHeader() {
                 aria-expanded={isOpen} aria-controls={`panel-${menu.label}`}
                 onMouseEnter={() => open(menu.label)} onFocus={() => cancelClose()}
                 onClick={() => (isOpen ? setOpenLabel(null) : open(menu.label))}
-                className={`flex h-[34px] items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[15px] transition-opacity duration-200 ${openLabel && !isOpen ? "opacity-60" : ""} ${idle}`}>
-                {menu.label}<Chevron open={isOpen} />
+                className={`relative flex h-[34px] items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[15px] transition-opacity duration-200 ${openLabel && !isOpen ? "opacity-60" : ""} ${idle}`}>
+                {menu.label}<Chevron open={isOpen} />{marked === menu.label && indicator}
               </button>
             );
           })}
-          <Link href="/app" aria-current={onDashboard ? "page" : undefined} onMouseEnter={() => setOpenLabel(null)} className={`flex h-[34px] items-center rounded-md px-3 text-[15px] ${idle}`}>Dashboard</Link>
+          <Link href="/app" aria-current={onDashboard ? "page" : undefined} onMouseEnter={() => setOpenLabel(null)} className={`relative flex h-[34px] items-center rounded-md px-3 text-[15px] ${idle}`}>Dashboard{marked === "Dashboard" && indicator}</Link>
         </nav>
 
         <div className="ml-auto flex items-center gap-2">

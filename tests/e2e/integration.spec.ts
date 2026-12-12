@@ -178,6 +178,21 @@ test.describe("dashboard shell", () => {
     await expect(header.getByRole("link", { name: "Scan a receipt" })).toBeVisible();
   });
 
+  test("one lime indicator marks the current page and follows the menu the pointer is in", async ({ page }) => {
+    await seedOne(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/app");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    const indicator = page.locator("[data-nav-indicator]");
+    await expect(indicator).toHaveCount(1);
+    await expect(nav.getByRole("link", { name: "Dashboard", exact: true }).locator("[data-nav-indicator]")).toHaveCount(1);
+    await nav.getByRole("button", { name: "Product" }).hover();
+    await expect(nav.getByRole("button", { name: "Product" }).locator("[data-nav-indicator]")).toHaveCount(1);
+    await expect(indicator).toHaveCount(1);
+    await page.goto("/");
+    await expect(page.locator("[data-nav-indicator]")).toHaveCount(0);
+  });
+
   test("before storage is read, the server HTML holds a busy placeholder, not bare text", async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
