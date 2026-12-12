@@ -49,6 +49,16 @@ it("saves when and how completely recalls were checked, and which notice matched
   expect(protection?.recalls[0]).toMatchObject({ source: "cpsc", noticeId: "77" });
 });
 
+it("saves the line's model and barcode, which are product identifiers and not receipt text", async () => {
+  const withIds = VerifiedReceiptSchema.parse({ ...receipt, items: [{ ...receipt.items[0], model: "DPC-6", upc: "012345678905" }, receipt.items[1]] });
+  const result = await evaluateProtection(withIds, today, noRecalls);
+  const [first, second] = purchasesFromProtection(withIds, { ...result, claims: claimGuidance(result) }, () => crypto.randomUUID());
+  expect(first).toMatchObject({ model: "DPC-6", upc: "012345678905" });
+  expect(second).not.toHaveProperty("model");
+  expect(normalizePurchase(JSON.parse(JSON.stringify(first)))).not.toBeNull();
+  expect(normalizePurchase({ ...JSON.parse(JSON.stringify(first)), upc: "not-a-barcode" })).toBeNull();
+});
+
 it("never saves claim drafts, and the saved record still passes storage validation", async () => {
   const saved = await save();
   expect(JSON.stringify(saved)).not.toContain('"draft"');

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ProtectionResponse } from "./intel/claims";
 import type { ApiResult } from "./intel/schema";
-import { RECALL_STATE_LABEL, RECALL_WORDS } from "./protection-copy";
+import { RECALL_STATE_LABEL, RECALL_WORDS, RECHECK_SCOPE_NOTE } from "./protection-copy";
 import type { Purchase, SavedProtection } from "./purchases";
 import { effectiveLevel, interpretRecheck, noMatchLine, radarState, radarSummary, recheckReceipt, sortByUrgency, type SavedRecall } from "./recall-radar";
 import { normalizePurchase } from "./storage";
@@ -64,6 +64,11 @@ describe("honest wording", () => {
   });
 });
 
+it("the scope note does not claim identifiers are dropped, and still promises nothing is removed", () => {
+  expect(RECHECK_SCOPE_NOTE).not.toMatch(/not kept/i);
+  expect(RECHECK_SCOPE_NOTE).toMatch(/earlier matches stay on file/i);
+});
+
 describe("summary and order", () => {
   const rows = [
     scanned({}, { id: "none" }),
@@ -81,10 +86,17 @@ describe("summary and order", () => {
 });
 
 describe("recheckReceipt", () => {
-  it("builds a one-line receipt from saved facts only, with no model, barcode or text from the original scan", () => {
+  it("builds a one-line receipt from saved facts only, with no receipt text", () => {
     const r = recheckReceipt(scanned());
     expect(r).toMatchObject({ merchant: "Instant Store", purchaseDate: "2026-11-29", extractor: "manual" });
     expect(r.items).toEqual([{ name: "Desk Lamp", quantity: 1, totalCents: 3550 }]);
+  });
+  it("sends the saved model and barcode so a re-check can match as precisely as the first scan", () => {
+    const r = recheckReceipt(scanned({}, { model: "DPC-6", upc: "012345678905" }));
+    expect(r.items[0]).toMatchObject({ name: "Desk Lamp", model: "DPC-6", upc: "012345678905" });
+  });
+  it("an older save with neither still re-checks by name", () => {
+    expect(recheckReceipt(scanned()).items[0]).not.toHaveProperty("model");
   });
 });
 
