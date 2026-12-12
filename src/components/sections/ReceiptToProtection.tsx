@@ -4,7 +4,8 @@ import { motion, useMotionValue, useReducedMotion, useScroll, useTransform, type
 import { useRef, useSyncExternalStore } from "react";
 import { TrustChip } from "@/components/dashboard/TrustChip";
 
-const WIDE = "(min-width: 768px)";
+// The pinned stage is 1000px wide, so it needs a viewport whose padded container is at least that.
+const WIDE = "(min-width: 1100px)";
 const subscribe = (notify: () => void) => { const mq = window.matchMedia(WIDE); mq.addEventListener("change", notify); return () => mq.removeEventListener("change", notify); };
 const useWide = () => useSyncExternalStore(subscribe, () => window.matchMedia(WIDE).matches, () => false);
 

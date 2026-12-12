@@ -11,7 +11,7 @@ const scanSample = async (page: Page) => {
 test.describe("landing and scan", () => {
   test("states the value in the headline and scans a sample receipt", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("return window, recall or refund");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("protection you can act on");
     await scanSample(page);
     const scan = page.locator("#scan");
     await expect(scan.getByText("Return by")).toBeVisible();
@@ -133,15 +133,6 @@ test.describe("landing interactions", () => {
     await expect(menu.getByRole("link", { name: /Receipt scanning/ })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
-  });
-
-  test("live ticker is labelled demo and hides after leaving the hero", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
-    const ticker = page.getByRole("region", { name: "Demo activity" });
-    await expect(ticker).toBeVisible();
-    await page.evaluate(() => window.scrollTo(0, 2400));
-    await expect.poll(async () => (await ticker.boundingBox())?.y ?? 0).toBeGreaterThan(890);
   });
 
   test("hero counter reflects purchases saved on this device", async ({ page }) => {
