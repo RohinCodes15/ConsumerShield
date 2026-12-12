@@ -45,10 +45,10 @@ export function ScannerDropzone({ onFile, onSample }: Props) {
     const current = ++attempt.current;
     const early = validateReceiptFile(file, { imageSizeUnchecked: true });
     setError(early);
+    setPreparing(!early);
     if (early) return;
-    setPreparing(true);
-    const prepared = await prepareReceiptFile(file);
-    if (current !== attempt.current) return;
+    const prepared = await prepareReceiptFile(file).catch(() => file);
+    if (current !== attempt.current) return; // a newer attempt owns the state now
     setPreparing(false);
     const problem = validateReceiptFile(prepared);
     setError(problem);

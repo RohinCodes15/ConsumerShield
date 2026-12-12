@@ -19,7 +19,7 @@ const toJpeg = (canvas: HTMLCanvasElement) => new Promise<Blob | null>((resolve)
 export async function prepareReceiptFile(file: File): Promise<File> {
   if (file.type !== "image/jpeg" && file.type !== "image/png") return file;
   let bitmap: ImageBitmap;
-  try { bitmap = await createImageBitmap(file); } catch { return file; }
+  try { bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }); } catch { return file; }
   try {
     const target = fitWithin(bitmap.width, bitmap.height);
     if (!target.scaled && file.size <= RECOMPRESS_ABOVE_BYTES) return file;

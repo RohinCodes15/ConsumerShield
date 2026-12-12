@@ -26,6 +26,7 @@ async function call<T>(input: string, init: RequestInit): Promise<ApiResult<T>> 
   } catch {
     // An empty or non-JSON body falls through to the same message as a body without our envelope.
   }
+  if (init.signal?.aborted) return CANCELLED;
   return unexpectedResponse(res.status);
 }
 
