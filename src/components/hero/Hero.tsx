@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { ScanDemo } from "@/components/scan/ScanDemo";
 import { usePurchases } from "@/lib/store";
 
-const HEADLINE = "Don't miss a return window, recall or refund.";
+const HEADLINE = "Turn any receipt into protection you can act on.";
 
 export function Hero() {
   const { purchases, ready } = usePurchases();
@@ -25,11 +25,11 @@ export function Hero() {
           ))}
         </h1>
         <p className="mt-4 max-w-2xl text-lg leading-7 text-muted sm:text-xl">
-          Scan a receipt. ConsumerShield tracks the deadlines and tells you what to ask for.
+          ConsumerShield reads the receipt, checks official recall lists and store and maker policies, and shows every date with its source. You review each detail first.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button href="#scan" variant="primary" size="lg">Scan a sample receipt</Button>
-          <Button href="/app" variant="ghost" size="lg">Open the demo dashboard</Button>
+          <Button href="#scan" variant="primary" size="lg">Scan a receipt</Button>
+          <Button href="/app" variant="ghost" size="lg">See your dashboard</Button>
         </div>
         <div id="scan" className="mt-10 scroll-mt-24"><ScanDemo /></div>
       </div>

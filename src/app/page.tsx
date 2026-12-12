@@ -1,6 +1,7 @@
 import { SiteHeader } from "@/components/header/SiteHeader";
 import { Hero } from "@/components/hero/Hero";
-import { LiveTicker } from "@/components/hero/LiveTicker";
+import { ReceiptToProtection } from "@/components/sections/ReceiptToProtection";
+import { EvidenceLimits } from "@/components/sections/EvidenceLimits";
 import { StatsStrip } from "@/components/sections/StatsStrip";
 import { Platform } from "@/components/sections/Platform";
 import { Recommend } from "@/components/sections/Recommend";
@@ -20,17 +21,18 @@ export default function Home() {
       <SiteHeader />
       <main id="main">
         <Hero />
+        <ReceiptToProtection />
         <StatsStrip />
         <Platform />
         <Recommend />
         <SystemsDiagram />
         <Testimonial />
+        <EvidenceLimits />
         <CtaBand />
         <Scale />
         <FinalCta />
       </main>
       <SiteFooter />
-      <LiveTicker />
     </>
   );
 }

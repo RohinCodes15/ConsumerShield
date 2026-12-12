@@ -155,6 +155,22 @@ body {
 
 .tabular { font-variant-numeric: tabular-nums; }
 
+/* Zigzag cut along the bottom of a torn receipt. */
+.receipt-edge {
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 100% repeat-x;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 100% repeat-x;
+}
+
+/* A soft highlight that follows the pointer. Only on devices that hover, and only while the pointer is over it. */
+.glare::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0;
+  transition: opacity var(--dur-component) ease-out;
+  background: radial-gradient(220px circle at var(--gx, 50%) var(--gy, 30%), rgb(255 255 255 / 0.8), transparent 62%);
+  mix-blend-mode: soft-light;
+}
+.glare:hover::after { opacity: 1; }
+@media (hover: none) { .glare::after { display: none; } }
+
 /* Thermal paper: warm stock, a static fibre noise, and a soft top light. No animation, no filter at runtime. */
 .paper {
   background-color: #f8f5ee;

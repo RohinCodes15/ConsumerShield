@@ -7,7 +7,7 @@ const PANELS = ["Return window", "Warranty", "Recall check"] as const;
 
 const scrollThrough = async (page: Page) => {
   const box = await journey(page).evaluate((el) => ({ top: el.getBoundingClientRect().top + window.scrollY, height: el.getBoundingClientRect().height }));
-  await page.evaluate((y) => window.scrollTo(0, y), box.top + box.height - window.innerHeight);
+  await page.evaluate(([top, height]) => window.scrollTo(0, top + height - window.innerHeight), [box.top, box.height]);
   await page.waitForTimeout(700);
 };
 
