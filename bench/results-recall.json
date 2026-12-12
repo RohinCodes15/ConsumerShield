@@ -1,12 +1,12 @@
 {
  "summary": {
   "knownRecalledModelListed": true,
-  "retrievedAt": "2026-12-11",
+  "retrievedAt": "2026-12-12",
   "feedNotices": 978,
   "positives": 40,
   "recallAt3FullNamePct": 97.5,
-  "recallAt3AbbreviatedPct": 32.5,
-  "positiveLookupsListed": 9,
+  "recallAt3AbbreviatedPct": 37.5,
+  "positiveLookupsListed": 10,
   "positiveLookupsUnavailable": 0,
   "negatives": 21,
   "negativesWithAnyMatch": 4,

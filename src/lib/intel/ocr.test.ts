@@ -26,8 +26,8 @@ it("times out worker startup and disposes a worker that arrives after the deadli
  const pending=freshRecognize(new Uint8Array([1]));
  const rejected=expect(pending).rejects.toThrow("ocr-timeout");
  await vi.advanceTimersByTimeAsync(30001);await rejected;
- const terminate=vi.fn().mockResolvedValue(undefined);release!({terminate});
- await vi.advanceTimersByTimeAsync(0);expect(terminate).toHaveBeenCalledOnce();
+ const terminate=vi.fn().mockResolvedValue(undefined); const lateRead=vi.fn(); release!({terminate, recognize:lateRead});
+ await vi.advanceTimersByTimeAsync(0);expect(terminate).toHaveBeenCalledOnce();expect(lateRead).not.toHaveBeenCalled();
  }finally{vi.useRealTimers();}
 });
 

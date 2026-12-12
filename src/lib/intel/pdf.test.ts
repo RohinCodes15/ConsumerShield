@@ -33,3 +33,14 @@ it("terminates on caller cancellation, worker crash and excessive text", async (
   const size = expect(huge).rejects.toThrow("invalid-pdf");
   mocks.instances[2].emit("message", { text: "x".repeat(MAX_PDF_TEXT_CHARS + 1) }); await size;
 });
+
+it("releases the PDF slot even if worker shutdown rejects", async () => {
+  const signal = new AbortController().signal;
+  const pending = pdfText(new Uint8Array([1]), signal);
+  mocks.instances[0].terminate.mockRejectedValueOnce(new Error("shutdown failed"));
+  mocks.instances[0].emit("message", { text: "first" });
+  await expect(pending).rejects.toThrow("shutdown failed");
+  const retry = pdfText(new Uint8Array([1]), signal);
+  mocks.instances[1].emit("message", { text: "second" });
+  await expect(retry).resolves.toBe("second");
+});

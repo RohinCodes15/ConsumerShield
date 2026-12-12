@@ -1,6 +1,22 @@
-# Verification evidence — 2026-12-11 UTC
+# Verification evidence
 
-## Local scanner integration
+## Post-integration audit, 2026-12-12 UTC
+
+All 140 tests passed across 13 files. Lint and typecheck passed. Both full and production npm audits reported zero known vulnerabilities.
+
+| Synthetic set | Met all scoring criteria | Median ms | p90 ms | Max ms |
+|---|---:|---:|---:|---:|
+| Development | 19/24 | 350 | 4797 | 5033 |
+| Holdout | 17/24 | 313 | 3658 | 4493 |
+| Holdout 2 | 18/24 | 312 | 4628 | 4966 |
+
+Combined 54/72. Item names use Dice similarity >=0.7. The score does not validate every identifier. Checks flagged 12/18 incorrect drafts. Heavy blur scored 0/12. Review remains mandatory.
+
+Live CPSC benchmark used 40 notice-derived positives from 978 notices. Recall@3 was 39/40 full and 15/40 abbreviated. Of 21 everyday probes, four had candidates and zero were listed. No unavailable lookups. These probes do not establish real-world precision. The DREO workflow produced one recall claim in 8987 ms including 591 ms extraction after simulated model correction. Controlled fixtures scored 3 TP, 3 TN, 0 FP, 0 FN.
+
+Run npm run bench -- bench/extraction.bench.ts with BENCH_CORPUS set to receipts, holdout and holdout2 in turn. Run npm run bench -- bench/recall.bench.ts bench/live-workflow.bench.ts bench/grounding.bench.ts for recall evidence. Browser acceptance remains open.
+
+## Earlier scanner integration
 
 Local branch `integration/scanner-api-free` combines scanner 10f1583 with backend checkpoint 1ee1e9d. ScannerFlow owns upload, review, protection and saving. The old UploadFlow has no callers and was removed. Extraction takes only a file. Review preserves editable barcode fields. Claims use a receipt line index to separate equal names.
 

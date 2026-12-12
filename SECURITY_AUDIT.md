@@ -1,6 +1,14 @@
-# Engineering security review — 2026-12-11 UTC
+# Engineering security review
 
-## Local scanner integration
+## Post-integration audit, 2026-12-12 UTC
+
+The integrated backend retains a 45-second OCR budget across queue, image preparation and recognition. Late startup cannot begin an expired read. Sharp cancellation now avoids emitting an unhandled stream error. Native cleanup can outlast the response deadline. One PDF worker accepts up to 2 MiB, five pages and 100,000 characters, with a 10-second timer and 96 MiB old-generation limit. The slot recovers after shutdown errors. Heap limits do not cap total native RSS.
+
+Local extraction passed with the provider key absent and application fetch disabled. Live recall checks use public endpoints. CPSC queries now use ProductModel and UPC, including both when supplied. Size tokens and conflicting brands cannot establish a listed model. Truncated FDA codes cannot manufacture exact barcode evidence. FDA matches remain possible. Item-specific exclusions include gift card variants. Warranty rules require manufacturer and category evidence and exclude common accessories.
+
+140 tests passed. Both npm audits reported zero known vulnerabilities. PDF text extraction passed with a standardFontDataUrl warning. Process-local throttling, native memory and public-host load remain deployment risks.
+
+## Earlier scanner integration
 
 Local branch `integration/scanner-api-free` combines scanner 10f1583 with backend checkpoint 1ee1e9d. ScannerFlow owns upload, review, protection and saving. The old UploadFlow has no callers and was removed. Extraction takes only a file. Review preserves editable barcode fields. Claims use a receipt line index to separate equal names.
 

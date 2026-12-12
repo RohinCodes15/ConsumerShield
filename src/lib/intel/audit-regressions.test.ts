@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { validateUpload, MAX_PDF_BYTES } from "./upload";
 import { evaluateReturn, evaluateWarranty } from "./policy";
 import { rankMatches } from "./match";
-import { clearRecallCache, lookupRecalls, queriesFor } from "./recalls";
+import { clearRecallCache, lookupRecalls, mapFda, queriesFor } from "./recalls";
 import { evaluateProtection } from "./protect";
 import { claimGuidance } from "./claims";
 import { purchasesFromProtection } from "./save";
@@ -13,13 +13,13 @@ const today = "2026-12-11";
 const notice: RecallNotice = { source: "cpsc", id: "test", title: "Acme Recalls Space Heaters", url: "https://www.cpsc.gov/Recalls", publishedOn: today, firms: ["Acme"], productNames: ["Acme space heater"], text: "Model AX-2050", upcs: [], codeInfo: null, hazard: null, remedy: null };
 afterEach(() => clearRecallCache());
 
-it.each(["Apple Market", "Green Apple", "Apple Store Outlet", "Pineapple", "Apple Authorized Reseller"])("does not assign Apple returns to %s", (merchant) => {
+it.each(["Apple Store Store 123", "Apple Market", "Green Apple", "Apple Store Outlet", "Pineapple", "Apple Authorized Reseller"])("does not assign Apple returns to %s", (merchant) => {
   expect(evaluateReturn({ merchant, purchaseDate: today, itemNames: ["case"], printedReturnDays: null }, today).status).toBe("unknown");
 });
 it.each(["Apple", "Apple Store", "APPLE STORE #123"])("recognizes controlled store alias %s", (merchant) => {
   expect(evaluateReturn({ merchant, purchaseDate: today, itemNames: ["case"], printedReturnDays: null }, today).status).toBe("estimated");
 });
-it.each(["Ethernet switch", "Nintendo Switch case", "Nintendo game", "Nintendo Switch controller", "Nintendo Switch screen protector", "Keurig coffee pods", "iRobot Roomba replacement filter", "Instant Pot sealing ring", "Nintendo", "Keurig"])("does not assign an appliance or console warranty to %s", (itemName) => {
+it.each(["Nintendo Switch cases", "Keurig brewer cartridge", "iRobot vacuum charger", "Ethernet switch", "Nintendo Switch case", "Nintendo game", "Nintendo Switch controller", "Nintendo Switch screen protector", "Keurig coffee pods", "iRobot Roomba replacement filter", "Instant Pot sealing ring", "Nintendo", "Keurig"])("does not assign an appliance or console warranty to %s", (itemName) => {
   expect(evaluateWarranty({ itemName, purchaseDate: today }, today)).toMatchObject({ status: "unknown", endsOn: null });
 });
 it.each(["Nintendo Switch console", "Keurig coffee brewer", "iRobot robot vacuum", "Roomba vacuum", "Instant Pot pressure cooker"])("keeps in-scope estimates for %s", (itemName) => {
@@ -60,8 +60,10 @@ it("FDA barcode matches never confirm an affected lot", () => {
   expect(result[0]?.level).toBe("possible");
 });
 it("prioritizes explicit identifiers without increasing the CPSC request budget", () => {
-  expect(queriesFor({ name: "A", model: "AX-2050" })[0]).toEqual({ param: "ProductName", value: "ax-2050" });
-  expect(queriesFor({ name: "A", upc: "123456789012" })[0].value).toBe("123456789012");
+  expect(queriesFor({ name: "A", model: "AX-2050" })[0]).toEqual({ param: "ProductModel", value: "ax-2050" });
+  expect(queriesFor({ name: "A", upc: "123456789012" })[0]).toEqual({ param: "UPC", value: "123456789012" });
+  expect(queriesFor({ name: "Acme space heater", model: "AX-2050", upc: "123456789012" }).map(q => q.param))
+    .toEqual(["ProductModel", "UPC", "RecallTitle"]);
   expect(queriesFor({ name: "Acme space heater", model: "AX-2050" }).length).toBeLessThanOrEqual(3);
 });
 it("retrieves barcode candidates from FDA even when the receipt name has no food word", async () => {
@@ -75,4 +77,37 @@ it("rejects PDFs above their smaller resource budget before starting a parser", 
   const bytes = new Uint8Array(MAX_PDF_BYTES + 1);
   bytes.set(new TextEncoder().encode("%PDF-1.7"));
   expect(validateUpload(bytes)).toMatchObject({ ok: false, code: "too-large" });
+});
+
+it.each(["Giftcard", "Apple gift cards", "GIFTCARDS"])("withholds a return deadline for %s", name => {
+  expect(evaluateReturn({ merchant: "Apple", purchaseDate: today, itemNames: [name], printedReturnDays: 30 }, today))
+    .toMatchObject({ status: "unknown", deadline: null });
+});
+
+it("never creates a barcode from the truncated prefix of a longer FDA code", () => {
+  const notices = mapFda({ results: [{ recall_number: "test", report_date: "20261211",
+    product_description: "Example", code_info: " ".repeat(988) + "123456789012345" }] });
+  expect(notices).toHaveLength(1);
+  expect(rankMatches({ name: "Unrelated", upc: "123456789012" }, notices)).toEqual([]);
+});
+
+it("does not list a shared model across brands or treat wattage as a model", () => {
+  expect(rankMatches({ name: "Other space heater", model: "AX2050" }, [notice])[0]?.level).toBe("possible");
+  expect(rankMatches({ name: "Acme space heater", model: "1500W" }, [{ ...notice, text: "1500W heater" }])[0]?.level).toBe("possible");
+});
+
+it("extracts local pixels with no key and no application fetch", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { extractReceipt } = await import("./extract");
+  const network = vi.fn(() => { throw new Error("Network disabled"); });
+  vi.stubEnv("ANTHROPIC_API_KEY", undefined);
+  vi.stubGlobal("fetch", network);
+  try {
+    const result = await extractReceipt(readFileSync("bench/receipts/r02-clean.png"), { today });
+    expect(result.ok && result.data.draft).toMatchObject({ extractor: "local-ocr", purchaseDate: "2026-10-03" });
+    expect(network).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
 });

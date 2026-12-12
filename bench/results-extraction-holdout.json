@@ -15,9 +15,9 @@
   "wrongButFlaggedForReview": 4,
   "correctButFlagged": 0,
   "latencyMs": {
-   "median": 429,
-   "p90": 3808,
-   "max": 5407
+   "median": 313,
+   "p90": 3658,
+   "max": 4493
   },
   "byVariant": {
    "clean-hd": {
@@ -68,7 +68,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.7549999999999999,
-   "ms": 2243
+   "ms": 665
   },
   {
    "id": "r02-clean",
@@ -85,7 +85,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.935,
-   "ms": 696
+   "ms": 271
   },
   {
    "id": "r03-soft-blur",
@@ -102,7 +102,7 @@
    "allCorrect": false,
    "flagged": false,
    "overall": 0.8700000000000001,
-   "ms": 704
+   "ms": 293
   },
   {
    "id": "r04-rotated",
@@ -119,7 +119,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.895,
-   "ms": 519
+   "ms": 271
   },
   {
    "id": "r05-low-contrast",
@@ -136,7 +136,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.855,
-   "ms": 572
+   "ms": 347
   },
   {
    "id": "r06-heavy-blur",
@@ -153,7 +153,7 @@
    "allCorrect": false,
    "flagged": true,
    "overall": 0.58875,
-   "ms": 5304
+   "ms": 3600
   },
   {
    "id": "r07-clean-hd",
@@ -170,7 +170,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.835,
-   "ms": 429
+   "ms": 377
   },
   {
    "id": "r08-clean",
@@ -187,7 +187,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.935,
-   "ms": 276
+   "ms": 212
   },
   {
    "id": "r09-soft-blur",
@@ -204,7 +204,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.8700000000000001,
-   "ms": 435
+   "ms": 260
   },
   {
    "id": "r10-rotated",
@@ -221,7 +221,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.815,
-   "ms": 334
+   "ms": 307
   },
   {
    "id": "r11-low-contrast",
@@ -238,7 +238,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.855,
-   "ms": 345
+   "ms": 341
   },
   {
    "id": "r12-heavy-blur",
@@ -255,7 +255,7 @@
    "allCorrect": false,
    "flagged": true,
    "overall": 0.5811000000000001,
-   "ms": 5407
+   "ms": 4394
   },
   {
    "id": "r13-clean-hd",
@@ -272,7 +272,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.7549999999999999,
-   "ms": 355
+   "ms": 349
   },
   {
    "id": "r14-clean",
@@ -289,7 +289,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.935,
-   "ms": 291
+   "ms": 277
   },
   {
    "id": "r15-soft-blur",
@@ -306,7 +306,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.8700000000000001,
-   "ms": 1212
+   "ms": 1414
   },
   {
    "id": "r16-rotated",
@@ -323,7 +323,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.895,
-   "ms": 253
+   "ms": 258
   },
   {
    "id": "r17-low-contrast",
@@ -340,7 +340,7 @@
    "allCorrect": false,
    "flagged": false,
    "overall": 0.935,
-   "ms": 299
+   "ms": 311
   },
   {
    "id": "r18-heavy-blur",
@@ -357,7 +357,7 @@
    "allCorrect": false,
    "flagged": true,
    "overall": 0.5662,
-   "ms": 3646
+   "ms": 3658
   },
   {
    "id": "r19-clean-hd",
@@ -374,7 +374,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.7549999999999999,
-   "ms": 355
+   "ms": 362
   },
   {
    "id": "r20-clean",
@@ -391,7 +391,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.855,
-   "ms": 242
+   "ms": 233
   },
   {
    "id": "r21-soft-blur",
@@ -408,7 +408,7 @@
    "allCorrect": false,
    "flagged": false,
    "overall": 0.8700000000000001,
-   "ms": 302
+   "ms": 313
   },
   {
    "id": "r22-rotated",
@@ -425,7 +425,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.895,
-   "ms": 286
+   "ms": 289
   },
   {
    "id": "r23-low-contrast",
@@ -442,7 +442,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.855,
-   "ms": 304
+   "ms": 293
   },
   {
    "id": "r24-heavy-blur",
@@ -459,7 +459,7 @@
    "allCorrect": false,
    "flagged": true,
    "overall": 0.48645,
-   "ms": 3808
+   "ms": 4493
   }
  ]
 }

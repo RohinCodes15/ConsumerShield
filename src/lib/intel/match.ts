@@ -22,7 +22,7 @@ function noticeModels(text: string): Set<string> {
   const out = new Set<string>();
   for (const m of text.matchAll(/\b[A-Za-z0-9][A-Za-z0-9-]{3,19}\b/g)) {
     const t = m[0];
-    if (/[A-Za-z]/.test(t) && /\d/.test(t)) out.add(alnum(t));
+    if (isStrongModel(t)) out.add(alnum(t));
   }
   return out;
 }
@@ -62,7 +62,7 @@ export function scoreNotice(item: Pick<ReceiptItem, "name" | "model" | "upc">, n
 
   // FDA entries stay "possible" even with a barcode: affected lots and dates still need verification.
   const canBeListed = notice.source === "cpsc";
-  const listed = canBeListed && (upcMatch || (modelMatch && (brandMatch || nameSim >= 0.5)));
+  const listed = canBeListed && (upcMatch || (modelMatch && (brandMatch || (!name.brand && nameSim >= 0.5))));
   if (listed) return { notice, level: "listed", score, evidence };
 
   const possible = upcMatch || (ambiguousModel && brandMatch) || (brandMatch && nameSim >= 0.5) || (nameSim >= 0.75 && name.nouns.length >= 2) || (modelMatch && !brandMatch);

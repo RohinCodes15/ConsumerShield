@@ -36,7 +36,7 @@ export function normalizeModel(model: string): string {
 
 /** A model token needs 4+ characters mixing letters and digits, per matching rules. */
 export function isStrongModel(model: string | undefined): model is string {
-  if (!model) return false;
+  if (!model || SIZE_TOKEN.test(model.trim()) || /^\d+x\d+$/i.test(model.trim())) return false;
   const m = alnum(model);
   return m.length >= 4 && /[a-z]/.test(m) && /\d/.test(m);
 }

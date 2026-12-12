@@ -105,6 +105,12 @@ export function mapCpsc(raw: unknown): RecallNotice[] {
 const FdaResponse = z.object({ results: z.array(z.record(z.string(), z.unknown())) }).passthrough();
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
+// Avoid creating an apparent barcode by cutting a longer token at the output limit.
+function boundedCodeInfo(value: string): string {
+  const prefix = value.slice(0, 1000);
+  return /[a-z0-9]/i.test(value.charAt(1000)) ? prefix.replace(/[a-z0-9]+$/i, "") : prefix;
+}
+
 export function mapFda(raw: unknown): RecallNotice[] {
   const p = FdaResponse.safeParse(raw);
   if (!p.success) return [];
@@ -120,20 +126,20 @@ export function mapFda(raw: unknown): RecallNotice[] {
       publishedOn: `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`,
       hazard: str(r.reason_for_recall).slice(0, 300) || null, remedy: null,
       productNames: [desc], firms: [str(r.recalling_firm)].filter(Boolean),
-      text: `${desc} ${str(r.reason_for_recall)}`.slice(0, 4000), upcs: [], codeInfo: str(r.code_info).slice(0, 1000) || null,
+      text: `${desc} ${str(r.reason_for_recall)}`.slice(0, 4000), upcs: [], codeInfo: boundedCodeInfo(str(r.code_info)) || null,
     }];
   });
 }
 
-export interface CpscQuery { readonly param: "RecallTitle" | "ProductName"; readonly value: string }
+export interface CpscQuery { readonly param: "RecallTitle" | "ProductName" | "ProductModel" | "UPC"; readonly value: string }
 
 /** Up to three queries per item: the brand against titles, and product words against product names. */
 export function queriesFor(item: Pick<ReceiptItem, "name" | "model" | "upc">): CpscQuery[] {
   const n = normalizeName(item.name);
   const out: CpscQuery[] = [];
   // Search identifiers before generic product words, within the same three-query budget.
-  if (isStrongModel(item.model)) out.push({ param: "ProductName", value: sanitizeQuery(item.model) });
-  else if (item.upc) out.push({ param: "ProductName", value: sanitizeQuery(item.upc) });
+  if (isStrongModel(item.model)) out.push({ param: "ProductModel", value: sanitizeQuery(item.model) });
+  if (item.upc) out.push({ param: "UPC", value: item.upc });
   if (n.brand) out.push({ param: "RecallTitle", value: sanitizeQuery(n.brand) });
   const nouns = n.nouns.filter((t) => t.length >= 3);
   if (nouns.length >= 2) out.push({ param: "ProductName", value: sanitizeQuery(nouns.slice(0, 2).join(" ")) });

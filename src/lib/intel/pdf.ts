@@ -64,7 +64,6 @@ export async function pdfText(bytes: Uint8Array, signal: AbortSignal): Promise<s
     clearTimeout(timer);
     if (abort) signal.removeEventListener("abort", abort);
     // Keep admission closed until termination actually completes.
-    if (worker) await worker.terminate();
-    active = false;
+    try { await worker?.terminate(); } finally { active = false; }
   }
 }

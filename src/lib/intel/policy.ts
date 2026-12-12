@@ -40,8 +40,8 @@ export function evaluateReturn(
   input: { merchant: string; purchaseDate: string; itemNames: readonly string[]; printedReturnDays: number | null },
   today: string,
 ): ReturnResult {
-  const merchant = norm(input.merchant);
-  const rule = RETURN_RULES.find((r) => r.aliases.some((a) => merchant === a || new RegExp(`^${a} (?:store )?[0-9]+$`).test(merchant)));
+  const merchant = norm(input.merchant).replace(/ [0-9]+$/, "");
+  const rule = RETURN_RULES.find((r) => r.aliases.some((a) => merchant === a));
 
   if (rule) {
     let deadline = addDays(input.purchaseDate, rule.windowDays);
@@ -53,7 +53,8 @@ export function evaluateReturn(
         basis.push(`Holiday policy: items received ${h.receivedFrom} to ${h.receivedThrough} can be returned through ${h.returnThrough}.`);
       }
     }
-    const hits = rule.exclusions.filter((e) => input.itemNames.some((n) => e.words.every((w) => ` ${norm(n)} `.includes(` ${w} `))));
+    const lines = input.itemNames.map(name => norm(name).replace(/\bgift ?cards?\b/g, "gift card").split(" "));
+    const hits = rule.exclusions.filter(e => lines.some(line => e.words.every(word => line.includes(word))));
     for (const h of hits) caveats.push(h.note);
     if (hits.length) return { status: "unknown", deadline: null, daysLeft: null, source: ref(rule.source),
       basis: "This receipt includes items with special return restrictions. Check each item's eligibility on the official policy.", caveats };
@@ -73,7 +74,8 @@ export function evaluateReturn(
 
 export function evaluateWarranty(input: { itemName: string; purchaseDate: string }, today: string): WarrantyResult {
   const words = norm(normalizeName(input.itemName).tokens.join(" ") + " " + input.itemName);
-  const rule = WARRANTY_RULES.find((r) => r.aliases.some((a) => ` ${words} `.includes(` ${a} `))
+  const accessory = /\b(?:compatible|accessories|cases?|covers?|chargers?|cables?|controllers?|adapters?|parts?|refills?|cartridges?|gift ?cards?)\b/.test(words);
+  const rule = !accessory && WARRANTY_RULES.find((r) => r.aliases.some((a) => ` ${words} `.includes(` ${a} `))
     && r.categories.some((c) => ` ${words} `.includes(` ${c} `))
     && !r.excludedWords.some((w) => ` ${words} `.includes(` ${w} `)));
   if (!rule) {

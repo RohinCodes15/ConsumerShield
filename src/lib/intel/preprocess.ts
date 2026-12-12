@@ -26,10 +26,10 @@ export async function preprocess(bytes: Uint8Array, pass: PreprocessPass, signal
     .resize({ width: target, height: 4000, fit: "inside", kernel: "lanczos3" })
     .normalize();
   image = pass === "contrast" ? image.clahe({ width: 48, height: 48, maxSlope: 3 }).sharpen({ sigma: 1.5 }) : image.sharpen({ sigma: 1 });
-  const abort = () => image.destroy(signal?.reason instanceof Error ? signal.reason : new Error("cancelled"));
+  const abort = () => image.destroy();
   signal?.addEventListener("abort", abort, { once: true });
   try {
-    const work = image.png().toBuffer();
+    const work = image.timeout({ seconds: 45 }).png().toBuffer();
     return new Uint8Array(await (signal ? abortable(work, signal) : work));
   } finally { signal?.removeEventListener("abort", abort); }
 }
@@ -41,8 +41,8 @@ export async function prepareImage(bytes: Uint8Array, signal: AbortSignal): Prom
   const { width = 0, height = 0 } = await abortable(input.metadata(), signal);
   if (width <= MAX_WIDTH && height <= 4000) return bytes;
   const image = input.rotate().resize({ width: MAX_WIDTH, height: 4000, fit: "inside", withoutEnlargement: true }).png();
-  const abort = () => image.destroy(signal.reason instanceof Error ? signal.reason : new Error("cancelled"));
+  const abort = () => image.destroy();
   signal.addEventListener("abort", abort, { once: true });
-  try { return new Uint8Array(await abortable(image.toBuffer(), signal)); }
+  try { return new Uint8Array(await abortable(image.timeout({ seconds: 45 }).toBuffer(), signal)); }
   finally { signal.removeEventListener("abort", abort); }
 }

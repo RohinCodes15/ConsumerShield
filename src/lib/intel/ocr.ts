@@ -41,13 +41,15 @@ export function recognize(image: Uint8Array, signal?: AbortSignal): Promise<OcrR
   pending++;
   const run = async (): Promise<OcrResult> => {
     signal?.throwIfAborted();
+    let expired = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_, reject) => (timer = setTimeout(() => reject(new Error("ocr-timeout")), OCR_TIMEOUT_MS)));
     try {
-      const work = getWorker().then((worker) => { signal?.throwIfAborted(); return worker.recognize(Buffer.from(image)); });
+      const work = getWorker().then((worker) => { if (expired) throw new Error("ocr-timeout"); signal?.throwIfAborted(); return worker.recognize(Buffer.from(image)); });
       const { data } = await (signal ? abortable(Promise.race([work, timeout]), signal) : Promise.race([work, timeout]));
       return { text: data.text, confidence: data.confidence };
     } catch (e) {
+      expired = true;
       resetWorker();
       throw e;
     } finally { clearTimeout(timer); }
