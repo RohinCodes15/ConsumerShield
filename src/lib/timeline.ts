@@ -49,10 +49,10 @@ function trustOf(status: string, date: string | null, today: string, source: Sav
   return source?.verification === "reported" ? "reported" : "estimated";
 }
 
-function deadlineSummary(label: string, date: string, daysLeft: number): string {
-  if (daysLeft < 0) return `${label} closed ${formatDay(date)}`;
-  if (daysLeft === 0) return `${label} closes today`;
-  return `${label} open until ${formatDay(date)}, ${plural(daysLeft)} left`;
+function deadlineSummary(date: string, daysLeft: number): string {
+  if (daysLeft < 0) return `Closed ${formatDay(date)}`;
+  if (daysLeft === 0) return "Closes today";
+  return `Open until ${formatDay(date)}, ${plural(daysLeft)} left`;
 }
 
 interface Fields {
@@ -66,10 +66,9 @@ function build(p: Purchase, kind: "return" | "warranty", today: string, f: Field
   const trust = trustOf(f.status, f.date, today, f.source);
   const daysLeft = f.date ? daysBetween(today, f.date) : null;
   const unknownText = kind === "return" ? NO_RETURN_POLICY : NO_WARRANTY_TERM;
-  const label = kind === "return" ? "Return window" : "Warranty";
   return {
-    id: `${p.id}:${kind}`, kind, title, date: f.date, trust: demo && trust === "unknown" ? "unknown" : trust, daysLeft,
-    summary: f.date && daysLeft !== null ? deadlineSummary(label, f.date, daysLeft) : unknownText,
+    id: `${p.id}:${kind}`, kind, title, date: f.date, trust, daysLeft,
+    summary: f.date && daysLeft !== null ? deadlineSummary(f.date, daysLeft) : unknownText,
     basis: f.basis ?? (demo ? DEMO_NOTE : null), caveats: f.caveats ?? [], source: evidence(f.source, today),
     legacy: !demo && f.basis === undefined, demo,
   };

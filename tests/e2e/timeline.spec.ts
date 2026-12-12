@@ -27,15 +27,16 @@ const PURCHASES = [
 
 const seed = (page: Page, purchases: unknown[]) =>
   page.addInitScript(([key, value]) => { if (!localStorage.getItem("seeded")) { localStorage.setItem(key, value); localStorage.setItem("seeded", "1"); } }, [V2, JSON.stringify({ version: 2, purchases })]);
+const card = (page: Page, item: string) => page.locator("details", { hasText: item }).first();
 const open = (page: Page, item: string) => page.locator("details", { hasText: item }).first().locator("summary").click();
 
 test.describe("grouping and sorting", () => {
   test("lines of one scan share a receipt header, and groups run by soonest open deadline", async ({ page }) => {
     await seed(page, PURCHASES);
     await page.goto("/app");
-    const headers = page.getByRole("heading", { level: 3 });
+    const headers = page.getByRole("list", { name: "Purchases, soonest deadline first" }).getByRole("heading", { level: 3 });
     await expect(headers).toHaveText([/Instant Store/, /Apple/, /GameStop/]);
-    await expect(page.getByRole("heading", { level: 3, name: /Apple/ })).toContainText("2 items");
+    await expect(headers.filter({ hasText: /Apple/ })).toContainText("2 items");
     const order = await page.locator("details summary").allInnerTexts();
     expect(order.findIndex((t) => t.includes("Desk Lamp"))).toBeLessThan(order.findIndex((t) => t.includes("Apple case")));
     expect(order.findIndex((t) => t.includes("Apple case"))).toBeLessThan(order.findIndex((t) => t.includes("Old Kettle")));
@@ -60,7 +61,7 @@ test.describe("timeline milestones", () => {
     await open(page, "Nintendo Switch console");
     await expect(page.getByRole("list", { name: "Protection timeline for Nintendo Switch console" }).getByRole("button", { name: /Warranty[\s\S]*Reported, not confirmed/ })).toBeVisible();
     await open(page, "Old Kettle");
-    await expect(page.getByRole("list", { name: "Protection timeline for Old Kettle" }).getByRole("button", { name: /Return window[\s\S]*Expired[\s\S]*closed/ })).toBeVisible();
+    await expect(page.getByRole("list", { name: "Protection timeline for Old Kettle" }).getByRole("button", { name: /Return window[\s\S]*Expired[\s\S]*closed/i })).toBeVisible();
   });
 
   test("a milestone opens its evidence by keyboard: basis, caveats, source and retrieval day", async ({ page }) => {
@@ -72,13 +73,13 @@ test.describe("timeline milestones", () => {
     await warranty.focus();
     await page.keyboard.press("Enter");
     await expect(warranty).toHaveAttribute("aria-expanded", "true");
-    await expect(page.getByText(/no date is shown/i)).toBeVisible();
+    await expect(card(page, "Apple case").getByText(/no date is shown/i)).toBeVisible();
     const ret = timeline.getByRole("button", { name: /Return window/ });
     await ret.focus();
     await page.keyboard.press("Enter");
     await expect(ret).toHaveAttribute("aria-expanded", "true");
     await expect(warranty).toHaveAttribute("aria-expanded", "false");
-    const evidence = page.getByRole("region", { name: /Evidence for Return window/ });
+    const evidence = card(page, "Apple case").getByRole("region", { name: /Evidence for Return window/ });
     await expect(evidence).toContainText("14 days from purchase.");
     await expect(evidence).toContainText("Opened electronics can be refused.");
     await expect(evidence).toContainText(/Retrieved/);
@@ -89,17 +90,18 @@ test.describe("timeline milestones", () => {
     await seed(page, PURCHASES);
     await page.goto("/app");
     await open(page, "Desk Lamp");
-    await expect(page.getByRole("region", { name: /Evidence for Return window/ })).toContainText(/more than 90 days ago/);
+    await expect(card(page, "Desk Lamp").getByRole("region", { name: /Evidence for Return window/ })).toContainText(/more than 90 days ago/);
     await open(page, "Old Kettle");
     await page.getByRole("list", { name: "Protection timeline for Old Kettle" }).getByRole("button", { name: /Return window/ }).click();
-    await expect(page.getByText(/Scan the receipt again/).first()).toBeVisible();
+    await expect(card(page, "Old Kettle").getByText(/Scan the receipt again/)).toBeVisible();
   });
 
   test("the page never calls anything safe or guaranteed, or promises money", async ({ page }) => {
     await seed(page, PURCHASES);
     await page.goto("/app");
     for (const item of ["Apple case", "Nintendo Switch console", "Old Kettle"]) await open(page, item);
-    const text = await page.locator("main").innerText();
+    // "not proof the product is safe" is the honest recall wording; every other use of the word is banned.
+    const text = (await page.locator("main").innerText()).replace(/not proof the product is safe/gi, "");
     expect(text).not.toMatch(/\bsafe\b|guarantee|you('ll| will) (save|get)/i);
   });
 });
@@ -129,13 +131,13 @@ test.describe("motion and accessibility", () => {
     await open(page, "Apple case");
     const list = page.getByRole("list", { name: "Protection timeline for Apple case" });
     await expect(list.getByRole("button")).toHaveCount(3);
-    await list.getByRole("button", { name: /Return window/ }).click();
-    await expect(page.getByRole("region", { name: /Evidence for Return window/ })).toContainText("14 days from purchase.");
+    // The soonest open deadline starts selected, so its evidence is already showing.
+    await expect(card(page, "Apple case").getByRole("region", { name: /Evidence for Return window/ })).toContainText("14 days from purchase.");
     await context.close();
   });
 
   for (const [name, setup] of [
-    ["with a card open and evidence showing", async (page: Page) => { await open(page, "Apple case"); await page.getByRole("list", { name: "Protection timeline for Apple case" }).getByRole("button", { name: /Return window/ }).click(); }],
+    ["with a card open and evidence showing", async (page: Page) => { await open(page, "Apple case"); await page.getByRole("list", { name: "Protection timeline for Apple case" }).getByRole("button", { name: /Return window/ }).click(); await page.waitForTimeout(600); }],
     ["with a reported warranty and an expired return open", async (page: Page) => { await open(page, "Nintendo Switch console"); await open(page, "Old Kettle"); }],
   ] as const) {
     test(`axe finds no serious problems ${name}`, async ({ page }) => {
@@ -162,6 +164,6 @@ test.describe("empty states", () => {
     await seed(page, PURCHASES.filter((p) => p.id === "old1"));
     await page.goto("/app");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/all caught up/i);
-    await expect(page.getByText(/no open deadlines/i)).toBeVisible();
+    await expect(page.getByText(/No open deadlines\. Every protection/)).toBeVisible();
   });
 });

@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { LayoutGroup, MotionConfig, motion } from "motion/react";
 import { useState } from "react";
 import { deriveAlerts, type Alert, type Severity } from "@/lib/alerts";
-import { addDays, addMonths, daysBetween, formatDay, formatMoney, todayIso } from "@/lib/dates";
-import type { ClaimReason, Purchase } from "@/lib/purchases";
-import { removePurchase, resetDemo, usePurchases } from "@/lib/store";
+import { formatDay, todayIso } from "@/lib/dates";
+import type { ClaimReason } from "@/lib/purchases";
+import { resetDemo, usePurchases } from "@/lib/store";
+import { groupPurchases, type PurchaseGroup } from "@/lib/timeline";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ClaimSheet } from "./ClaimSheet";
+import { PurchaseCard } from "./PurchaseCard";
 
 const SEVERITY_STYLE: Record<Severity, { badge: string; label: string }> = {
   urgent: { badge: "bg-danger-soft text-danger", label: "Act soon" },
@@ -20,6 +23,37 @@ const KIND_ICON: Record<Alert["kind"], IconName> = { return: "clock", warranty: 
 const VISIBLE_ALERTS = 3;
 
 interface OpenClaim { purchaseId: string; reason: ClaimReason }
+
+function GroupHeader({ group }: { group: PurchaseGroup }) {
+  const count = group.purchases.length;
+  return (
+    <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-dashed border-line-strong px-4 py-3">
+      <h3 className="text-base">{group.merchant} · {formatDay(group.purchasedOn)} · {count} {count === 1 ? "item" : "items"}</h3>
+      <p className="text-sm text-muted">{group.next ? `Next deadline: ${group.next.title}. ${group.next.summary}` : "No open deadlines"}</p>
+    </header>
+  );
+}
+
+function PurchaseGroups({ groups, today }: { groups: readonly PurchaseGroup[]; today: string }) {
+  return (
+    <LayoutGroup>
+      <ul aria-label="Purchases, soonest deadline first" className="space-y-4">
+        {groups.map((group) => (
+          <motion.li key={group.key} layout="position" initial={{ y: 10 }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 160, damping: 24 }}>
+            {group.receiptId ? (
+              <div className="rounded-2xl border border-line bg-canvas/40">
+                <GroupHeader group={group} />
+                <ul className="space-y-2 p-2">{group.purchases.map((p) => <PurchaseCard key={p.id} purchase={p} today={today} />)}</ul>
+              </div>
+            ) : (
+              <ul>{group.purchases.map((p) => <PurchaseCard key={p.id} purchase={p} today={today} />)}</ul>
+            )}
+          </motion.li>
+        ))}
+      </ul>
+    </LayoutGroup>
+  );
+}
 
 function AlertCard({ alert, first, onOpen }: { alert: Alert; first: boolean; onOpen: () => void }) {
   // A demo recall is not a verified one, so it never gets the red "act soon" treatment.
@@ -48,45 +82,6 @@ function AlertCard({ alert, first, onOpen }: { alert: Alert; first: boolean; onO
   );
 }
 
-function PurchaseRow({ purchase, today }: { purchase: Purchase; today: string }) {
-  const prot = purchase.protection;
-  const returnBy = prot ? prot.returnBy : purchase.returnDays === 0 ? null : addDays(purchase.purchasedOn, purchase.returnDays);
-  const warrantyTo = prot ? prot.warrantyEnds : purchase.warrantyMonths === 0 ? null : addMonths(purchase.purchasedOn, purchase.warrantyMonths);
-  const returnLeft = returnBy ? daysBetween(today, returnBy) : 0;
-  const returnNote = prot && prot.returnStatus === "estimated" ? " (estimate)" : "";
-  const warrantyNote = prot && prot.warrantyStatus === "estimated" ? " (estimate)" : "";
-  return (
-    <li>
-      <details className="group rounded-xl border border-line bg-white">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 marker:hidden">
-          <span>
-            <span className="block text-base">{purchase.item}</span>
-            <span className="text-sm text-muted">{purchase.merchant} · {formatDay(purchase.purchasedOn)}</span>
-          </span>
-          <span className="flex items-center gap-3">
-            {purchase.claim && <span className="rounded-full bg-canvas px-2 py-0.5 text-xs">{purchase.claim.sent ? "Claim sent" : "Claim drafted"}</span>}
-            <span className="hidden rounded-full bg-canvas px-2 py-0.5 text-xs text-muted sm:inline">{prot ? "Your receipt" : "Demo"}</span>
-            <span className="tabular text-sm">{formatMoney(purchase.price)}</span>
-          </span>
-        </summary>
-        <div className="space-y-3 border-t border-line p-4 text-sm">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5">
-            <dt className="text-muted">Return window</dt>
-            <dd>{!returnBy ? (prot ? "Not known. We have no verified policy for this store." : "No returns on record") : returnLeft >= 0 ? `Open until ${formatDay(returnBy)} (${returnLeft} days)${returnNote}` : `Closed on ${formatDay(returnBy)}`}</dd>
-            <dt className="text-muted">Warranty</dt>
-            <dd>{!warrantyTo ? (prot ? "Not known. We have no verified warranty for this item." : "None on record") : `Until ${formatDay(warrantyTo)}${warrantyNote}`}</dd>
-            {prot && prot.recalls.length > 0 && <><dt className="text-muted">Recall notices</dt><dd>{prot.recalls.length} possible, see the alert above</dd></>}
-            {prot && prot.recalls.length === 0 && <><dt className="text-muted">Recall check</dt><dd>{prot.recallCheck === "ok" ? "No notice matched. That is not proof the product is safe." : "Not completed. Try again later."}</dd></>}
-          </dl>
-          <button type="button" onClick={() => removePurchase(purchase.id)} className="inline-flex items-center gap-1.5 text-muted underline underline-offset-4 hover:text-danger">
-            <Icon name="trash" /> Remove this purchase
-          </button>
-        </div>
-      </details>
-    </li>
-  );
-}
-
 export function Dashboard() {
   const { purchases, ready, notice } = usePurchases();
   const [open, setOpen] = useState<OpenClaim | null>(null);
@@ -96,10 +91,12 @@ export function Dashboard() {
 
   const today = todayIso();
   const alerts = deriveAlerts(purchases, today);
+  const groups = groupPurchases(purchases, today);
   const shown = showAll ? alerts : alerts.slice(0, VISIBLE_ALERTS);
   const target = open ? purchases.find((p) => p.id === open.purchaseId) : undefined;
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="space-y-12">
       {notice && <p role="status" className="rounded-lg border border-line-strong bg-white p-3 text-sm">{notice}</p>}
       <div className="flex items-center justify-between gap-3 rounded-lg bg-canvas p-3 text-sm">
@@ -138,13 +135,20 @@ export function Dashboard() {
           <Link href="/#scan" className="text-sm underline underline-offset-4">Scan another receipt</Link>
         </div>
         {purchases.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-line-strong p-8 text-center text-muted">No purchases yet. Scan a receipt to add one.</p>
+          <div className="rounded-xl border border-dashed border-line-strong p-8 text-center">
+            <p className="text-muted">No purchases yet. Scan a receipt and its return and warranty dates will line up here, each with its source.</p>
+            <Link href="/#scan" className="mt-4 inline-flex h-[43px] items-center rounded-md bg-shield px-4 text-white hover:bg-shield-hover">Scan a receipt</Link>
+          </div>
         ) : (
-          <ul className="space-y-3">{purchases.map((p) => <PurchaseRow key={p.id} purchase={p} today={today} />)}</ul>
+          <>
+            {!groups.some((g) => g.next) && <p className="mb-4 rounded-lg bg-canvas p-3 text-sm">No open deadlines. Every protection on file has closed or has no verified date. Open a purchase to see why.</p>}
+            <PurchaseGroups groups={groups} today={today} />
+          </>
         )}
       </section>
 
       {open && target && <ClaimSheet key={`${target.id}-${open.reason}`} purchase={target} reason={open.reason} onClose={() => setOpen(null)} />}
     </div>
+    </MotionConfig>
   );
 }

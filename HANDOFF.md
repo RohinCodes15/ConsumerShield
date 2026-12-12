@@ -85,3 +85,14 @@ Recognition timeout includes worker initialization; late workers are disposed wi
 
 ## Files and commands
 Backend: src/lib/intel/{http,ratelimit,ocr,extract,parse,validate,schema,vision,recalls,protect,match,claims,client}.ts; extract/protect routes. Tests: api.test.ts, security.test.ts, claims.test.ts; benchmark scoring/workflow/grounding/diagnostic experiments; test alias configuration; .env.example. Docs: BENCHMARKS.md, SECURITY_AUDIT.md, FRONTEND_HANDOFF.md and API_CONTRACTS.md. Exact unrestricted-host commands for all blocked gates are in BENCHMARKS.md. No database/migrations or configured formatting command exists. npm ci offline dry-run is not a clean-install proof.
+
+## Protection Timeline and dashboard (P1)
+
+- Shared logic: `src/lib/timeline.ts` derives every milestone. `alerts.ts` reads the same events, so alert days and timeline days cannot drift.
+- Status words live in `src/lib/protection-copy.ts`: verified, estimated, reported (not confirmed), expired, unknown. Expired is computed from the date, not the saved word.
+- `verification` ("verified" | "reported") is now saved with each policy source so a reported warranty shows as reported.
+- Policy sources read more than 90 days ago show a "may be out of date" note.
+- Dashboard groups lines by `receiptId`, sorts by soonest open deadline. Demo rows get no header and are labelled Demo.
+- UI: `ProtectionTimeline.tsx` (horizontal from md, vertical below, evidence panel, `layoutId` selection ring, `pathLength` rings), `PurchaseCard.tsx`, `TrustGlyph.tsx`, `TrustChip.tsx`.
+
+TDD evidence (branch `feat/p1-timeline`): RED = `timeline.test.ts` (missing module) and `timeline.spec.ts` (10 of 12 failing). GREEN = tsc and eslint clean, 201 unit tests, 77 Playwright tests (scanner, photos, workflow, health, site, storage, timeline, axe, reduced motion, 320 px overflow). Coverage was not measured.
