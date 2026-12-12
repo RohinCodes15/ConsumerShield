@@ -55,3 +55,12 @@ it("never saves claim drafts, and the saved record still passes storage validati
   expect(JSON.stringify(saved)).not.toContain("Hello, I purchased");
   for (const p of saved) expect(normalizePurchase(JSON.parse(JSON.stringify(p)))).not.toBeNull();
 });
+
+it("saves each notice's hazard, remedy and why it matched, and which sources were searched", async () => {
+  const saved = await save({ fetchImpl: (async (url: string | URL | Request) => String(url).includes("fda.gov") ? Response.json({ results: [] }) : Response.json(cpscRecall)) as typeof fetch });
+  const protection = saved[0].protection;
+  expect(protection?.recalls[0]).toMatchObject({ hazard: "Fire", remedy: "Refund" });
+  expect(protection?.recalls[0].evidence?.length).toBeGreaterThan(0);
+  expect(protection?.recallSources).toContain("CPSC");
+  expect(normalizePurchase(JSON.parse(JSON.stringify(saved[0])))).not.toBeNull();
+});
