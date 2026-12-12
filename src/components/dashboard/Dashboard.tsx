@@ -10,10 +10,13 @@ import { hasDemoRows, parseNext, savedReceipt } from "@/lib/handoff";
 import type { ClaimReason } from "@/lib/purchases";
 import { resetDemo, usePurchases } from "@/lib/store";
 import { groupPurchases, type PurchaseGroup } from "@/lib/timeline";
+import { filterPurchases, summaryCounts, type PurchaseFilter } from "@/lib/dashboard-view";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ShieldMark } from "@/components/scan/scanner/ShieldMark";
 import { ClaimSheet } from "./ClaimSheet";
 import { PurchaseCard } from "./PurchaseCard";
+import { PurchaseFilters } from "./PurchaseFilters";
+import { SummaryTiles } from "./SummaryTiles";
 import { RecallRadar } from "./RecallRadar";
 
 const SEVERITY_STYLE: Record<Severity, { badge: string; label: string }> = {
@@ -101,6 +104,8 @@ export function Dashboard() {
   const params = useSearchParams();
   const [open, setOpen] = useState<OpenClaim | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [filter, setFilter] = useState<PurchaseFilter>("all");
+  const [query, setQuery] = useState("");
 
   // Kept from the address the scanner navigated to, then removed from it so a reload does not announce the save again.
   // The value is only ever matched against receipts on file.
@@ -122,7 +127,15 @@ export function Dashboard() {
 
   const today = todayIso();
   const alerts = deriveAlerts(purchases, today);
-  const groups = groupPurchases(purchases, today);
+  const allGroups = groupPurchases(purchases, today);
+  const filtering = filter !== "all" || query.trim() !== "";
+  const visible = filterPurchases(purchases, today, { filter, query });
+  const groups = filtering ? groupPurchases(visible, today) : allGroups;
+  const filterCounts: Record<PurchaseFilter, number> = {
+    all: filterPurchases(purchases, today, { filter: "all", query }).length, open: filterPurchases(purchases, today, { filter: "open", query }).length,
+    soon: filterPurchases(purchases, today, { filter: "soon", query }).length, expired: filterPurchases(purchases, today, { filter: "expired", query }).length,
+    recall: filterPurchases(purchases, today, { filter: "recall", query }).length,
+  };
   const shown = showAll ? alerts : alerts.slice(0, VISIBLE_ALERTS);
   // "Save and build a claim" opens that receipt's claim once, derived rather than set from an effect.
   const autoOpen: OpenClaim | null = next === "claim" && !autoClosed && saved?.claimTarget ? saved.claimTarget : null;
@@ -172,6 +185,8 @@ export function Dashboard() {
         )}
       </section>
 
+      {purchases.length > 0 && <SummaryTiles counts={summaryCounts(purchases, today)} />}
+
       <RecallRadar purchases={purchases} />
 
       <section aria-labelledby="purchases-title">
@@ -186,8 +201,16 @@ export function Dashboard() {
           </div>
         ) : (
           <>
-            {!groups.some((g) => g.next) && <p className="mb-4 rounded-lg bg-canvas p-3 text-sm">No open deadlines. Every protection on file has closed or has no verified date. Open a purchase to see why.</p>}
+            <PurchaseFilters filter={filter} query={query} counts={filterCounts} onFilter={setFilter} onQuery={setQuery} />
+            {!filtering && !allGroups.some((g) => g.next) && <p className="mb-4 rounded-lg bg-canvas p-3 text-sm">No open deadlines. Every protection on file has closed or has no verified date. Open a purchase to see why.</p>}
+            {filtering && visible.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-line-strong p-8 text-center">
+                <p className="text-muted">No purchases match. Try a different filter or search.</p>
+                <button type="button" onClick={() => { setFilter("all"); setQuery(""); }} className="mt-4 inline-flex h-[43px] items-center rounded-md bg-ink px-4 text-white hover:bg-night-hover">Clear filters</button>
+              </div>
+            ) : (
             <PurchaseGroups groups={groups} today={today} savedId={saved?.receiptId ?? null} openId={saved?.firstId ?? null} onClaim={(purchaseId, reason) => setOpen({ purchaseId, reason })} />
+            )}
           </>
         )}
       </section>
