@@ -1,11 +1,12 @@
 {
+  "coldHandlerReadyMs": 1059,
   "mode": "standalone handlers; fresh process; no Next server, HTTP, browser or human review; native host CPU, not Render emulation",
   "node": "v26.8.1",
   "platform": "darwin",
   "arch": "arm64",
-  "moduleLoadMs": 228,
-  "baselineRssBytes": 85458944,
-  "peakRssBytes": 344064000,
+  "moduleLoadMs": 150,
+  "baselineRssBytes": 95617024,
+  "peakRssBytes": 373145600,
   "concurrentResults": [
     "ok",
     "ok"
@@ -13,59 +14,66 @@
   "measurements": [
     {
       "name": "cold-first-extraction",
-      "ms": 619,
+      "ms": 909,
       "ok": true,
       "code": null,
-      "rssBytes": 178176000
+      "rssBytes": 192970752
     },
     {
       "name": "warm-1",
-      "ms": 302,
+      "ms": 454,
       "ok": true,
       "code": null,
-      "rssBytes": 194199552
+      "rssBytes": 205258752
     },
     {
       "name": "warm-2",
-      "ms": 262,
+      "ms": 410,
       "ok": true,
       "code": null,
-      "rssBytes": 192167936
+      "rssBytes": 205406208
     },
     {
       "name": "warm-3",
-      "ms": 261,
+      "ms": 723,
       "ok": true,
       "code": null,
-      "rssBytes": 192512000
+      "rssBytes": 205668352
     },
     {
       "name": "warm-4",
-      "ms": 263,
+      "ms": 440,
       "ok": true,
       "code": null,
-      "rssBytes": 188448768
+      "rssBytes": 182943744
     },
     {
       "name": "warm-5",
-      "ms": 268,
+      "ms": 373,
       "ok": true,
       "code": null,
-      "rssBytes": 188530688
+      "rssBytes": 166789120
     },
     {
       "name": "adaptive-heavy-blur",
-      "ms": 4646,
+      "ms": 5109,
       "ok": true,
       "code": null,
-      "rssBytes": 215744512
+      "rssBytes": 227688448
     },
     {
       "name": "12MP-input",
-      "ms": 1620,
+      "ms": 1012,
       "ok": true,
       "code": null,
-      "rssBytes": 261865472
+      "rssBytes": 267599872
+    },
+    {
+      "name": "text-pdf",
+      "ms": 97,
+      "ok": true,
+      "code": null,
+      "rssBytes": 284672000
     }
   ]
 }

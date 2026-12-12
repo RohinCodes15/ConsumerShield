@@ -35,7 +35,7 @@ const ENTER = { type: "spring", stiffness: 190, damping: 24 } as const;
 function Elapsed() {
   const [seconds, setSeconds] = useState(0);
   useEffect(() => { const t = window.setInterval(() => setSeconds((s) => s + 1), 1000); return () => window.clearInterval(t); }, []);
-  return <p className="tabular text-sm text-muted">{seconds}s elapsed</p>;
+  return <p aria-live="off" className="tabular text-sm text-muted">{seconds}s elapsed</p>;
 }
 
 interface Props {

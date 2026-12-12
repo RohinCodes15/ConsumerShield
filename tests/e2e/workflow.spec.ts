@@ -70,10 +70,11 @@ test.describe("failures never fall back to made-up results", () => {
   test("protection outage keeps the corrections and shows no results", async ({ page }) => {
     await page.route("**/api/protect", (route) => route.abort("failed"));
     await uploadAndVerify(page, "r14-clean");
-    const merchant = await page.getByLabel("Store").inputValue();
+    const merchant = "Edited store";
+    await page.getByLabel("Store").fill(merchant);
     await page.getByLabel(/I checked the merchant/).check();
     await page.getByRole("button", { name: "Check protection" }).click();
-    await expect(page.getByRole("alert").first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("alert").filter({ hasText: "We could not reach the server" })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole("region", { name: "Return window", exact: true })).toHaveCount(0);
     await expect(page.getByLabel("Store")).toHaveValue(merchant);
     await expect(page.getByRole("button", { name: "Save to my dashboard" })).toHaveCount(0);
