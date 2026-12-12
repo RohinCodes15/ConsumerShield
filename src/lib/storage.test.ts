@@ -7,9 +7,10 @@ const purchase = (claims?: unknown) => ({
   protection: { returnBy: "2026-12-15", returnStatus: "estimated", warrantyEnds: null, warrantyStatus: "unknown", recalls: [], recallCheck: "ok", ...(claims === undefined ? {} : { claims }) },
 });
 
-it("round-trips saved claim guidance through storage", () => {
+it("round-trips saved claim guidance through storage, without the draft message", () => {
+  const { draft: _draft, ...withoutDraft } = claim;
   const json = JSON.stringify([purchase([claim])]);
-  expect(parsePurchases(json)?.[0].protection?.claims).toEqual([claim]);
+  expect(parsePurchases(json)?.[0].protection?.claims).toEqual([withoutDraft]);
 });
 
 it("still loads older saves that have no claims", () => {

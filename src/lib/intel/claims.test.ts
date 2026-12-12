@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { claimGuidance } from "./claims";
+import { claimDraft, claimGuidance } from "./claims";
 import { ReceiptDraftSchema } from "./schema";
 import { mapCpsc } from "./recalls";
 import { evaluateReturn } from "./policy";
@@ -25,4 +25,12 @@ it("validates the complete API claim contract and HTTPS sources", async () => {
   expect(ClaimGuidanceSchema.safeParse(claim).success).toBe(true);
   expect(ClaimGuidanceSchema.safeParse({...claim,sources:["javascript:alert(1)"]}).success).toBe(false);
   expect(ClaimGuidanceSchema.safeParse({...claim,eligibility:"guaranteed"}).success).toBe(false);
+});
+
+it("builds the claim message from saved facts alone, so it never has to be stored", () => {
+  const text = claimDraft({ kind: "warranty", item: "Desk Lamp", merchant: "Acme", purchaseDate: "2026-12-01" });
+  expect(text).toContain("Desk Lamp");
+  expect(text).toContain("Acme");
+  expect(text).toContain("2026-12-01");
+  expect(claimDraft({ kind: "return", item: null, merchant: "Acme", purchaseDate: "2026-12-01" })).toContain("these items");
 });
