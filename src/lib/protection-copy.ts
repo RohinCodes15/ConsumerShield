@@ -55,7 +55,7 @@ export const SKIPPED_NOTE = "The item name is too short to search. Scan the rece
 export const UNCHECKED_NOTE = "This purchase has no saved protection details. Scan the receipt again to check it.";
 export const DEMO_RECALL_NOTE = "Demo data has no recall check. Scan a receipt to check a real purchase.";
 export const NO_MATCH_SUFFIX = "That is not a safety result.";
-export const RECHECK_SCOPE_NOTE = "A re-check searches by product name. Model numbers and barcodes from the original scan are not kept, so earlier matches stay on file.";
+export const RECHECK_SCOPE_NOTE = "A re-check searches by product name, plus the model or barcode saved from your receipt when it had one. It adds notices and never removes an earlier match, so earlier matches stay on file.";
 export const REMEDY_LABEL = "Remedy as listed in the notice";
 export const HAZARD_LABEL = "Hazard as listed in the notice";
 

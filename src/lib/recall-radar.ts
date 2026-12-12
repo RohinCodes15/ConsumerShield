@@ -42,11 +42,11 @@ export function radarSummary(purchases: readonly Purchase[]): Record<RadarState,
   return counts;
 }
 
-/** A one-line receipt built from saved facts only. Models, barcodes and receipt text were never saved, so none are sent. */
+/** A one-line receipt built from saved facts only: the name, price, and the model or barcode when the receipt line had one. No receipt text is kept or sent. */
 export function recheckReceipt(p: Purchase): VerifiedReceipt {
   return VerifiedReceiptSchema.parse({
     merchant: p.merchant.slice(0, 80), purchaseDate: p.purchasedOn,
-    items: [{ name: p.item.slice(0, 120), quantity: 1, totalCents: Math.min(MAX_CENTS, Math.max(0, Math.round(p.price * 100))) }],
+    items: [{ name: p.item.slice(0, 120), quantity: 1, totalCents: Math.min(MAX_CENTS, Math.max(0, Math.round(p.price * 100))), ...(p.model ? { model: p.model } : {}), ...(p.upc ? { upc: p.upc } : {}) }],
     subtotalCents: null, taxCents: null, discountCents: null, totalCents: null, printedReturnDays: null,
     confidence: { merchant: 0, purchaseDate: 0, items: 0, totals: 0, overall: 0 }, issues: [], extractor: "manual",
   });

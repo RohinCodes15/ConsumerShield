@@ -124,7 +124,7 @@ test.describe("re-check", () => {
     await c.getByRole("button", { name: "Re-check this product" }).click();
     await expect(c.getByRole("status")).toContainText(/Re-check finished/);
     await expect(c).toContainText("Listed in a recall notice");
-    await expect(radar(page)).toContainText(/Model numbers and barcodes from the original scan are not kept/);
+    await expect(radar(page)).toContainText(/earlier matches stay on file/);
   });
 
   test("the sweep and the button follow the real request, and a second click sends nothing", async ({ page }) => {

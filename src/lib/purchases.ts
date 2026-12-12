@@ -64,6 +64,9 @@ export interface Purchase {
   readonly receiptId?: string;
   /** `${receiptId}:${line index}`, stable even when two lines have the same name. */
   readonly lineKey?: string;
+  /** Product identifiers read from the confirmed receipt line, kept so a recall re-check matches as precisely as the first scan. Never receipt text. */
+  readonly model?: string;
+  readonly upc?: string;
   readonly merchant: string;
   readonly item: string;
   readonly price: number;

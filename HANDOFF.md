@@ -102,7 +102,7 @@ TDD evidence (branch `feat/p1-timeline`): RED = `timeline.test.ts` (missing modu
 - `src/lib/recall-radar.ts`: pure state (`radarState`), wording (`noMatchLine`), ordering, and `interpretRecheck`. All words live in `protection-copy.ts`.
 - States: listed, possible, none found, incomplete, unavailable, not searched, not checked, demo. FDA matches are always "possible" and link to "Search FDA for this product". "No listed recall found" names only the sources that answered and the day, and says it is not a safety result.
 - Saved notices now keep hazard, remedy and why they matched. The searched sources are saved as `recallSources`.
-- Re-check posts a one-line receipt (name, merchant, date, price) to the existing `/api/protect`. Models and barcodes are not saved, so a re-check merges: it adds notices and never removes an earlier match. Unavailable, rate-limited and failed re-checks change nothing saved.
+- Re-check posts a one-line receipt (name, merchant, date, price, plus the saved model and barcode when the receipt line had them) to the existing `/api/protect`. It merges: it adds notices and never removes an earlier match. Older saves have no model or barcode and re-check by name. Unavailable, rate-limited and failed re-checks change nothing saved.
 - The radar sweep and the pulsing dot run only while a real request is in flight. At rest nothing moves. Nothing runs in the background.
 - UI: `RecallRadar.tsx` (owns request state), `RadarDial.tsx`, `RecallCard.tsx`.
 

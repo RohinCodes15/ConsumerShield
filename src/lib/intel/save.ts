@@ -58,7 +58,8 @@ export function purchasesFromProtection(receipt: VerifiedReceipt, result: WithCl
     const line = receipt.items[i];
     const protection = snapshot(result, item, i);
     return {
-      id: newId(), receiptId, lineKey: `${receiptId}:${i}`, source: "receipt-scan", merchant: receipt.merchant, item: item.name,
+      id: newId(), receiptId, lineKey: `${receiptId}:${i}`, source: "receipt-scan",
+      ...(line.model ? { model: line.model } : {}), ...(line.upc ? { upc: line.upc } : {}), merchant: receipt.merchant, item: item.name,
       price: Math.max(0, line.totalCents) / 100, purchasedOn: receipt.purchaseDate,
       returnDays: protection.returnBy ? Math.max(0, daysBetween(receipt.purchaseDate, protection.returnBy)) : 0,
       warrantyMonths: 0, protection,

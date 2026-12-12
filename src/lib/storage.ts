@@ -48,6 +48,7 @@ function isPurchase(v: unknown): v is Purchase {
   return (
     typeof p === "object" && p !== null &&
     typeof p.id === "string" && isOptional(p.receiptId, (x) => isText(x, SAVED_LIMITS.id)) && isOptional(p.lineKey, (x) => isText(x, SAVED_LIMITS.id + 10)) &&
+    isOptional(p.model, (x) => isText(x, 40)) && isOptional(p.upc, (x) => typeof x === "string" && /^\d{12,14}$/.test(x)) &&
     typeof p.merchant === "string" && typeof p.item === "string" &&
     Number.isFinite(p.price) && p.price >= 0 && ISO_DAY.test(p.purchasedOn) &&
     Number.isInteger(p.returnDays) && p.returnDays >= 0 && Number.isInteger(p.warrantyMonths) && p.warrantyMonths >= 0 &&
