@@ -53,3 +53,10 @@ next-env.d.ts
 
 # local assistant tooling
 .serena/
+
+# Receipt wallet app (wallet/)
+wallet/node_modules/
+wallet/.next/
+wallet/public/ocr/
+wallet/test-results/
+wallet/.vercel

@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+/* Design tokens. Blue is the only accent; red, amber and green are for status only. */
+@theme {
+  --color-ink: #0c0a08;
+  --color-paper: #ffffff;
+  --color-canvas: #f4f2f0;
+  --color-line: #e5e2df;
+  --color-line-strong: #d2cecb;
+  --color-muted: #6f6b67;
+  --color-shield: #2f4bff;
+  --color-shield-hover: #4a63ff;
+  --color-shield-soft: #e8ecff;
+  --color-warn: #9a4a00;
+  --color-warn-soft: #fff1d6;
+  --color-danger: #b42318;
+  --color-danger-soft: #fee4e2;
+  --color-ok: #067647;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --text-display: 64px;
+  --text-display--line-height: 68px;
+  --text-display--letter-spacing: -0.03em;
+  --text-h2-md: 36px;
+  --text-h2-md--line-height: 42px;
+  --text-h2-md--letter-spacing: -0.02em;
+  --text-lead: 28px;
+  --text-lead--line-height: 32px;
+  --text-card: 22px;
+  --text-card--line-height: 28px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-rise: rise 0.6s var(--ease-out-expo) both;
+  --animate-field-in: field-in 0.45s var(--ease-out-expo) both;
+  --animate-row-read: row-read 0.4s ease-out both;
+  --animate-scan: scan 1.9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes field-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes row-read {
+    from { background-color: transparent; }
+    to { background-color: rgb(47 75 255 / 0.1); }
+  }
+  @keyframes scan {
+    from { transform: translateY(-48px); }
+    to { transform: translateY(var(--scan-height, 280px)); }
+  }
+}
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+::selection { background: var(--color-shield-soft); }
+
+.container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1200px;
+  padding-inline: 48px;
+}
+@media (max-width: 1023px) { .container-page { padding-inline: 32px; } }
+@media (max-width: 639px) { .container-page { padding-inline: 16px; } }
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; border-radius: 6px; }
+
+dialog[open] { animation: dialog-in 0.24s var(--ease-out-expo); }
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

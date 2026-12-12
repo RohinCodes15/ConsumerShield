@@ -52,6 +52,11 @@ node bench/profile.mjs
 
 The profile measures standalone handlers, not a complete Next.js server or Render instance. No free-host capacity guarantee follows from a laptop measurement.
 
+## Repository layout
+
+- Repository root: the main ConsumerShield app (this README).
+- `wallet/`: the earlier browser-only receipt wallet (shopping planner, spending, claims tracking), kept and runnable on its own. See `wallet/README.md`.
+
 ## Architecture and documentation
 
 Next.js 16, React 19, TypeScript, Tailwind 4, Zod, Tesseract, Sharp and unpdf. `src/app/api/extract` produces reviewable drafts; `src/app/api/protect` evaluates verified fields. Money stays in integer cents. Backend handlers are public and stateless; process-local throttling is demo-grade.
