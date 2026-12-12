@@ -35,7 +35,7 @@ function GroupHeader({ group }: { group: PurchaseGroup }) {
   );
 }
 
-function PurchaseGroups({ groups, today }: { groups: readonly PurchaseGroup[]; today: string }) {
+function PurchaseGroups({ groups, today, onClaim }: { groups: readonly PurchaseGroup[]; today: string; onClaim: (purchaseId: string, reason: ClaimReason) => void }) {
   return (
     <LayoutGroup>
       <ul aria-label="Purchases, soonest deadline first" className="space-y-4">
@@ -44,10 +44,10 @@ function PurchaseGroups({ groups, today }: { groups: readonly PurchaseGroup[]; t
             {group.receiptId ? (
               <div className="rounded-2xl border border-line bg-canvas/40">
                 <GroupHeader group={group} />
-                <ul className="space-y-2 p-2">{group.purchases.map((p) => <PurchaseCard key={p.id} purchase={p} today={today} />)}</ul>
+                <ul className="space-y-2 p-2">{group.purchases.map((p) => <PurchaseCard key={p.id} purchase={p} today={today} onClaim={onClaim} />)}</ul>
               </div>
             ) : (
-              <ul>{group.purchases.map((p) => <PurchaseCard key={p.id} purchase={p} today={today} />)}</ul>
+              <ul>{group.purchases.map((p) => <PurchaseCard key={p.id} purchase={p} today={today} onClaim={onClaim} />)}</ul>
             )}
           </motion.li>
         ))}
@@ -145,7 +145,7 @@ export function Dashboard() {
         ) : (
           <>
             {!groups.some((g) => g.next) && <p className="mb-4 rounded-lg bg-canvas p-3 text-sm">No open deadlines. Every protection on file has closed or has no verified date. Open a purchase to see why.</p>}
-            <PurchaseGroups groups={groups} today={today} />
+            <PurchaseGroups groups={groups} today={today} onClaim={(purchaseId, reason) => setOpen({ purchaseId, reason })} />
           </>
         )}
       </section>

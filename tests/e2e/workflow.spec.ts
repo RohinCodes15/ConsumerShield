@@ -56,6 +56,7 @@ test.describe("receipt to claim, unseen receipts", () => {
       const dialog = page.getByRole("dialog");
       await expect(dialog.getByText(/estimate|Not enough verified information|appears to have passed/i).first()).toBeVisible();
       await expect(dialog.getByText(/Next steps/)).toBeVisible();
+      await dialog.getByRole("navigation", { name: "Claim steps" }).getByRole("button", { name: "Message", exact: true }).click();
       await expect(dialog.getByLabel(/Your message/)).not.toHaveValue("");
       expect(errors, errors.join("\n")).toEqual([]);
     });

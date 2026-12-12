@@ -4,11 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { matchRecall } from "@/lib/alerts";
 import { REASON_LABEL, draftClaim } from "@/lib/claim";
 import { todayIso } from "@/lib/dates";
-import { claimDraft } from "@/lib/intel/claims";
 import type { ClaimReason, Purchase } from "@/lib/purchases";
 import { setClaim } from "@/lib/store";
 import { Icon } from "@/components/ui/Icon";
-import { GuidedClaim } from "./GuidedClaim";
+import { ClaimWorkspace } from "./ClaimWorkspace";
 
 interface Props {
   purchase: Purchase;
@@ -62,7 +61,7 @@ export function ClaimSheet({ purchase, reason: initialReason, onClose }: Props) 
       ref={dialog}
       onClose={onClose}
       aria-labelledby="claim-title"
-      className="m-auto w-[min(640px,calc(100vw-24px))] rounded-2xl border border-line bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/40"
+      className="m-auto w-[min(720px,calc(100vw-24px))] rounded-2xl border border-line bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/40"
     >
       <div className="flex items-start justify-between gap-4 border-b border-line p-5 sm:p-6">
         <div>
@@ -85,9 +84,11 @@ export function ClaimSheet({ purchase, reason: initialReason, onClose }: Props) 
           </fieldset>
         ) : claims && !guided ? (
           <p className="rounded-lg bg-canvas p-3 text-sm">This purchase was saved before claim guidance existed. Scan the receipt again to get official-source guidance for it.</p>
+        ) : guided ? (
+          <ClaimWorkspace key={`${guided.kind}-${guided.item}`} purchase={purchase} claim={guided} sent={sent}
+            onCopied={() => setClaim(purchase.id, { reason, startedOn: purchase.claim?.startedOn ?? todayIso(), sent: false })} onMarkSent={markSent} onChangeRequest={() => setChoosing(true)} />
         ) : (
           <>
-            {guided ? <GuidedClaim claim={guided} draft={claimDraft({ kind: guided.kind, item: guided.item, merchant: purchase.merchant, purchaseDate: purchase.purchasedOn })} messageRef={message} /> : (<>
             <div>
               <label htmlFor="claim-message" className="mb-2 block text-sm text-muted">Your message. Edit it if you like.</label>
               <textarea id="claim-message" ref={message} key={reason} defaultValue={draft.body} rows={6}
@@ -99,7 +100,6 @@ export function ClaimSheet({ purchase, reason: initialReason, onClose }: Props) 
                 {draft.bring.map((b) => <li key={b} className="flex items-start gap-2"><span className="mt-0.5 text-shield"><Icon name="check" /></span>{b}</li>)}
               </ul>
             </div>
-            </>)}
             <p className="rounded-lg bg-canvas p-3 text-xs text-muted">
               ConsumerShield does not contact the store for you. Copy this message and send it yourself. Store policies differ, and a refund or replacement is never guaranteed.
             </p>

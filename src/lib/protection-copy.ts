@@ -85,3 +85,5 @@ export const CLAIM_UNKNOWN_NOTE = "We could not verify a window for this. Read t
 export const CLAIM_SEND_NOTE = "ConsumerShield does not contact the store for you. Copy this message and send it yourself. Store policies differ, and a refund or replacement is never guaranteed.";
 export const ORIGIN_SOURCE = "From the official source";
 export const ORIGIN_OURS = "ConsumerShield checklist";
+export const FROM_RECEIPT = "From your receipt";
+export const NO_SOURCE_NOTE = "No official source is on file for this. Check the store's own site before you rely on anything here.";
