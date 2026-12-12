@@ -8,12 +8,12 @@ import { Icon } from "@/components/ui/Icon";
 import { ProtectionTimeline } from "./ProtectionTimeline";
 
 /** One purchase: the next deadline stays visible when closed, and the timeline with its evidence opens beneath. */
-export function PurchaseCard({ purchase, today, onClaim }: { purchase: Purchase; today: string; onClaim: (purchaseId: string, reason: ClaimReason) => void }) {
+export function PurchaseCard({ purchase, today, defaultOpen = false, onClaim }: { purchase: Purchase; today: string; defaultOpen?: boolean; onClaim: (purchaseId: string, reason: ClaimReason) => void }) {
   const prot = purchase.protection;
   const next = nextDeadline(deriveTimeline(purchase, today));
   return (
     <li>
-      <details className="group rounded-xl border border-line bg-white">
+      <details open={defaultOpen || undefined} className="group rounded-xl border border-line bg-white">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 marker:hidden">
           <span className="min-w-0">
             <span className="block text-base">{purchase.item}</span>

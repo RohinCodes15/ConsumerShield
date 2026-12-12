@@ -83,8 +83,11 @@ export function ScannerFlow({ file, extract, onReset }: Props) {
   };
 
   const save = (receipt: VerifiedReceipt, result: ProtectionResponse) => {
-    for (const p of purchasesFromProtection(receipt, result, () => crypto.randomUUID())) addPurchase(p);
-    router.push("/app");
+    const saved = purchasesFromProtection(receipt, result, () => crypto.randomUUID());
+    for (const p of saved) addPurchase(p);
+    // The receipt id tells the dashboard which scan to open. It is a random id, not receipt content.
+    const receiptId = saved[0]?.receiptId;
+    router.push(receiptId ? `/app?saved=${encodeURIComponent(receiptId)}` : "/app");
   };
 
   const outcomes = useMemo(() => (state.phase === "results" ? summarize(state.result) : null), [state]);

@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { LayoutGroup, MotionConfig, motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { deriveAlerts, type Alert, type Severity } from "@/lib/alerts";
 import { formatDay, todayIso } from "@/lib/dates";
+import { hasDemoRows, savedReceipt } from "@/lib/handoff";
 import type { ClaimReason } from "@/lib/purchases";
 import { resetDemo, usePurchases } from "@/lib/store";
 import { groupPurchases, type PurchaseGroup } from "@/lib/timeline";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { ShieldMark } from "@/components/scan/scanner/ShieldMark";
 import { ClaimSheet } from "./ClaimSheet";
 import { PurchaseCard } from "./PurchaseCard";
 import { RecallRadar } from "./RecallRadar";
@@ -35,16 +37,29 @@ function GroupHeader({ group }: { group: PurchaseGroup }) {
   );
 }
 
-function PurchaseGroups({ groups, today, onClaim }: { groups: readonly PurchaseGroup[]; today: string; onClaim: (purchaseId: string, reason: ClaimReason) => void }) {
+function DashboardSkeleton() {
+  const block = "rounded-xl bg-canvas motion-safe:animate-pulse";
+  return (
+    <div role="status" aria-label="Loading your purchases" aria-busy="true" className="space-y-12">
+      <div className="space-y-5"><div className={`${block} h-9 w-2/3 max-w-md`} /><div className={`${block} h-24`} /></div>
+      <div className="space-y-4"><div className={`${block} h-7 w-40`} /><div className={`${block} h-20`} /><div className={`${block} h-20`} /></div>
+    </div>
+  );
+}
+
+/** Read once from the address the scanner navigated to; the value is only ever matched against receipts on file. */
+const savedIdFromUrl = () => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("saved"));
+
+function PurchaseGroups({ groups, today, savedId, openId, onClaim }: { groups: readonly PurchaseGroup[]; today: string; savedId: string | null; openId: string | null; onClaim: (purchaseId: string, reason: ClaimReason) => void }) {
   return (
     <LayoutGroup>
       <ul aria-label="Purchases, soonest deadline first" className="space-y-4">
         {groups.map((group) => (
           <motion.li key={group.key} layout="position" initial={{ y: 10 }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 160, damping: 24 }}>
             {group.receiptId ? (
-              <div className="rounded-2xl border border-line bg-canvas/40">
+              <div id={`receipt-${group.receiptId}`} className={`scroll-mt-24 rounded-2xl border bg-canvas/40 transition-colors duration-700 ${group.receiptId === savedId ? "border-shield" : "border-line"}`}>
                 <GroupHeader group={group} />
-                <ul className="space-y-2 p-2">{group.purchases.map((p) => <PurchaseCard key={p.id} purchase={p} today={today} onClaim={onClaim} />)}</ul>
+                <ul className="space-y-2 p-2">{group.purchases.map((p) => <PurchaseCard key={p.id} purchase={p} today={today} defaultOpen={p.id === openId} onClaim={onClaim} />)}</ul>
               </div>
             ) : (
               <ul>{group.purchases.map((p) => <PurchaseCard key={p.id} purchase={p} today={today} onClaim={onClaim} />)}</ul>
@@ -88,7 +103,17 @@ export function Dashboard() {
   const [open, setOpen] = useState<OpenClaim | null>(null);
   const [showAll, setShowAll] = useState(false);
 
-  if (!ready) return <p className="py-24 text-center text-muted">Loading your purchases…</p>;
+  const [savedId] = useState(savedIdFromUrl);
+  useEffect(() => { if (savedId) window.history.replaceState(null, "", window.location.pathname); }, [savedId]);
+  const saved = ready ? savedReceipt(purchases, savedId) : null;
+  const savedReceiptId = saved?.receiptId;
+  useEffect(() => {
+    if (!savedReceiptId) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById(`receipt-${savedReceiptId}`)?.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+  }, [savedReceiptId]);
+
+  if (!ready) return <DashboardSkeleton />;
 
   const today = todayIso();
   const alerts = deriveAlerts(purchases, today);
@@ -100,16 +125,25 @@ export function Dashboard() {
     <MotionConfig reducedMotion="user">
     <div className="space-y-12">
       {notice && <p role="status" className="rounded-lg border border-line-strong bg-white p-3 text-sm">{notice}</p>}
-      <div className="flex items-center justify-between gap-3 rounded-lg bg-canvas p-3 text-sm">
-        <p><strong className="font-normal">Demo data.</strong> Starter purchases and notices are made up. Anything tagged &quot;Your receipt&quot; came from a receipt you scanned. Everything lives only in this browser.</p>
-        <button type="button" onClick={resetDemo} className="w-fit shrink-0 whitespace-nowrap underline underline-offset-4">Reset demo</button>
-      </div>
+      {saved && (
+        <motion.div role="status" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="flex items-center gap-3 rounded-xl border border-shield bg-shield-soft p-4">
+          <ShieldMark size={32} checked />
+          <p>Saved {saved.count} {saved.count === 1 ? "item" : "items"} from {saved.merchant}. Its dates and where each one comes from are open below.</p>
+        </motion.div>
+      )}
+      {hasDemoRows(purchases) && (
+        <div className="flex items-center justify-between gap-3 rounded-lg bg-canvas p-3 text-sm">
+          <p><strong className="font-normal">Demo data.</strong> Starter purchases and notices are made up. Anything tagged &quot;Your receipt&quot; came from a receipt you scanned. Everything lives only in this browser.</p>
+          <button type="button" onClick={resetDemo} className="w-fit shrink-0 whitespace-nowrap underline underline-offset-4">Reset demo</button>
+        </div>
+      )}
 
       <section aria-labelledby="attention-title">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <h1 id="attention-title" className="text-[32px] leading-9 tracking-[-0.02em] sm:text-h2-md">
             {alerts.length === 0 ? "You're all caught up" : `${alerts.length} ${alerts.length === 1 ? "thing needs" : "things need"} your attention`}
           </h1>
+          <Link href="/#scan" className="inline-flex h-[43px] items-center gap-2 rounded-md bg-shield px-4 text-sm text-white transition-[background-color,transform] duration-300 ease-ramp hover:bg-shield-hover active:scale-[0.98]"><Icon name="shield-check" size={18} /> Scan a receipt</Link>
         </div>
         {alerts.length === 0 ? (
           <div className="rounded-xl border border-dashed border-line-strong p-8 text-center">
@@ -145,7 +179,7 @@ export function Dashboard() {
         ) : (
           <>
             {!groups.some((g) => g.next) && <p className="mb-4 rounded-lg bg-canvas p-3 text-sm">No open deadlines. Every protection on file has closed or has no verified date. Open a purchase to see why.</p>}
-            <PurchaseGroups groups={groups} today={today} onClaim={(purchaseId, reason) => setOpen({ purchaseId, reason })} />
+            <PurchaseGroups groups={groups} today={today} savedId={saved?.receiptId ?? null} openId={saved?.firstId ?? null} onClaim={(purchaseId, reason) => setOpen({ purchaseId, reason })} />
           </>
         )}
       </section>
