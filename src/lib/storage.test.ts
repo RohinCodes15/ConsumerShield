@@ -8,7 +8,7 @@ const purchase = (claims?: unknown) => ({
 });
 
 it("round-trips saved claim guidance through storage, without the draft message", () => {
-  const { draft: _draft, ...withoutDraft } = claim;
+  const withoutDraft = Object.fromEntries(Object.entries(claim).filter(([key]) => key !== "draft"));
   const json = JSON.stringify([purchase([claim])]);
   expect(parsePurchases(json)?.[0].protection?.claims).toEqual([withoutDraft]);
 });

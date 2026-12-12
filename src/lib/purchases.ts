@@ -1,10 +1,21 @@
 import { addDays } from "./dates";
-import type { ClaimGuidance } from "./intel/claims";
+import type { SavedClaim } from "./intel/claims";
 
 export type ClaimReason = "return" | "warranty" | "recall" | "price-adjustment";
 export type PurchaseSource = "demo-seed" | "sample-scan" | "uploaded-demo" | "receipt-scan";
 
 export type ProtectionStatus = "verified" | "estimated" | "unknown" | "expired";
+
+/** Limits on saved text. Storage validation and the saver share them so a legitimate result is never rejected. */
+export const SAVED_LIMITS = { basis: 1000, caveat: 500, caveats: 10, quote: 800, id: 100 } as const;
+
+/** The official source a saved date rests on, with the day we retrieved it. */
+export interface SavedSource {
+  readonly url: string;
+  readonly retrievedOn: string;
+  readonly effectiveOn: string | null;
+  readonly quote: string | null;
+}
 
 /** What the intelligence pipeline found for a real receipt line, saved with the purchase. */
 export interface SavedProtection {
@@ -13,10 +24,26 @@ export interface SavedProtection {
   readonly warrantyEnds: string | null;
   readonly warrantyStatus: ProtectionStatus;
   /** Official notices that matched. "listed" means the receipt's model appears in the notice; "possible" is a weaker, name-based match. */
-  readonly recalls: readonly { readonly title: string; readonly url: string; readonly publishedOn: string; readonly level: "listed" | "possible" }[];
+  readonly recalls: readonly {
+    readonly title: string; readonly url: string; readonly publishedOn: string; readonly level: "listed" | "possible";
+    /** Absent on saves made before evidence was kept. */
+    readonly source?: "cpsc" | "fda"; readonly noticeId?: string;
+  }[];
   readonly recallCheck: "ok" | "unavailable" | "skipped";
-  /** Official-source claim guidance for this item. Absent on older saves; the claim sheet then asks for a re-check instead of showing demo templates. */
-  readonly claims?: readonly ClaimGuidance[];
+  /** Day the recall lookup ran, and whether it covered every source it meant to. Absent on older saves. */
+  readonly recallCheckedOn?: string;
+  readonly recallPartial?: boolean;
+  /** Day the whole protection result was produced. */
+  readonly generatedOn?: string;
+  /** Why each date is what it is. Per-item return restrictions live in the basis and caveats. */
+  readonly returnBasis?: string;
+  readonly returnCaveats?: readonly string[];
+  readonly returnSource?: SavedSource;
+  readonly warrantyBasis?: string;
+  readonly warrantyCaveats?: readonly string[];
+  readonly warrantySource?: SavedSource;
+  /** Official-source claim guidance for this item, without the message text. Absent on older saves; the claim sheet then asks for a re-check instead of showing demo templates. */
+  readonly claims?: readonly SavedClaim[];
 }
 
 export interface ClaimStatus {
@@ -27,6 +54,10 @@ export interface ClaimStatus {
 
 export interface Purchase {
   readonly id: string;
+  /** Random id shared by every line saved from one scan. Never derived from receipt content. */
+  readonly receiptId?: string;
+  /** `${receiptId}:${line index}`, stable even when two lines have the same name. */
+  readonly lineKey?: string;
   readonly merchant: string;
   readonly item: string;
   readonly price: number;

@@ -1,13 +1,15 @@
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it } from "vitest";
 import { claimGuidance } from "./claims";
 import { evaluateProtection } from "./protect";
+import { clearRecallCache } from "./recalls";
 import { purchasesFromProtection } from "./save";
 import { ReceiptDraftSchema, VerifiedReceiptSchema } from "./schema";
 import { normalizePurchase } from "../storage";
 
 const today = "2026-12-11";
-const noRecalls = { fetchImpl: vi.fn(async () => Response.json([])) };
-const cpscRecall = [{ RecallID: 77, Title: "Apple Recalls Test Cases", URL: "https://www.cpsc.gov/Recalls/2026/test", RecallDate: "2026-12-01", Products: [{ Name: "Apple case" }], Hazards: [{ Name: "Fire" }], Remedies: [{ Name: "Refund" }] }];
+beforeEach(() => clearRecallCache());
+const noRecalls: { fetchImpl: typeof fetch } = { fetchImpl: (async () => Response.json([])) as typeof fetch };
+const cpscRecall = [{ RecallID: 77, Title: "Apple Recalls Test Cases", URL: "https://www.cpsc.gov/Recalls/2026/test", RecallDate: "2026-12-01", Products: [{ Name: "Apple case" }], Manufacturers: [{ Name: "Apple" }], Hazards: [{ Name: "Fire" }], Remedies: [{ Name: "Refund" }] }];
 const receipt = VerifiedReceiptSchema.parse({
   ...ReceiptDraftSchema.parse({
     merchant: "Apple", purchaseDate: today, items: [{ name: "Apple case", quantity: 1, totalCents: 100 }, { name: "Apple gift card", quantity: 1, totalCents: 100 }],
@@ -16,7 +18,7 @@ const receipt = VerifiedReceiptSchema.parse({
   }),
 });
 
-async function save(deps = noRecalls) {
+async function save(deps: { fetchImpl: typeof fetch } = noRecalls) {
   const result = await evaluateProtection(receipt, today, deps);
   const ids = ["receipt-1", "line-a", "line-b"];
   return purchasesFromProtection(receipt, { ...result, claims: claimGuidance(result) }, () => ids.shift() ?? crypto.randomUUID());
@@ -40,7 +42,7 @@ it("saves the policy evidence behind each date: basis, caveats, source and when 
 });
 
 it("saves when and how completely recalls were checked, and which notice matched", async () => {
-  const saved = await save({ fetchImpl: vi.fn(async (url: string | URL | Request) => String(url).includes("cpsc.gov") ? Response.json(cpscRecall) : Response.json({ results: [] })) as typeof fetch });
+  const saved = await save({ fetchImpl: (async (url: string | URL | Request) => String(url).includes("fda.gov") ? Response.json({ results: [] }) : Response.json(cpscRecall)) as typeof fetch });
   const protection = saved[0].protection;
   expect(protection?.recallCheckedOn).toBe(today);
   expect(typeof protection?.recallPartial).toBe("boolean");

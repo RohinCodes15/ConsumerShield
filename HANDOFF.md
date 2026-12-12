@@ -29,6 +29,14 @@ The code reviewed for this release is `82292671eced17f483830960940306148572cb61`
 
 Controlled hackathon demo is a conditional GO with the rehearsed local production backend and a sample fallback. Full scanner browser acceptance and hosted demo readiness remain open. Public production is NO-GO pending browser accessibility, host resource and load validation, ingress abuse controls, and better evidence for real receipts and abbreviated product names.
 
+## Storage v2 (P0 of the feature phase)
+
+Saved purchases now live under `consumershield.purchases.v2` as `{version: 2, purchases}`. The first load migrates `consumershield.demo.v1` row by row: valid rows are kept, rows that cannot be read go to `consumershield.quarantine.v1` (never dropped), and v1 is deleted only after v2 has been written and read back. Corrupt data shows a notice and is never replaced by demo data. A full or blocked browser store keeps the old data untouched, keeps changes in memory and says so. "Reset demo" replaces only demo, sample and demo-upload rows and keeps every scanned purchase.
+
+Each scan gets a random `receiptId`; each line has `lineKey = receiptId:index`. Each saved line also keeps the policy basis, caveats (including per-item return restrictions) and official source with its retrieval date, the recall notice source and id, the day recalls were checked, and whether that check was partial. Claim messages are not stored: older saves lose theirs on migration and the dashboard rebuilds the text from the saved merchant, date and item. Receipt images and raw OCR text were never stored.
+
+Not done in P0: `warrantyMonths` is still 0 for scans (the warranty end date is what is saved), policy `retrievedOn` values are still set per rule in `policy-data.ts` with no staleness check, and repeated failed rewrites of a v2 list with an unreadable row can add duplicate quarantine entries until the 200-entry cap.
+
 ## Local scanner integration
 
 Local branch `integration/scanner-api-free` combines scanner 10f1583 with backend checkpoint 1ee1e9d. ScannerFlow owns upload, review, protection and saving. The old UploadFlow has no callers and was removed. Extraction takes only a file. Review preserves editable barcode fields. Claims use a receipt line index to separate equal names.

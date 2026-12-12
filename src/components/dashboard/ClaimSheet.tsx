@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { matchRecall } from "@/lib/alerts";
 import { REASON_LABEL, draftClaim } from "@/lib/claim";
 import { todayIso } from "@/lib/dates";
+import { claimDraft } from "@/lib/intel/claims";
 import type { ClaimReason, Purchase } from "@/lib/purchases";
 import { setClaim } from "@/lib/store";
 import { Icon } from "@/components/ui/Icon";
@@ -86,7 +87,7 @@ export function ClaimSheet({ purchase, reason: initialReason, onClose }: Props) 
           <p className="rounded-lg bg-canvas p-3 text-sm">This purchase was saved before claim guidance existed. Scan the receipt again to get official-source guidance for it.</p>
         ) : (
           <>
-            {guided ? <GuidedClaim claim={guided} messageRef={message} /> : (<>
+            {guided ? <GuidedClaim claim={guided} draft={claimDraft({ kind: guided.kind, item: guided.item, merchant: purchase.merchant, purchaseDate: purchase.purchasedOn })} messageRef={message} /> : (<>
             <div>
               <label htmlFor="claim-message" className="mb-2 block text-sm text-muted">Your message. Edit it if you like.</label>
               <textarea id="claim-message" ref={message} key={reason} defaultValue={draft.body} rows={6}

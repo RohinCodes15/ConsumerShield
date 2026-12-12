@@ -85,7 +85,11 @@ test.describe("saved claim guidance", () => {
     await expect(dialog.getByText(/Possibly eligible\. This is an estimate/)).toBeVisible();
     await expect(dialog.getByRole("link", { name: /apple\.com\/shop\/help\/returns_refund/ })).toBeVisible();
     await expect(dialog.getByText("Confirm the exact product on the official source.")).toBeVisible();
-    await expect(dialog.getByLabel(/Your message/)).toHaveValue(/check(ing)? return options/);
+    // The message is rebuilt from the saved merchant and date. The old save carried its own text, which migration drops.
+    await expect(dialog.getByLabel(/Your message/)).toHaveValue(/I purchased these items from Apple on \d{4}-\d{2}-\d{2}[\s\S]*return remedy/);
+    const stored = await page.evaluate(() => Object.entries(localStorage).map(([k, v]) => `${k}=${v}`).join("\n"));
+    expect(stored).not.toContain("help checking return options");
+    expect(stored).not.toMatch(/"draft"/);
     await page.reload();
     await page.getByRole("button", { name: "Start a return" }).click();
     await expect(page.getByRole("dialog").getByText(/Possibly eligible/)).toBeVisible();
@@ -239,10 +243,13 @@ test.describe("dashboard and claims", () => {
     await expect(page.getByText("Linen Throw Blanket")).toHaveCount(0);
   });
 
-  test("corrupt storage falls back to the demo data", async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem("consumershield.demo.v1", "{not json"));
+  test("corrupt storage is set aside with a notice, never replaced by demo data", async ({ page }) => {
+    await page.addInitScript(() => { if (!localStorage.getItem("consumershield.purchases.v2")) localStorage.setItem("consumershield.demo.v1", "{not json"); });
     await page.goto("/app");
-    await expect(page.getByText("Northline Wireless Headphones").first()).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /couldn't be read/ })).toBeVisible();
+    await expect(page.getByText("Northline Wireless Headphones")).toHaveCount(0);
+    const aside = await page.evaluate(() => localStorage.getItem("consumershield.quarantine.v1"));
+    expect(aside).toContain("{not json");
   });
 });
 

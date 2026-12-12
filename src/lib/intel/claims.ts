@@ -11,6 +11,13 @@ export const ClaimGuidanceSchema = z.object({
   documents: z.array(z.string()), steps: z.array(z.string()), draft: z.string(),
 });
 export type ClaimGuidance = z.infer<typeof ClaimGuidanceSchema>;
+/** What is kept on the device. The message is rebuilt from saved facts on demand, so it is never stored. */
+export const SavedClaimSchema = ClaimGuidanceSchema.omit({ draft: true });
+export type SavedClaim = z.infer<typeof SavedClaimSchema>;
+
+export function claimDraft(f: { readonly kind: ClaimGuidance["kind"]; readonly item: string | null; readonly merchant: string; readonly purchaseDate: string }): string {
+  return `Hello, I purchased ${f.item ?? "these items"} from ${f.merchant} on ${f.purchaseDate}. I would like help checking whether a ${f.kind} remedy, refund or replacement is available. Please confirm eligibility, required documents and the next steps before I send or return anything. Thank you.`;
+}
 export interface ProtectionResponse extends ProtectionResult { readonly claims: ClaimGuidance[] }
 
 /** Templates only use structured evidence. No entitlement, amount or contact is invented. */
@@ -20,7 +27,7 @@ export function claimGuidance(result: ProtectionResult): ClaimGuidance[] {
     kind, item, eligibility: status === "expired" ? "expired" : status !== "unknown" && sources.length ? "possible" : "missing-information",
     deadline, sources, documents,
     steps: [...details, "Confirm the exact product, purchase channel, condition and applicable exceptions on the official source.", "Use the official source page to locate current support or return instructions. Keep a copy of any response."],
-    draft: `Hello, I purchased ${item ?? "these items"} from ${result.merchant} on ${result.purchaseDate}. I would like help checking whether a ${kind} remedy, refund or replacement is available. Please confirm eligibility, required documents and the next steps before I send or return anything. Thank you.`,
+    draft: claimDraft({ kind, item, merchant: result.merchant, purchaseDate: result.purchaseDate }),
   });
   const out: ClaimGuidance[] = result.items.length ? [] : [make("return", null, result.returns.status, result.returns.deadline, result.returns.source ? [result.returns.source.url] : [], [result.returns.basis, ...result.returns.caveats])];
   for (const [lineIndex, item] of result.items.entries()) {

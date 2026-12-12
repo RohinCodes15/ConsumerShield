@@ -88,7 +88,7 @@ function PurchaseRow({ purchase, today }: { purchase: Purchase; today: string })
 }
 
 export function Dashboard() {
-  const { purchases, ready } = usePurchases();
+  const { purchases, ready, notice } = usePurchases();
   const [open, setOpen] = useState<OpenClaim | null>(null);
   const [showAll, setShowAll] = useState(false);
 
@@ -101,6 +101,7 @@ export function Dashboard() {
 
   return (
     <div className="space-y-12">
+      {notice && <p role="status" className="rounded-lg border border-line-strong bg-white p-3 text-sm">{notice}</p>}
       <div className="flex items-center justify-between gap-3 rounded-lg bg-canvas p-3 text-sm">
         <p><strong className="font-normal">Demo data.</strong> Starter purchases and notices are made up. Anything tagged &quot;Your receipt&quot; came from a receipt you scanned. Everything lives only in this browser.</p>
         <button type="button" onClick={resetDemo} className="w-fit shrink-0 whitespace-nowrap underline underline-offset-4">Reset demo</button>

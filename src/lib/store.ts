@@ -3,40 +3,41 @@
 import { useSyncExternalStore } from "react";
 import { todayIso } from "./dates";
 import { createSeedPurchases, type ClaimStatus, type Purchase } from "./purchases";
-import { parsePurchases, withClaim, withPurchase, withoutPurchase } from "./storage";
+import { withClaim, withDemoReset, withPurchase, withoutPurchase } from "./storage";
+import { KEY_V2, NOTICE_NOT_SAVED, loadPurchases, writePurchases, type LoadResult } from "./storage-migrate";
 
-const KEY = "consumershield.demo.v1";
-const EMPTY: readonly Purchase[] = [];
+interface Snapshot { readonly purchases: readonly Purchase[]; readonly notice: string | null }
+
+const EMPTY: Snapshot = { purchases: [], notice: null };
 const listeners = new Set<() => void>();
 
-let cachedRaw: string | null = null;
-let cached: readonly Purchase[] | null = null;
+let state: (LoadResult & Snapshot) | null = null;
 
-function save(list: readonly Purchase[]): void {
-  const json = JSON.stringify(list);
-  localStorage.setItem(KEY, json);
-  cachedRaw = json;
-  cached = list;
+function peek(): string | null | undefined {
+  try { return localStorage.getItem(KEY_V2); } catch { return undefined; }
 }
 
-function persist(list: readonly Purchase[]): void {
-  save(list);
-  listeners.forEach((notify) => notify());
+/** Loads (and if needed migrates) on first use, and again whenever another tab changes the stored copy. */
+function read(): LoadResult & Snapshot {
+  const stored = peek();
+  if (state && stored === state.raw) return state;
+  // Migration runs during render, so it must not notify subscribers.
+  state = loadPurchases(localStorage, () => createSeedPurchases(todayIso()));
+  return state;
 }
 
-function read(): readonly Purchase[] {
-  const stored = localStorage.getItem(KEY);
-  if (cached && stored === cachedRaw) return cached;
-  const parsed = parsePurchases(stored);
-  if (parsed) {
-    cachedRaw = stored;
-    cached = parsed;
-    return parsed;
+function commit(list: readonly Purchase[]): void {
+  const previous = read();
+  if (!previous.writable) {
+    // Writing now could overwrite rows that were never set aside, so changes stay in memory only.
+    state = { ...previous, purchases: list };
+  } else {
+    const written = writePurchases(localStorage, list);
+    state = written.ok
+      ? { ...previous, purchases: list, raw: written.raw }
+      : { ...previous, purchases: list, notice: NOTICE_NOT_SAVED };
   }
-  // Seeding runs during render, so it must not notify subscribers.
-  const seed = createSeedPurchases(todayIso());
-  save(seed);
-  return seed;
+  listeners.forEach((notify) => notify());
 }
 
 function subscribe(notify: () => void): () => void {
@@ -48,14 +49,15 @@ function subscribe(notify: () => void): () => void {
   };
 }
 
-/** Purchases saved on this device. `ready` is false until the browser copy has loaded. */
-export function usePurchases(): { purchases: readonly Purchase[]; ready: boolean } {
-  const purchases = useSyncExternalStore(subscribe, read, () => EMPTY);
+/** Purchases saved on this device. `ready` is false until the browser copy has loaded; `notice` explains anything that could not be read or saved. */
+export function usePurchases(): { purchases: readonly Purchase[]; ready: boolean; notice: string | null } {
+  const snapshot = useSyncExternalStore<Snapshot>(subscribe, read, () => EMPTY);
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
-  return { purchases, ready };
+  return { purchases: snapshot.purchases, notice: snapshot.notice, ready };
 }
 
-export const addPurchase = (p: Purchase): void => persist(withPurchase(read(), p));
-export const removePurchase = (id: string): void => persist(withoutPurchase(read(), id));
-export const setClaim = (id: string, claim: ClaimStatus): void => persist(withClaim(read(), id, claim));
-export const resetDemo = (): void => persist(createSeedPurchases(todayIso()));
+export const addPurchase = (p: Purchase): void => commit(withPurchase(read().purchases, p));
+export const removePurchase = (id: string): void => commit(withoutPurchase(read().purchases, id));
+export const setClaim = (id: string, claim: ClaimStatus): void => commit(withClaim(read().purchases, id, claim));
+/** Replaces the made-up purchases and keeps everything scanned from a real receipt. */
+export const resetDemo = (): void => commit(withDemoReset(read().purchases, createSeedPurchases(todayIso())));
