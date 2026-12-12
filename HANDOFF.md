@@ -1,5 +1,11 @@
 # ConsumerShield handoff
 
+## Final release audit
+
+The code reviewed for this release is `82292671eced17f483830960940306148572cb61`. It includes scanner `10f1583`, integration `bd73a30`, and backend audit fixes `c1939ed`. The release documentation commit changes only Markdown.
+
+Controlled hackathon demo is a conditional GO with the rehearsed local production backend and a sample fallback. Full scanner browser acceptance and hosted demo readiness remain open. Public production is NO-GO pending browser accessibility, host resource and load validation, ingress abuse controls, and better evidence for real receipts and abbreviated product names.
+
 ## Local scanner integration
 
 Local branch `integration/scanner-api-free` combines scanner 10f1583 with backend checkpoint 1ee1e9d. ScannerFlow owns upload, review, protection and saving. The old UploadFlow has no callers and was removed. Extraction takes only a file. Review preserves editable barcode fields. Claims use a receipt line index to separate equal names.

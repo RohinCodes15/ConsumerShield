@@ -1,5 +1,9 @@
 # ConsumerShield
 
+## Final release audit
+
+A clean checkout installed from the lockfile and passed the production build, lint, typecheck and all 140 unit tests using Node 26.8.1 and npm 11.19.0. Runtime requires zero API keys. Node 22 and browser acceptance remain open. See BENCHMARKS.md for exact evidence.
+
 Upload a receipt, review its fields, check official recall notices and source-backed policy estimates, then save claim guidance locally. Built for the Creators AI Winter Challenge.
 
 No API keys, paid inference, accounts or database are required. Images use local Tesseract OCR with adaptive Sharp preprocessing; PDFs use their text layer. Recall checks need internet access to the public CPSC and openFDA services. The labelled sample demo also works without those services.

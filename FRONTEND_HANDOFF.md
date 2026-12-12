@@ -1,5 +1,9 @@
 # Frontend handoff
 
+## Final release audit
+
+The integrated production build and HTTP upload, edit, live protection and claim flow passed. Drag-and-drop, pasted files, image previews, animation and reduced motion, required review, expandable claims, and axe checks for active scanning, review and results are in tests/e2e/scanner.spec.ts. Chromium failed during macOS Mach port registration. Browser assertions remain unverified.
+
 ## Local scanner integration
 
 Local branch `integration/scanner-api-free` combines scanner 10f1583 with backend checkpoint 1ee1e9d. ScannerFlow owns upload, review, protection and saving. The old UploadFlow has no callers and was removed. Extraction takes only a file. Review preserves editable barcode fields. Claims use a receipt line index to separate equal names.
