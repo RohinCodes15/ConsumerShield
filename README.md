@@ -1,77 +1,64 @@
 # ConsumerShield
 
-**Every receipt, working for you.**
+## Final release audit
 
-Scan any receipt (groceries, the dentist, gas, dinner, parking, bills) and ConsumerShield puts it to work:
+A clean checkout installed from the lockfile and passed the production build, lint, typecheck and all 162 unit tests and 60 browser tests using Node 26.8.1 and npm 11.19.0. Runtime requires zero API keys. Node 22 and browser acceptance remain open. See BENCHMARKS.md for exact evidence.
 
-| Feature | What it does |
-| --- | --- |
-| **Safety recalls** | Checks every product and food item against the live CPSC and FDA recall databases, and re-checks saved receipts each day. Food is checked against FDA food recalls only. |
-| **Next-trip planner** | Learns how often you buy each item and builds your shopping list before you run out. It flags when another store charged less. |
-| **Usual orders & habits** | How often you go to each place, what you usually order there, and when you're likely back. Bills show when the next one is due. |
-| **Appointments** | Works out when your next dental cleaning or eye exam is due from past medical receipts. |
-| **Spending** | Totals by month, category and place. |
-| **Taxes & claims** | Tracks medical and dental bills until insurance, an HSA or an FSA pays you back. Exports a CSV for tax time. |
-| **Gas** | Fill-up frequency, usual cost and price per gallon. |
-| **Return windows** | A heads-up before the last day to take something back. |
+Upload a receipt, review its fields, check official recall notices and source-backed policy estimates, then save claim guidance locally. Built for the Creators AI Winter Challenge.
 
-Why recalls matter: in recalls studied by the U.S. Consumer Product Safety Commission, on average only **33%** of recalled products sold to consumers were returned or repaired. When a recall goes out only as a press release, just **6%** of consumers respond ([CPSC 2016](https://www.cpsc.gov/s3fs-public/February_2016_Report_to_Congress_Pursuant_to_Section_104d_Recall_Notification_Effectiveness-FINAL.pdf), [CPSC 2018](https://www.cpsc.gov/s3fs-public/Recall_Effectiveness_Workshop_Report-2018.pdf)).
+No API keys, paid inference, accounts or database are required. Images use local Tesseract OCR with adaptive Sharp preprocessing; PDFs use their text layer. Recall checks need internet access to the public CPSC and openFDA services. The labelled sample demo also works without those services.
 
-Built for the Creators AI Winter Challenge. **Live: https://consumershield-omega.vercel.app**
+## What you get after a scan
 
-## How scanning works
+Saving a scan opens your dashboard on that receipt. Each item has a protection timeline (purchase, return window, warranty), every date labelled verified, estimated, reported, expired or unknown with its official source. Recall Radar shows listed and possible recall matches with official evidence and re-checks one product at a time. "Build a claim" walks through the policy check, the evidence you need to bring, and an editable message you copy yourself. Nothing is stored except purchase facts in this browser. Receipt images, OCR text and claim drafts are never saved.
 
-1. **Read on your device.** Text recognition (Tesseract, a neural-network OCR engine) runs in the browser, so the photo is never uploaded.
-2. **Card details ignored.** Any line with a card number, a masked number (`****1234`, including how the reader misreads those stars), or payment words like VISA, AUTH or APPROVED is dropped before anything is shown or saved.
-3. **Sorted automatically.** Each receipt is filed as groceries, shopping, dining, gas, medical, insurance, travel or bills. Dental bills pick up procedure names, what insurance paid and what you paid. Gas receipts pick up gallons and price per gallon.
-4. **Review.** Fix any name, price, date or category before saving. Saved receipts can be opened, edited or deleted any time under **My receipts**.
+## Run
 
-## Run it
+Use Node 22.12 or newer; `.nvmrc` selects Node 22. Current sandbox verification used Node 26.8.1, not Node 22.
 
-```bash
-cd web
-npm install
-npm run dev        # http://localhost:3000
+```sh
+npm ci
+npm run dev
 ```
 
-Try the **Grocery**, **Dental** or **Gas** sample receipts, or click **Load example receipts** to fill the app with three months of made-up history. The examples are labeled and can be removed in one click. The grocery sample and the examples include products that really are recalled: a DREO space heater (CPSC, October 2026) and organic blueberries (FDA, November 2026).
+Production: `npm run build && npm start -- --hostname 0.0.0.0 --port 3000`.
+`.npmrc` supplies the existing legacy peer dependency setting. Google Fonts are downloaded at build time; no font API key is required. This is a network dependency, not an inference service.
 
-## Code
+## Behavior and limits
 
+- JPG/PNG up to 6 MiB, 6000 pixels per side and 12 MP. Local OCR uses the original image, then at most two preprocessing passes if checks identify problems. Review remains mandatory even when arithmetic passes.
+- Text PDFs up to 2 MiB and five pages. Scanned PDFs need conversion to a JPG/PNG. PDF parsing has a separate worker, one active job, a 10-second timer, a 96 MiB old-generation heap budget and a 100,000-character output cap. Worker heap limits do not bound every native allocation.
+- Extraction has a shared 45-second budget across queue wait, preprocessing and OCR. At most two extractions run concurrently; excess requests receive 429. Each OCR recognition also has a 30-second cap.
+- Exact CPSC model/barcode evidence can be `listed`; ambiguous OCR model substitutions and all FDA matches remain `possible`. Neither confirms that a particular serial number or lot is affected. No match is never proof of safety.
+- Return and warranty dates are estimates. Coverage is deliberately small: one retailer and four manufacturers. Manufacturer and product category must match; known accessories and consumables remain unknown. Restricted return items receive separate guidance and no invented deadline.
+- Claim guidance supplies documents, official links, next steps and an editable message. It never submits claims or guarantees a refund.
+- Saved purchases remain in browser localStorage. Delete purchases, reset the demo or clear site data to remove them. No raw receipt file is stored server-side.
+
+## Verification
+
+See `BENCHMARKS.md` for current results and blocked gates. Earlier laptop results do not validate this final revision. All extraction corpora are synthetic; no real phone-photo accuracy or human review timing is claimed.
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run bench
+npm run test:e2e
+npm audit --json
+npm audit --omit=dev --json
+npm run build
+node bench/profile.mjs
 ```
-web/src/
-  app/            home (/) and My receipts: Overview, Receipts, Plan, Spending, Taxes & claims (/app/...)
-  components/     Scanner, ReceiptForm, ReceiptSheet (view/edit), ClaimSheet, RecallCard, AppNav
-  lib/
-    ocr.ts          reads the photo in the browser (image cleanup + Tesseract)
-    receipt.ts      turns text into store, date, items, totals, fuel and insurance; removes card and payment lines
-    categories.ts   sorts receipts into categories, and decides which features apply
-    insights.ts     restock predictions, store habits, checkups, gas, monthly and category totals
-    examples.ts     the labeled example history
-    csv.ts          spreadsheet export
-    watch.ts        daily recall re-checks; recallQueue.ts keeps lookups polite
-    recalls.ts      looks items up in the CPSC and FDA recall APIs
-    alerts.ts       what needs attention: recalls, returns, restocks, checkups, claims
-    claim.ts        drafts the message to the store
-    store.ts        saves receipts in this browser (localStorage)
-web/scripts/copy-ocr.mjs       copies the OCR engine into public/ocr so the site serves it itself
-web/scripts/make-samples.mjs   renders the sample receipts in scripts/samples/ to public/samples/
-```
 
-## Checks
+The profile measures standalone handlers, not a complete Next.js server or Render instance. No free-host capacity guarantee follows from a laptop measurement.
 
-| Command | What it does |
-| --- | --- |
-| `npm test` | Unit tests: receipt parsing, card removal, recall matching, alerts, storage |
-| `npm run test:e2e` | Browser tests in Chrome, Firefox, Safari, Android and iPhone sizes, including a tilted, noisy phone photo |
-| `npm run lint` / `npm run typecheck` | Code checks |
+## Repository layout
 
-## Limits
+- Repository root: the main ConsumerShield app (this README).
+- `wallet/`: the earlier browser-only receipt wallet (shopping planner, spending, claims tracking), kept and runnable on its own. See `wallet/README.md`.
 
-- Recognition is best on flat, well-lit photos. Faded or crumpled receipts may need fixes on the review screen.
-- Receipts often abbreviate names ("GV ORG BLUBRY"). Clearer names give better recall matches.
-- Recalls cover the U.S. (CPSC and FDA) only. Cars (NHTSA) and medicines aren't included yet.
-- Receipts are saved in one browser only. There are no accounts, sync or push notifications.
-- Patterns need history: restock predictions need an item on at least two receipts.
-- Tax and HSA/FSA rules vary. The app tracks and exports; it doesn't give tax advice.
-- ConsumerShield never contacts a store for you and isn't affiliated with the CPSC or FDA.
+## Architecture and documentation
+
+Next.js 16, React 19, TypeScript, Tailwind 4, Zod, Tesseract, Sharp and unpdf. `src/app/api/extract` produces reviewable drafts; `src/app/api/protect` evaluates verified fields. Money stays in integer cents. Backend handlers are public and stateless; process-local throttling is demo-grade.
+
+`API_CONTRACTS.md`, `DATA_SOURCES.md`, `DEPLOYMENT.md`, `SECURITY_AUDIT.md`, `HANDOFF.md` and `FRONTEND_HANDOFF.md` describe contracts, sources, deployment limits and acceptance status.

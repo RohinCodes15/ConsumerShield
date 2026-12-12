@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-11",
+  "unitApiSecurity": {
+    "passed": 80,
+    "files": 7
+  },
+  "benchmarks": {
+    "passed": 7,
+    "files": 7
+  },
+  "typecheck": "passed",
+  "lint": {
+    "errors": 0,
+    "warnings": 2
+  },
+  "productionBuild": "passed",
+  "dependencyAdvisories": {
+    "full": 0,
+    "production": 0
+  },
+  "browser": {
+    "failed": 28,
+    "assertionsExecuted": false,
+    "reason": "macOS Chromium MachPortRendezvous bootstrap_check_in permission denied (1100)"
+  },
+  "verdict": "NO-GO"
+}

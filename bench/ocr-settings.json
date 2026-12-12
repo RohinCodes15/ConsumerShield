@@ -1,0 +1,62 @@
+[
+  {
+    "id": "r03-soft-blur",
+    "mode": "6",
+    "text": "WALMART\n123 Market St Store #7091\nbec 2, 2026 12:31\n\nWATER BIL 320Z SS 21.00\nSPK BT PRTBL SONY SRS-XBL3 49.99\nORG MILK 1GAL 5.49\nCRIB MTRSS FIRM 129.00\nSUBTOTAL 205.48\nTAX 7% 14.38\nTOTAL 219.86\nVISA *ra+1234\n\nThank you for shopping\n",
+    "confidence": 87
+  },
+  {
+    "id": "r06-heavy-blur",
+    "mode": "6",
+    "text": "Summit Supply\n123 Market St Stere 0176)\n12/09/2038 1017\n\nINSTANT POT DUO 6QT IP-DUOEO 1m.»\n10mm\n\nPEANUT BUTTER 1602 LY\nSPE BT PRTBL SONY SRAS-XB1) “w.»n\nETL 1.0L 88 “an\n20 Mun\n\nCOUPON DISCOUNT -5.00\nSUBTOTAL 303.66\nTAX 20.9\nTomar ne.»\nVISA Ceram\n\nThanh you for shepping\n",
+    "confidence": 50
+  },
+  {
+    "id": "r12-heavy-blur",
+    "mode": "6",
+    "text": "BEST BUY\n123 Market St Store 4204)\n\n12/09/2006 19:00\nLED LNp DESK 24.9\nTENT 4F TRAIL 189.00\nUSH-C CAL rT 12.49\nORG MILK 1GAL s.4\nSUBTOTAL 01.9\nTAX 14.14\nTOTAL nen\nVISA seeeiam\nThess you for shopping\n",
+    "confidence": 61
+  },
+  {
+    "id": "r18-heavy-blur",
+    "mode": "6",
+    "text": "DemoMart\n12) Market St Stere #9300\n\n12/09/2026 11126\nKTL 1.7L 38 Hu.»\nORG MILK 1GAL 5.49\nSPE BT PRTBL SONY SRS-XB1) “wn\nBATT AA 24CT wy\nCOUPON DISCOUNT -5.00\nSUBTOTAL 108.44\nTAX 7.03\nTOTAL me\nVISA seein\nThank you for shopping\n",
+    "confidence": 62
+  },
+  {
+    "id": "r24-heavy-blur",
+    "mode": "6",
+    "text": "QuickMart\n123 Market St Stere MTN2\n\n12/09/2024 110\nDREO NTR SPC 1500W DR-NSNO1S He.»\n100m\nETL 1.0L 88 nu.»\nNINJA AIR FRYER AF101 \"en\nBATT AA 24CT “we\nSUBTOTAL 0.9\nTAX 10.90\nTora ER\nVISA Ceram\nThanh you for shepping\n",
+    "confidence": 51
+  },
+  {
+    "id": "r03-soft-blur",
+    "mode": "11",
+    "text": "WALMART\n\n123 Market St Store #7091\n\nbec 2, 2026 12:31\n\nWATER BIL 320Z SS\n\n21.00\n\nSPK BT PRTBL SONY SRS-XBL3\n\n49.99\n\nORG MILK 1GAL\n\n5.49\n\nCRIB MTRSS FIRM\n\n129.00\n\nSUBTOTAL\n\n205.48\n\nTAX 7%\n\n14.38\n\nTOTAL\n\n219.86\n\nVISA *ra+1234\n\nThank you for shopping\n",
+    "confidence": 87
+  },
+  {
+    "id": "r06-heavy-blur",
+    "mode": "11",
+    "text": "Summit\n\ny\n\n12) Market St Store #176)\n\n12/09/2026 13:17\n\n17.»\n\nINSTANT POT DUO €QT IP-DUOEO\n\n380m\n\nPEANUT BUTTER 1602\n\n3\n\nSPE BT PRTBL SONY SRS-XB1)\n\n9.9\n\nKTL 1.7L 38\n\n“an\n\n38 un\n\nCOUPON DISCOUNT\n\n-5.00\n\n303.66\n\n20.9\n\nnn\n\n3A seein\n\nThank you for shopping\n",
+    "confidence": 53
+  },
+  {
+    "id": "r12-heavy-blur",
+    "mode": "11",
+    "text": "BEST BUY\n\n123 Market St Stere $204)\n\n12/09/2026 19148\n\nLED Lap DESK\n\nun»\n\nTENT 4P TRAIL\n\n159.00\n\nUSH-C CAL FT\n\n12.0\n\nORG MILK 1GAL\n\n5.0\n\nSUBTOTAL\n\nw.n\n\nTAX\n\n14.14\n\nTOTAL\n\nVISA seein\n\nThank you for shopping\n",
+    "confidence": 58
+  },
+  {
+    "id": "r18-heavy-blur",
+    "mode": "11",
+    "text": "DemoMart\n\n12) Market St Stere #9300\n\n12/09/2026 11126\n\nKTL 1.7L 38\n\n“en\n\nORG MILK 1GAL\n\n5.4\n\nSPE BT PRTBL SONY SRS-XB1)\n\n“w.»n\n\nBATT AA 24CT\n\nwy\n\nCOUPON DISCOUNT\n\n~$.00\n\n108\n\nTAX\n\n7.03\n\nme\n\nVISA seein\n\nThank you for shopping\n",
+    "confidence": 62
+  },
+  {
+    "id": "r24-heavy-blur",
+    "mode": "11",
+    "text": "QuickMart\n\n12) Market St Stere M4752\n\n12/09/2026 19:00\n\nDRED NTR SPC 1500 DR-NSNO1S\n\nHe.»\n\n80m\n\nTL\n\nJL ss\n\nnu.»\n\nNINJA AIR FRYER AF101\n\n\"en\n\nBATT AA 24CT\n\nwy\n\nSUBTOTAL\n\n0.9\n\nTAX\n\nTOTAL\n\nmn\n\nVISA seein\n\nThank you for shopping\n",
+    "confidence": 57
+  }
+]

@@ -1,0 +1,20 @@
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import "./globals.css";
+
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+
+export const metadata: Metadata = {
+  title: "ConsumerShield — never miss a return window, recall or refund",
+  description:
+    "Scan a receipt. ConsumerShield tracks return windows and warranties, flags possible recalls, and drafts the message to ask for a refund. Hackathon prototype with demo data.",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+      <body>{children}</body>
+    </html>
+  );
+}
