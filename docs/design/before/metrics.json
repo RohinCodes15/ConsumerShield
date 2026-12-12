@@ -1,0 +1,76 @@
+{
+ "home-390": {
+  "lcpMs": 288,
+  "cls": 0,
+  "jsKB": 277,
+  "jsFiles": 13,
+  "dom": 625,
+  "overflowX": false,
+  "docHeight": 9323
+ },
+ "dashboard-390": {
+  "lcpMs": 108,
+  "cls": 0,
+  "jsKB": 277,
+  "jsFiles": 13,
+  "dom": 238,
+  "overflowX": false,
+  "docHeight": 3426
+ },
+ "home-768": {
+  "lcpMs": 156,
+  "cls": 0,
+  "jsKB": 277,
+  "jsFiles": 13,
+  "dom": 625,
+  "overflowX": false,
+  "docHeight": 8573
+ },
+ "dashboard-768": {
+  "lcpMs": 104,
+  "cls": 0,
+  "jsKB": 277,
+  "jsFiles": 13,
+  "dom": 238,
+  "overflowX": false,
+  "docHeight": 2557
+ },
+ "home-1024": {
+  "lcpMs": 296,
+  "cls": 0,
+  "jsKB": 277,
+  "jsFiles": 13,
+  "dom": 625,
+  "overflowX": false,
+  "docHeight": 8080
+ },
+ "dashboard-1024": {
+  "lcpMs": 104,
+  "cls": 0,
+  "jsKB": 277,
+  "jsFiles": 13,
+  "dom": 238,
+  "overflowX": false,
+  "docHeight": 2236
+ },
+ "home-1440": {
+  "lcpMs": 172,
+  "cls": 0,
+  "jsKB": 277,
+  "jsFiles": 13,
+  "dom": 625,
+  "overflowX": false,
+  "docHeight": 7486
+ },
+ "dashboard-1440": {
+  "lcpMs": 112,
+  "cls": 0,
+  "jsKB": 277,
+  "jsFiles": 13,
+  "dom": 238,
+  "overflowX": false,
+  "docHeight": 2216
+ },
+ "scan-390-error": "TimeoutError: locator.waitFor: Timeout 45000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Store') to be visible\u001b[22m\n",
+ "scan-1440-error": "TimeoutError: locator.waitFor: Timeout 45000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Store') to be visible\u001b[22m\n"
+}
