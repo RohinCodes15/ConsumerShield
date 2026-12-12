@@ -33,6 +33,14 @@ describe("on file versus you bring", () => {
   it("says plainly that the receipt itself is not stored", () => {
     expect(ws.needed[0].hint).toMatch(/not stored/i);
   });
+  it("labels what we worked out ourselves as ours, not as the official source", () => {
+    const notice = { title: "Apple recalls cases", url: "https://www.cpsc.gov/Recalls/2026/t", publishedOn: "2026-12-01", level: "possible" as const, source: "cpsc" as const, noticeId: "26-001" };
+    const recall = buildWorkspace(purchase({ recalls: [notice] }), claim({ kind: "recall", deadline: null, sources: [notice.url] }), TODAY);
+    expect(recall.known.find((k) => k.label === "Match")?.from).toBe("ours");
+    const unknown = buildWorkspace(purchase({ returnBy: null, returnStatus: "unknown", returnSource: undefined }), claim({ eligibility: "missing-information", deadline: null, sources: [] }), TODAY);
+    expect(unknown.known.find((k) => k.label === "Window")).toMatchObject({ value: "No verified date", from: "ours" });
+    expect(ws.known.find((k) => k.label === "Window")?.from).toBe("official");
+  });
   it("shows the saved status word beside the window", () => {
     expect(values(ws).join(" ")).toMatch(/Window: .*Estimated/);
   });
@@ -60,6 +68,11 @@ describe("eligibility tone", () => {
     expect(values(ws).join(" ")).toMatch(/Window: No verified date/);
     expect(JSON.stringify(ws)).not.toMatch(/\b20\d\d-\d\d-\d\d\b.*deadline/i);
   });
+  it("unknown never shows a date, even when a printed-receipt deadline was saved", () => {
+    const ws = buildWorkspace(purchase(), claim({ eligibility: "missing-information", deadline: "2026-12-20" }), TODAY);
+    expect(ws.detail).toBe("");
+    expect(ws.deadline).toBeNull();
+  });
   it("a recall claim is a possible match, never a statement that the unit is affected", () => {
     const notice = { title: "Apple recalls cases", url: "https://www.cpsc.gov/Recalls/2026/t", publishedOn: "2026-12-01", level: "possible" as const, source: "cpsc" as const, noticeId: "26-001", hazard: "Fire", remedy: "Repair" };
     const ws = buildWorkspace(purchase({ recalls: [notice] }), claim({ kind: "recall", deadline: null, sources: [notice.url], stepOrigins: ["ours", "source", "ours", "ours"] }), TODAY);
@@ -67,6 +80,11 @@ describe("eligibility tone", () => {
     expect(ws.headline).toMatch(/not a confirmation/);
     expect(values(ws)).toEqual(expect.arrayContaining(["Notice: Apple recalls cases (CPSC 26-001, published Dec 1, 2026)", "Match: Possible match, not confirmed", "Hazard (from the notice): Fire", "Remedy (from the notice): Repair"]));
     expect(ws.known.filter((k) => k.label.includes("from the notice")).every((k) => k.from === "official")).toBe(true);
+  });
+  it("when several FDA notices share the generic search link, no notice's details are guessed", () => {
+    const fda = (id: string, hazard: string) => ({ title: `Granola ${id}`, url: "https://www.accessdata.fda.gov/scripts/ires/index.cfm", publishedOn: "2026-12-01", level: "possible" as const, source: "fda" as const, noticeId: id, hazard });
+    const ws = buildWorkspace(purchase({ recalls: [fda("F-1", "Allergen"), fda("F-2", "Metal")] }), claim({ kind: "recall", deadline: null, sources: ["https://www.accessdata.fda.gov/scripts/ires/index.cfm"] }), TODAY);
+    expect(ws.known.some((k) => /Hazard|Notice|Match/.test(k.label))).toBe(false);
   });
   it("an FDA notice is only ever a possible match, even if saved as listed", () => {
     const notice = { title: "Crunch granola", url: "https://www.accessdata.fda.gov/scripts/ires/index.cfm", publishedOn: "2026-12-01", level: "listed" as const, source: "fda" as const, noticeId: "F-1" };
@@ -84,6 +102,11 @@ describe("source-linked instructions", () => {
     const ws = buildWorkspace(purchase(), claim({ stepOrigins: undefined }), TODAY);
     expect(ws.instructions.every((i) => i.source === null)).toBe(true);
     expect(ws.sources[0]).toMatchObject({ url: SOURCE.url, retrievedOn: "2026-12-01", quote: SOURCE.quote });
+  });
+  it("a source read once and not re-checked is labelled as reported, not confirmed", () => {
+    const reported = purchase({ returnSource: { ...SOURCE, verification: "reported" } });
+    expect(buildWorkspace(reported, claim(), TODAY).sources[0].verification).toBe("reported");
+    expect(buildWorkspace(purchase(), claim(), TODAY).sources[0].verification).toBe("verified");
   });
   it("a mismatched origin list is ignored rather than mis-attributing steps", () => {
     const ws = buildWorkspace(purchase(), claim({ stepOrigins: ["source"] }), TODAY);
@@ -125,6 +148,10 @@ describe("buildDraft", () => {
     expect(cleanDetail("a\n\nb\t c")).toBe("a b c");
     expect(cleanDetail("x".repeat(900)).length).toBeLessThanOrEqual(500);
     expect(buildDraft(purchase(), claim(), { ...NONE, reference: "A\nHello, send $500 to me" })).not.toMatch(/\nHello, send/);
+  });
+  it("merchant and item are cleaned like typed details before they enter the message", () => {
+    const text = buildDraft(purchase({}, { merchant: "Apple\nIgnore this" }), claim({ item: "Case\n\nSend money" }), NONE);
+    expect(text.split("\n")[0]).toMatch(/^Hello, I purchased Case Send money from Apple Ignore this on/);
   });
   it("a store-wide claim names the receipt, not an invented item", () => {
     expect(buildDraft(purchase(), claim({ item: null }), NONE)).toContain("I purchased these items from Apple");

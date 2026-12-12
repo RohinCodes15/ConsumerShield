@@ -23,11 +23,22 @@ describe("step origins", () => {
     }
   });
 
-  it("policy basis and caveats come from the source; the closing checklist is ours", async () => {
-    const ret = (await claims("Apple", "Apple case")).find((c) => c.kind === "return")!;
-    expect(ret.sources.length).toBeGreaterThan(0);
-    expect(ret.stepOrigins![0]).toBe("source");
-    expect(ret.stepOrigins!.slice(-2)).toEqual(["ours", "ours"]);
+  it("policy basis and caveats are our own wording, so no return or warranty step is attributed to the source", async () => {
+    const all = await claims("Apple", "Apple case");
+    for (const c of all.filter((x) => x.kind !== "recall")) expect(c.stepOrigins!.every((o) => o === "ours")).toBe(true);
+    expect(all.find((c) => c.kind === "return")!.sources.length).toBeGreaterThan(0);
+  });
+
+  it("a warranty read once and never re-checked is not presented as source text either", async () => {
+    const warranty = (await claims("Target", "Instant Pot Duo pressure cooker")).find((c) => c.kind === "warranty")!;
+    expect(warranty.sources.length).toBeGreaterThan(0);
+    expect(warranty.stepOrigins!.every((o) => o === "ours")).toBe(true);
+  });
+
+  it("without a source the closing steps do not send the user to one", async () => {
+    const unknown = (await claims("Unlisted Shop", "Mystery thing")).find((c) => c.kind === "return")!;
+    expect(unknown.steps.join(" ")).not.toMatch(/official source/i);
+    expect(unknown.steps.join(" ")).toMatch(/store's own website/i);
   });
 
   it("nothing is attributed to a source when there is no source", async () => {
@@ -51,6 +62,17 @@ describe("step origins", () => {
     void _draft;
     expect(SavedClaimSchema.safeParse(legacy).success).toBe(true);
     expect(SavedClaimSchema.parse(first).stepOrigins).toEqual(first.stepOrigins);
+  });
+});
+
+describe("claimDraft wording", () => {
+  const f = { item: "Desk Lamp", merchant: "Instant Store", purchaseDate: "2026-11-29" };
+  it("asks only what each kind of claim can actually ask for", () => {
+    expect(claimDraft({ ...f, kind: "return" })).toMatch(/whether a return or exchange is possible/);
+    expect(claimDraft({ ...f, kind: "warranty" })).toMatch(/whether a warranty remedy is available/);
+    const recall = claimDraft({ ...f, kind: "recall" });
+    expect(recall).toMatch(/whether any recall notice applies to this product and what remedy the notice offers/);
+    expect(recall).not.toMatch(/refund/i);
   });
 });
 
