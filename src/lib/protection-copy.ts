@@ -63,3 +63,25 @@ export const RECALL_WORDS: readonly string[] = [
   ...Object.values(RECALL_STATE_LABEL), LISTED_NOTE, POSSIBLE_NOTE, FDA_NOTE, FDA_LINK_TEXT, CPSC_LINK_TEXT, INCOMPLETE_NOTE,
   UNAVAILABLE_NOTE, SKIPPED_NOTE, UNCHECKED_NOTE, DEMO_RECALL_NOTE, NO_MATCH_SUFFIX, RECHECK_SCOPE_NOTE, REMEDY_LABEL, HAZARD_LABEL,
 ];
+
+/** Claim workspace wording. Nothing here states an amount, a contact or an outcome. */
+export const CLAIM_HEADLINE = {
+  open: "Possibly eligible. This is an estimate, not a confirmation.",
+  openRecall: "Possible match. This is an estimate, not a confirmation that the notice covers your unit.",
+  unknown: "Not enough verified information to tell. Check the official source.",
+  expired: "The window appears to have passed. The official source may still help.",
+} as const;
+
+export const NO_VERIFIED_DATE = "No verified date";
+export const ALL_ITEMS_ON_RECEIPT = "All items on this receipt";
+export const CLAIM_DOCUMENT_HINTS: Readonly<Record<string, string>> = {
+  "Receipt or proof of purchase": "Your receipt image and text are not stored here. Use your paper receipt, email or order confirmation.",
+  "Product model and serial number": "Check the product label, its box or the manual.",
+  "Photos and a description of the issue": "Add these if you are reporting a problem with the product.",
+};
+export const CLAIM_PRIVATE_NOTE = "Your message and these details stay in this window. They are not saved.";
+export const CLAIM_EXPIRED_NOTE = "The date we estimated has passed. You can still ask, and the store decides. Nothing here says it will agree.";
+export const CLAIM_UNKNOWN_NOTE = "We could not verify a window for this. Read the official source before you rely on any date.";
+export const CLAIM_SEND_NOTE = "ConsumerShield does not contact the store for you. Copy this message and send it yourself. Store policies differ, and a refund or replacement is never guaranteed.";
+export const ORIGIN_SOURCE = "From the official source";
+export const ORIGIN_OURS = "ConsumerShield checklist";

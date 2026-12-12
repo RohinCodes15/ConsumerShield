@@ -92,10 +92,12 @@ describe("source-linked instructions", () => {
 });
 
 describe("no invented facts", () => {
-  const all = (ws: ReturnType<typeof buildWorkspace>) => [ws.headline, ws.detail, ...ws.known.map((k) => `${k.label} ${k.value}`), ...ws.needed.flatMap((n) => [n.label, n.hint ?? ""])].join("\n");
+  const all = (ws: ReturnType<typeof buildWorkspace>) => [ws.headline, ws.detail, ...ws.known.map((k) => `${k.label}: ${k.value}`), ...ws.needed.flatMap((n) => [n.label, n.hint ?? ""])].join("\n");
+  /** The receipt's own price is the one dollar figure allowed, and only under its own label. */
+  const withoutPrice = (text: string) => text.split("\n").filter((l) => !l.startsWith("Price on receipt:")).join("\n");
   it("our own wording has no amounts, contacts or promised outcomes", () => {
     for (const c of [claim(), claim({ eligibility: "expired" }), claim({ eligibility: "missing-information", deadline: null }), claim({ kind: "warranty" })]) {
-      const text = all(buildWorkspace(purchase(), c, TODAY));
+      const text = withoutPrice(all(buildWorkspace(purchase(), c, TODAY)));
       expect(text).not.toMatch(/guarantee|entitled|you('ll| will) (get|receive)|will be refunded|full refund/i);
       expect(text).not.toMatch(/@|\b\d{3}[-. ]\d{3}[-. ]\d{4}\b|1-800|\$\d/);
     }
