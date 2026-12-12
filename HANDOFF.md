@@ -107,3 +107,14 @@ TDD evidence (branch `feat/p1-timeline`): RED = `timeline.test.ts` (missing modu
 - UI: `RecallRadar.tsx` (owns request state), `RadarDial.tsx`, `RecallCard.tsx`.
 
 TDD evidence (branch `feat/p2-recall-radar`): RED = `recall-radar.test.ts` (missing module), a `save.test.ts` case (no hazard saved), and `radar.spec.ts` (failing before the UI). GREEN = tsc and eslint clean, 222 unit tests, 93 Playwright tests (16 new radar tests with axe, reduced motion, 320 px). Coverage was not measured. Browser tests mock `/api/protect`; no real CPSC or FDA request was made by P2 tests.
+
+## Claim Builder (P3)
+
+- Real scans open a three-step workspace (`ClaimWorkspace.tsx`): Check (eligibility, official source, instructions), Evidence (on file vs you bring, optional details), Message (editable draft, copy). Each purchase card with saved claims has "Build a claim"; alerts still open the same sheet.
+- Pure model: `src/lib/claim-workspace.ts` (`buildWorkspace`, `buildDraft`, `cleanDetail`). Wording in `protection-copy.ts`.
+- `ClaimGuidance.stepOrigins` marks each step "source" or "ours". Policy basis and caveats are our wording, so they are "ours". Only a notice's own remedy text is "source". Facts are labelled from your receipt, from the official source, or worked out by ConsumerShield.
+- Unknown eligibility shows no date. Expired is never called eligible. Draft wording is per kind: return/exchange, warranty remedy, or "whether any recall notice applies and what remedy it offers".
+- Privacy: typed details, ticks and the draft live only in component state. Only claim status (reason, startedOn, sent) is saved. A browser test scans local and session storage for typed secrets.
+- Independent Opus review found 12 issues (mis-attributed source text, reported sources, fact origins, dates in unknown state, wording, FDA shared link, stale edits, sent status reset, cleaning, keys, panel name). All were fixed with tests.
+
+TDD evidence (branch `feat/p3-claim-builder`): RED = `claim-workspace.test.ts`, `claim-origins.test.ts`, `claim-builder.spec.ts` (14 failing), then the review cases (9 failing). GREEN = tsc and eslint clean, 255 unit tests, 111 Playwright tests (18 claim builder). Coverage not measured. One OCR unit test (`audit-regressions`) failed once under load and passed on rerun.

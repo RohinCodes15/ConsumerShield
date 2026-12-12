@@ -1,5 +1,7 @@
 import type { ClaimDetails, Workspace } from "@/lib/claim-workspace";
-import { FROM_RECEIPT, ORIGIN_SOURCE } from "@/lib/protection-copy";
+import { FROM_OURS, FROM_RECEIPT, ORIGIN_SOURCE } from "@/lib/protection-copy";
+
+const FROM_LABEL = { receipt: FROM_RECEIPT, official: ORIGIN_SOURCE, ours: FROM_OURS } as const;
 
 const FIELD = "w-full rounded-lg border border-line bg-white p-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shield";
 
@@ -20,11 +22,11 @@ export function ClaimEvidenceStep({ workspace, ticked, details, onTick, onDetail
           <h3 className="mb-2 text-muted">On file</h3>
           <ul aria-label="On file" className="space-y-3">
             {workspace.known.map((fact) => (
-              <li key={fact.label} className="flex gap-2.5">
+              <li key={`${fact.label}-${fact.value}`} className="flex gap-2.5">
                 <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-ink" />
                 <span className="min-w-0 space-y-0.5">
                   <span className="block">{`${fact.label}: ${fact.value}`}</span>
-                  <span className="block text-xs text-muted">{fact.from === "receipt" ? FROM_RECEIPT : ORIGIN_SOURCE}</span>
+                  <span className="block text-xs text-muted">{FROM_LABEL[fact.from]}</span>
                 </span>
               </li>
             ))}

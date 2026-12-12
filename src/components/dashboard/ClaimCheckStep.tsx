@@ -1,6 +1,6 @@
 import { formatDay } from "@/lib/dates";
 import type { Workspace } from "@/lib/claim-workspace";
-import { NO_SOURCE_NOTE, ORIGIN_OURS, ORIGIN_SOURCE } from "@/lib/protection-copy";
+import { NO_SOURCE_NOTE, ORIGIN_OURS, ORIGIN_SOURCE, TRUST_LABEL, TRUST_MEANING } from "@/lib/protection-copy";
 
 const TONE: Record<Workspace["tone"], string> = { open: "bg-canvas", unknown: "border border-dashed border-line-strong bg-white", expired: "bg-warn-soft text-warn" };
 
@@ -20,6 +20,7 @@ export function ClaimCheckStep({ workspace }: { readonly workspace: Workspace })
               <li key={s.url} className="space-y-1">
                 <a href={s.url} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-4">{s.url}</a>
                 {s.retrievedOn && <p className="text-muted">Retrieved {formatDay(s.retrievedOn)}.</p>}
+                {s.verification === "reported" && <p className="text-warn">{TRUST_LABEL.reported}. {TRUST_MEANING.reported}</p>}
                 {s.quote && <blockquote className="border-l-2 border-line-strong pl-3 text-muted">{s.quote}</blockquote>}
               </li>
             ))}
@@ -32,7 +33,7 @@ export function ClaimCheckStep({ workspace }: { readonly workspace: Workspace })
         <h3 className="mb-2 text-muted">Next steps</h3>
         <ol aria-label="Next steps" className="space-y-3">
           {workspace.instructions.map((step, i) => (
-            <li key={step.text} className="flex gap-3">
+            <li key={i} className="flex gap-3">
               <span aria-hidden="true" className="tabular mt-0.5 w-5 shrink-0 text-muted">{i + 1}</span>
               <span className="min-w-0 space-y-1">
                 <span className="block">{step.text}</span>

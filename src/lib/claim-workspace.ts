@@ -13,12 +13,16 @@ export interface Fact {
   readonly label: string;
   readonly value: string;
   /** Where we got it: the receipt the user confirmed, or an official page. */
-  readonly from: "receipt" | "official";
+  readonly from: "receipt" | "official" | "ours";
 }
 export interface Needed { readonly id: string; readonly label: string; readonly hint: string | null }
 export interface SourceLink { readonly url: string; readonly host: string }
 export interface Instruction { readonly text: string; /** Set only for steps taken from the official source. */ readonly source: SourceLink | null }
-export interface SourceInfo extends SourceLink { readonly retrievedOn: string | null; readonly quote: string | null }
+export interface SourceInfo extends SourceLink {
+  readonly retrievedOn: string | null; readonly quote: string | null;
+  /** "reported" means the page was read once and could not be re-checked. */
+  readonly verification: "verified" | "reported" | null;
+}
 export interface Workspace {
   readonly tone: ClaimTone;
   readonly headline: string;
@@ -45,17 +49,19 @@ function savedSourceFor(p: Purchase, url: string | undefined): SavedSource | und
 function windowFact(p: Purchase, claim: SavedClaim, today: string): Fact | null {
   const event = claim.kind === "return" ? returnEvent(p, today) : claim.kind === "warranty" ? warrantyEvent(p, today) : null;
   if (!event) return null;
-  const value = event.date === null || event.trust === null || event.trust === "unknown" ? NO_VERIFIED_DATE : `${TRUST_LABEL[event.trust]}. ${event.summary}`;
-  return { label: "Window", value, from: "official" };
+  if (event.date === null || event.trust === null || event.trust === "unknown") return { label: "Window", value: NO_VERIFIED_DATE, from: "ours" };
+  return { label: "Window", value: `${TRUST_LABEL[event.trust]}. ${event.summary}`, from: event.source ? "official" : "ours" };
 }
 
 function recallFacts(p: Purchase, claim: SavedClaim): Fact[] {
-  const notice = p.protection?.recalls.find((r) => r.url === claim.sources[0]);
-  if (!notice) return [];
+  // FDA notices all share one search link, so a link that fits several notices cannot say which one this claim is about.
+  const matching = p.protection?.recalls.filter((r) => r.url === claim.sources[0]) ?? [];
+  if (matching.length !== 1) return [];
+  const notice = matching[0];
   const where = `${notice.source === "fda" ? "FDA" : "CPSC"}${notice.noticeId ? ` ${notice.noticeId}` : ""}, published ${formatDay(notice.publishedOn)}`;
   return [
     { label: "Notice", value: `${notice.title} (${where})`, from: "official" },
-    { label: "Match", value: RECALL_STATE_LABEL[effectiveLevel(notice) === "listed" ? "listed" : "possible"], from: "official" },
+    { label: "Match", value: RECALL_STATE_LABEL[effectiveLevel(notice) === "listed" ? "listed" : "possible"], from: "ours" },
     ...(notice.hazard ? [{ label: "Hazard (from the notice)", value: notice.hazard, from: "official" as const }] : []),
     ...(notice.remedy ? [{ label: "Remedy (from the notice)", value: notice.remedy, from: "official" as const }] : []),
   ];
@@ -78,14 +84,14 @@ export function buildWorkspace(p: Purchase, claim: SavedClaim, today: string): W
   const origins = claim.stepOrigins?.length === claim.steps.length ? claim.stepOrigins : null;
   const link: SourceLink | null = claim.sources[0] ? { url: claim.sources[0], host: hostOf(claim.sources[0]) } : null;
   return {
-    tone, headline, deadline: claim.deadline,
-    detail: claim.deadline ? `Deadline: ${formatDay(claim.deadline)}.` : "",
+    tone, headline, deadline: tone === "unknown" ? null : claim.deadline,
+    detail: tone !== "unknown" && claim.deadline ? `Deadline: ${formatDay(claim.deadline)}.` : "",
     known,
     needed: claim.documents.map((label, i) => ({ id: `${i}`, label, hint: CLAIM_DOCUMENT_HINTS[label] ?? null })),
     instructions: claim.steps.map((text, i) => ({ text, source: origins?.[i] === "source" ? link : null })),
     sources: claim.sources.map((url) => {
       const saved = savedSourceFor(p, url);
-      return { url, host: hostOf(url), retrievedOn: saved?.retrievedOn ?? null, quote: saved?.quote ?? null };
+      return { url, host: hostOf(url), retrievedOn: saved?.retrievedOn ?? null, quote: saved?.quote ?? null, verification: saved?.verification ?? null };
     }),
   };
 }
@@ -96,5 +102,5 @@ export function buildDraft(p: Purchase, claim: SavedClaim, details: ClaimDetails
     .map(([label, value]) => [label, cleanDetail(value)] as const)
     .filter(([, value]) => value !== "")
     .map(([label, value]) => `${label}: ${value}`);
-  return claimDraft({ kind: claim.kind, item: claim.item, merchant: p.merchant, purchaseDate: p.purchasedOn, details: lines });
+  return claimDraft({ kind: claim.kind, item: claim.item === null ? null : cleanDetail(claim.item), merchant: cleanDetail(p.merchant), purchaseDate: p.purchasedOn, details: lines });
 }

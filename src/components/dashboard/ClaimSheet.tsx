@@ -86,7 +86,7 @@ export function ClaimSheet({ purchase, reason: initialReason, onClose }: Props) 
           <p className="rounded-lg bg-canvas p-3 text-sm">This purchase was saved before claim guidance existed. Scan the receipt again to get official-source guidance for it.</p>
         ) : guided ? (
           <ClaimWorkspace key={`${guided.kind}-${guided.item}`} purchase={purchase} claim={guided} sent={sent}
-            onCopied={() => setClaim(purchase.id, { reason, startedOn: purchase.claim?.startedOn ?? todayIso(), sent: false })} onMarkSent={markSent} onChangeRequest={() => setChoosing(true)} />
+            onCopied={() => setClaim(purchase.id, { reason, startedOn: purchase.claim?.startedOn ?? todayIso(), sent })} onMarkSent={markSent} onChangeRequest={() => setChoosing(true)} />
         ) : (
           <>
             <div>

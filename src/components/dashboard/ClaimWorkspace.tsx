@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { buildDraft, buildWorkspace, type ClaimDetails } from "@/lib/claim-workspace";
 import { todayIso } from "@/lib/dates";
 import type { SavedClaim } from "@/lib/intel/claims";
-import { CLAIM_EXPIRED_NOTE, CLAIM_PRIVATE_NOTE, CLAIM_SEND_NOTE, CLAIM_UNKNOWN_NOTE } from "@/lib/protection-copy";
+import { CLAIM_EXPIRED_NOTE, CLAIM_PRIVATE_NOTE, CLAIM_SEND_NOTE, CLAIM_UNKNOWN_NOTE, EDIT_STALE_NOTE } from "@/lib/protection-copy";
 import type { Purchase } from "@/lib/purchases";
 import { ClaimCheckStep } from "./ClaimCheckStep";
 import { ClaimEvidenceStep } from "./ClaimEvidenceStep";
@@ -36,6 +36,7 @@ export function ClaimWorkspace({ purchase, claim, sent, onCopied, onMarkSent, on
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const [details, setDetails] = useState<ClaimDetails>(NO_DETAILS);
   const [edited, setEdited] = useState<string | null>(null);
+  const [staleEdit, setStaleEdit] = useState(false);
   const [copy, setCopy] = useState<"idle" | "copied" | "failed">("idle");
   const panel = useRef<HTMLDivElement>(null);
   const moveFocus = useRef(false);
@@ -47,6 +48,11 @@ export function ClaimWorkspace({ purchase, claim, sent, onCopied, onMarkSent, on
     setDirection(next > step ? 1 : -1);
     moveFocus.current = true;
     setStep(next);
+  };
+  const changeDetails = (next: ClaimDetails) => {
+    setDetails(next);
+    setCopy("idle");
+    if (edited !== null) setStaleEdit(true);
   };
   const toggle = (id: string, checked: boolean) => setTicked((prev) => new Set(checked ? [...prev, id] : [...prev].filter((x) => x !== id)));
 
@@ -79,12 +85,12 @@ export function ClaimWorkspace({ purchase, claim, sent, onCopied, onMarkSent, on
       </nav>
 
       <AnimatePresence mode="wait" initial={false} custom={direction}>
-        <motion.div key={step} ref={panel} tabIndex={-1} custom={direction} className="outline-none"
+        <motion.div key={step} ref={panel} tabIndex={-1} role="group" aria-label={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`} custom={direction} className="outline-none"
           variants={{ enter: (d: number) => ({ x: d * SLIDE, opacity: 0 }), center: { x: 0, opacity: 1 }, exit: (d: number) => ({ x: -d * SLIDE, opacity: 0 }) }}
           initial="enter" animate="center" exit="exit" transition={SPRING}
           onAnimationComplete={(definition) => { if (definition === "center" && moveFocus.current) { moveFocus.current = false; panel.current?.focus(); } }}>
           {step === 0 && <ClaimCheckStep workspace={workspace} />}
-          {step === 1 && <ClaimEvidenceStep workspace={workspace} ticked={ticked} details={details} onTick={toggle} onDetails={setDetails} />}
+          {step === 1 && <ClaimEvidenceStep workspace={workspace} ticked={ticked} details={details} onTick={toggle} onDetails={changeDetails} />}
           {step === 2 && (
             <div className="space-y-4 text-sm">
               {workspace.tone !== "open" && <p className="rounded-lg bg-canvas p-3">{workspace.tone === "expired" ? CLAIM_EXPIRED_NOTE : CLAIM_UNKNOWN_NOTE}</p>}
@@ -92,7 +98,8 @@ export function ClaimWorkspace({ purchase, claim, sent, onCopied, onMarkSent, on
                 <label htmlFor="claim-message" className="mb-2 block text-muted">Your message. Edit it if you like.</label>
                 <textarea id="claim-message" value={message} onChange={(e) => { setEdited(e.target.value); setCopy("idle"); }} rows={8}
                   className="field-sizing-content max-h-[40vh] w-full resize-y rounded-lg border border-line bg-canvas p-3 leading-6" />
-                {edited !== null && <button type="button" onClick={() => { setEdited(null); setCopy("idle"); }} className="mt-2 text-sm underline underline-offset-4">Rebuild from my details</button>}
+                {edited !== null && staleEdit && <p className="mt-2 rounded-lg bg-warn-soft p-3 text-warn">{EDIT_STALE_NOTE}</p>}
+                {edited !== null && <button type="button" onClick={() => { setEdited(null); setStaleEdit(false); setCopy("idle"); }} className="mt-2 text-sm underline underline-offset-4">Rebuild from my details</button>}
               </div>
               <p className="text-xs text-muted">{CLAIM_PRIVATE_NOTE}</p>
               <p className="rounded-lg bg-canvas p-3 text-xs text-muted">{CLAIM_SEND_NOTE}</p>

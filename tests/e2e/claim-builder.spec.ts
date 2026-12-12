@@ -18,7 +18,7 @@ const claim = (over: object) => ({ kind: "return", item: "x", eligibility: "poss
 
 const PURCHASES = [
   { ...base, id: "open1", merchant: "Apple", item: "Apple case", purchasedOn: isoIn(-5),
-    protection: prot({ returnBy: isoIn(9), returnStatus: "estimated", returnSource: source, returnBasis: "14 days from purchase.", claims: [claim({ item: "Apple case", deadline: isoIn(9), steps: ["14 days from purchase.", "Opened electronics can be refused.", "Confirm the exact product on the official source.", "Keep a copy of any response."], stepOrigins: ["source", "source", "ours", "ours"] }), claim({ kind: "warranty", item: "Apple case", eligibility: "missing-information", sources: [], steps: ["No verified warranty term for this item. Check the manual or the maker's site.", "Confirm the exact product on the official source."], stepOrigins: ["ours", "ours"] })] }) },
+    protection: prot({ returnBy: isoIn(9), returnStatus: "estimated", returnSource: source, returnBasis: "14 days from purchase.", claims: [claim({ item: "Apple case", deadline: isoIn(9), steps: ["14 days from purchase.", "Opened electronics can be refused.", "Confirm the exact product on the official source.", "Keep a copy of any response."], stepOrigins: ["ours", "ours", "ours", "ours"] }), claim({ kind: "warranty", item: "Apple case", eligibility: "missing-information", sources: [], steps: ["No verified warranty term for this item. Check the manual or the maker's site.", "Confirm the exact product on the official source."], stepOrigins: ["ours", "ours"] })] }) },
   { ...base, id: "old1", merchant: "Old Shop", item: "Old Kettle", purchasedOn: isoIn(-60),
     protection: prot({ returnBy: isoIn(-30), returnStatus: "estimated", returnSource: source, claims: [claim({ item: "Old Kettle", eligibility: "expired", deadline: isoIn(-30), steps: ["14 days from purchase."], stepOrigins: ["source"] })] }) },
   { ...base, id: "unk1", merchant: "Unlisted Shop", item: "Mystery Fan", purchasedOn: isoIn(-8),
@@ -52,14 +52,27 @@ test.describe("check step", () => {
     await expect(dialog.getByText(/Retrieved /)).toBeVisible();
   });
 
-  test("each instruction says whether it comes from the official source or is our checklist", async ({ page }) => {
-    const dialog = await openClaim(page, "Apple case");
+  test("only text taken from the notice is attributed to it; our own wording says so", async ({ page }) => {
+    const dialog = await openClaim(page, "Dash Pressure Cooker");
     const steps = dialog.getByRole("list", { name: "Next steps" }).getByRole("listitem");
-    await expect(steps).toHaveCount(4);
-    await expect(steps.nth(0).getByRole("link", { name: /From the official source/ })).toHaveAttribute("href", APPLE);
-    await expect(steps.nth(1).getByRole("link", { name: /From the official source/ })).toBeVisible();
-    await expect(steps.nth(2).getByRole("link")).toHaveCount(0);
-    await expect(steps.nth(2)).toContainText("ConsumerShield checklist");
+    await expect(steps).toHaveCount(3);
+    await expect(steps.nth(1)).toContainText("Free replacement lid");
+    await expect(steps.nth(1).getByRole("link", { name: /From the official source/ })).toHaveAttribute("href", NOTICE);
+    await expect(steps.nth(0).getByRole("link")).toHaveCount(0);
+    await expect(steps.nth(0)).toContainText("ConsumerShield checklist");
+  });
+
+  test("return steps are never labelled as the official source's own words", async ({ page }) => {
+    const dialog = await openClaim(page, "Apple case");
+    await expect(dialog.getByRole("link", { name: /From the official source/ })).toHaveCount(0);
+  });
+
+  test("the step panel has an accessible name that changes with the step", async ({ page }) => {
+    const dialog = await openClaim(page, "Apple case");
+    await expect(dialog.getByRole("group", { name: "Step 1 of 3: Check" })).toBeVisible();
+    await dialog.getByRole("button", { name: "Continue to evidence" }).click();
+    await expect(dialog.getByRole("group", { name: "Step 2 of 3: Evidence" })).toBeVisible();
+    await expect(dialog.getByRole("group", { name: "Step 2 of 3: Evidence" })).toBeFocused();
   });
 });
 
@@ -112,6 +125,30 @@ test.describe("message step", () => {
     await expect(message).toHaveValue("My own words.");
     await dialog.getByRole("button", { name: "Rebuild from my details" }).click();
     await expect(message).toHaveValue(/ORD-9999/);
+  });
+
+  test("changing details after editing the message warns that they are not in it", async ({ page }) => {
+    const dialog = await openClaim(page, "Apple case");
+    await step(dialog, "Message").click();
+    await dialog.getByLabel(/Your message/).fill("My own words.");
+    await expect(dialog.getByText(/details you changed since are not in it/)).toHaveCount(0);
+    await step(dialog, "Evidence").click();
+    await dialog.getByLabel(/Order or receipt number/).fill("ORD-1");
+    await step(dialog, "Message").click();
+    await expect(dialog.getByText(/details you changed since are not in it/)).toBeVisible();
+    await dialog.getByRole("button", { name: "Rebuild from my details" }).click();
+    await expect(dialog.getByText(/details you changed since are not in it/)).toHaveCount(0);
+  });
+
+  test("copying again after marking as sent keeps it marked as sent", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const dialog = await openClaim(page, "Apple case");
+    await step(dialog, "Message").click();
+    await dialog.getByRole("button", { name: "Mark as sent" }).click();
+    await dialog.getByRole("button", { name: "Copy message" }).click();
+    await expect(dialog.getByText("Marked as sent")).toBeVisible();
+    const saved = (await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "{}"), V2)).purchases.find((p: { id: string }) => p.id === "open1");
+    expect(saved.claim.sent).toBe(true);
   });
 
   test("copy puts the edited message on the clipboard and says what it is not", async ({ page, context }) => {

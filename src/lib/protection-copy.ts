@@ -86,4 +86,6 @@ export const CLAIM_SEND_NOTE = "ConsumerShield does not contact the store for yo
 export const ORIGIN_SOURCE = "From the official source";
 export const ORIGIN_OURS = "ConsumerShield checklist";
 export const FROM_RECEIPT = "From your receipt";
+export const FROM_OURS = "Worked out by ConsumerShield";
+export const EDIT_STALE_NOTE = "You edited the message after changing details. The details you changed since are not in it. Rebuild to include them.";
 export const NO_SOURCE_NOTE = "No official source is on file for this. Check the store's own site before you rely on anything here.";

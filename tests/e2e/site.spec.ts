@@ -87,7 +87,7 @@ test.describe("saved claim guidance", () => {
     await expect(dialog.getByText("Confirm the exact product on the official source.")).toBeVisible();
     // The message is rebuilt from the saved merchant and date. The old save carried its own text, which migration drops.
     await dialog.getByRole("navigation", { name: "Claim steps" }).getByRole("button", { name: "Message", exact: true }).click();
-    await expect(dialog.getByLabel(/Your message/)).toHaveValue(/I purchased these items from Apple on \d{4}-\d{2}-\d{2}[\s\S]*return remedy/);
+    await expect(dialog.getByLabel(/Your message/)).toHaveValue(/I purchased these items from Apple on \d{4}-\d{2}-\d{2}[\s\S]*return or exchange is possible/);
     const stored = await page.evaluate(() => Object.entries(localStorage).map(([k, v]) => `${k}=${v}`).join("\n"));
     expect(stored).not.toContain("help checking return options");
     expect(stored).not.toMatch(/"draft"/);
