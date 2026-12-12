@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { NAV } from "@/lib/content";
@@ -14,6 +15,7 @@ const HEADER_HEIGHT = 62;
 const CLOSE_DELAY_MS = 140;
 
 export function SiteHeader() {
+  const onDashboard = usePathname() === "/app";
   const reduce = useReducedMotion();
   const [openLabel, setOpenLabel] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -78,13 +80,13 @@ export function SiteHeader() {
               </button>
             );
           })}
-          <Link href="/app" onMouseEnter={() => setOpenLabel(null)} className={`flex h-[34px] items-center rounded-md px-3 text-[15px] ${idle}`}>Dashboard</Link>
+          <Link href="/app" aria-current={onDashboard ? "page" : undefined} onMouseEnter={() => setOpenLabel(null)} className={`flex h-[34px] items-center rounded-md px-3 text-[15px] ${idle}`}>Dashboard</Link>
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
           <div className="hidden items-center gap-2 sm:flex">
             <Button href="/#scan" variant="dark" size="sm">Scan a receipt</Button>
-            <Button href="/app" variant="soft" size="sm">Open dashboard</Button>
+            {!onDashboard && <Button href="/app" variant="soft" size="sm">Open dashboard</Button>}
           </div>
           <button type="button" aria-label={mobileOpen ? "Close menu" : "Open menu"} aria-expanded={mobileOpen}
             aria-controls="mobile-menu" onClick={() => setMobileOpen((v) => !v)}

@@ -118,3 +118,21 @@ TDD evidence (branch `feat/p2-recall-radar`): RED = `recall-radar.test.ts` (miss
 - Independent Opus review found 12 issues (mis-attributed source text, reported sources, fact origins, dates in unknown state, wording, FDA shared link, stale edits, sent status reset, cleaning, keys, panel name). All were fixed with tests.
 
 TDD evidence (branch `feat/p3-claim-builder`): RED = `claim-workspace.test.ts`, `claim-origins.test.ts`, `claim-builder.spec.ts` (14 failing), then the review cases (9 failing). GREEN = tsc and eslint clean, 255 unit tests, 111 Playwright tests (18 claim builder). Coverage not measured. One OCR unit test (`audit-regressions`) failed once under load and passed on rerun.
+
+## Integration and polish (P4)
+
+Gates on this code (2026-12-12): typecheck clean, lint clean, 265 unit tests in 24 files, 122 browser tests (Playwright, one worker, including axe on every new state), `npm audit` 0 vulnerabilities, production build compiles. `npm run bench` ran 7 of 7 files, but see the recall note below.
+
+What changed:
+- The scanner now hands off to the dashboard. After "Save to my dashboard" the app opens `/app?saved=<receipt id>`. The dashboard shows a "Saved N items from <store>" notice with the scanner's shield mark, scrolls to that receipt, outlines it and opens its first item's timeline. The id is a random id, never receipt content. It is matched only against receipts on file, and anything else in the address is ignored. The router then removes it from the address, so a reload does not announce the save again (`src/lib/handoff.ts`).
+- The dashboard has a skeleton while storage is read. It is in the server HTML, so there is no bare "Loading" text and no layout jump.
+- The dashboard heading row has a primary "Scan a receipt" button, so scanning is always one click away.
+- The header marks Dashboard as the current page and drops its own "Open dashboard" shortcut while you are there.
+- The "made up" demo notice shows only while starter rows are on the dashboard. "Reset demo" stays available, since it restores the starter examples.
+- Re-check now sends the saved model and barcode (P3 follow-up, `aa758ad`).
+
+Audited and left alone: animation easing. Reveals share one expo-out curve and layout moves use springs, so nothing was changed.
+
+Recall benchmark note. The 2026-12-12 benchmark run happened while the CPSC recall API was returning its own database error as an HTTP 200 record, so that run saw 0 feed notices. Its result files were not committed. The committed `bench/results-*.json` are from the last run with CPSC up (recall@3 on full names 97.5%, abbreviated 37.5%). The app treats that CPSC error record as "unavailable", never as "no recall found" (`intel.test.ts`). No live CPSC lookup has been verified end to end since the outage began.
+
+Still open: scanned purchases saved before P0 have no stored sources, FDA coverage is food only, and unrestricted public production stays NO-GO for the reasons in "Still open".

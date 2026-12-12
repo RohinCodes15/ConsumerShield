@@ -8,6 +8,10 @@ Upload a receipt, review its fields, check official recall notices and source-ba
 
 No API keys, paid inference, accounts or database are required. Images use local Tesseract OCR with adaptive Sharp preprocessing; PDFs use their text layer. Recall checks need internet access to the public CPSC and openFDA services. The labelled sample demo also works without those services.
 
+## What you get after a scan
+
+Saving a scan opens your dashboard on that receipt. Each item has a protection timeline (purchase, return window, warranty), every date labelled verified, estimated, reported, expired or unknown with its official source. Recall Radar shows listed and possible recall matches with official evidence and re-checks one product at a time. "Build a claim" walks through the policy check, the evidence you need to bring, and an editable message you copy yourself. Nothing is stored except purchase facts in this browser. Receipt images, OCR text and claim drafts are never saved.
+
 ## Run
 
 Use Node 22.12 or newer; `.nvmrc` selects Node 22. Current sandbox verification used Node 26.8.1, not Node 22.

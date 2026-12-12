@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 
@@ -17,9 +18,10 @@ test.describe("scan to dashboard handoff", () => {
     await page.goto("/app?saved=rcpt-1");
     await expect(page.getByRole("status").filter({ hasText: "Saved 1 item from Apple" })).toBeVisible();
     await expect(page.getByRole("list", { name: /Protection timeline/ })).toBeVisible();
+    await expect(page).toHaveURL(/\/app$/);
     await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: /^Saved / })).toHaveCount(0);
-    expect(new URL(page.url()).search).toBe("");
   });
 
   test("an unknown saved id shows nothing and opens nothing", async ({ page }) => {
@@ -35,7 +37,34 @@ test.describe("scan to dashboard handoff", () => {
     await page.goto("/app");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByText(/Starter purchases and notices are made up/)).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Reset demo" })).toHaveCount(0);
+    await expect(page.getByText(/Everything here came from receipts you scanned/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Reset demo" })).toBeVisible();
+  });
+});
+
+test.describe("accessibility of the new handoff states", () => {
+  for (const [name, size] of [["desktop", { width: 1280, height: 900 }], ["mobile", { width: 390, height: 844 }]] as const) {
+    test(`saved banner, open timeline and header have no serious axe violations (${name})`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await seedOne(page);
+      await page.goto("/app?saved=rcpt-1");
+      const banner = page.getByRole("status").filter({ hasText: /^Saved / });
+      await expect(banner).toBeVisible();
+      // Axe reads colors at one instant, so let the banner fade and the scroll to the receipt finish first.
+      await expect(banner).toHaveCSS("opacity", "1");
+      await page.waitForFunction(() => new Promise<boolean>((done) => { const y = window.scrollY; requestAnimationFrame(() => requestAnimationFrame(() => done(window.scrollY === y))); }));
+      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+      const bad = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+      expect(bad.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+    });
+  }
+
+  test("reduced motion still shows the banner and the opened receipt", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await seedOne(page);
+    await page.goto("/app?saved=rcpt-1");
+    await expect(page.getByRole("status").filter({ hasText: /^Saved / })).toBeVisible();
+    await expect(page.getByRole("list", { name: /Protection timeline/ })).toBeVisible();
   });
 });
 
@@ -46,6 +75,18 @@ test.describe("dashboard shell", () => {
     await page.getByRole("main").getByRole("link", { name: "Scan a receipt" }).first().click();
     await expect(page).toHaveURL(/\/#scan$/);
     await expect(page.locator("#scan")).toBeVisible();
+  });
+
+  test("the header marks the dashboard as the current page and drops its own redundant shortcut", async ({ page }) => {
+    await seedOne(page);
+    const header = page.getByRole("banner");
+    await page.goto("/");
+    await expect(header.getByRole("link", { name: "Open dashboard" })).toBeVisible();
+    await expect(header.getByRole("link", { name: "Dashboard", exact: true })).not.toHaveAttribute("aria-current", "page");
+    await page.goto("/app");
+    await expect(header.getByRole("link", { name: "Dashboard", exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(header.getByRole("link", { name: "Open dashboard" })).toHaveCount(0);
+    await expect(header.getByRole("link", { name: "Scan a receipt" })).toBeVisible();
   });
 
   test("before storage is read, the server HTML holds a busy placeholder, not bare text", async ({ browser }) => {
@@ -65,5 +106,25 @@ test.describe("dashboard shell", () => {
       ...[...document.querySelectorAll("main button, main summary")].filter((b) => !(b.textContent ?? "").trim() && !b.getAttribute("aria-label")).map(() => "unnamed control"),
     ]);
     expect(bad).toEqual([]);
+  });
+});
+
+test.describe("scanner is the front door", () => {
+  test("a real scanned receipt lands on the dashboard announced and opened, and its claim opens from there", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("consumershield.demo.v1", "[]"));
+    await page.goto("/");
+    await page.locator('input[type="file"]').setInputFiles("bench/receipts/r07-clean-hd.png");
+    await expect(page.getByLabel("Store")).not.toHaveValue("", { timeout: 40_000 });
+    await page.getByLabel(/I checked the merchant/).check();
+    await page.getByRole("button", { name: "Check protection" }).click();
+    await expect(page.getByRole("region", { name: "Return window", exact: true })).toBeVisible({ timeout: 40_000 });
+    await page.getByRole("button", { name: "Save to my dashboard" }).click();
+    await expect(page).toHaveURL(/\/app$/);
+    await expect(page.getByRole("status").filter({ hasText: /^Saved \d+ items? from / })).toBeVisible();
+    await expect(page.getByRole("list", { name: /Protection timeline/ }).first()).toBeVisible();
+    await expect(page.getByText(/Starter purchases and notices are made up/)).toHaveCount(0);
+    const claim = page.getByRole("button", { name: "Build a claim" }).first();
+    await claim.click();
+    await expect(page.getByRole("dialog").getByRole("navigation", { name: "Claim steps" })).toBeVisible();
   });
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { LayoutGroup, MotionConfig, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { deriveAlerts, type Alert, type Severity } from "@/lib/alerts";
@@ -37,7 +38,7 @@ function GroupHeader({ group }: { group: PurchaseGroup }) {
   );
 }
 
-function DashboardSkeleton() {
+export function DashboardSkeleton() {
   const block = "rounded-xl bg-canvas motion-safe:animate-pulse";
   return (
     <div role="status" aria-label="Loading your purchases" aria-busy="true" className="space-y-12">
@@ -46,9 +47,6 @@ function DashboardSkeleton() {
     </div>
   );
 }
-
-/** Read once from the address the scanner navigated to; the value is only ever matched against receipts on file. */
-const savedIdFromUrl = () => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("saved"));
 
 function PurchaseGroups({ groups, today, savedId, openId, onClaim }: { groups: readonly PurchaseGroup[]; today: string; savedId: string | null; openId: string | null; onClaim: (purchaseId: string, reason: ClaimReason) => void }) {
   return (
@@ -100,11 +98,15 @@ function AlertCard({ alert, first, onOpen }: { alert: Alert; first: boolean; onO
 
 export function Dashboard() {
   const { purchases, ready, notice } = usePurchases();
+  const params = useSearchParams();
   const [open, setOpen] = useState<OpenClaim | null>(null);
   const [showAll, setShowAll] = useState(false);
 
-  const [savedId] = useState(savedIdFromUrl);
-  useEffect(() => { if (savedId) window.history.replaceState(null, "", window.location.pathname); }, [savedId]);
+  // Kept from the address the scanner navigated to, then removed from it so a reload does not announce the save again.
+  // The value is only ever matched against receipts on file.
+  const router = useRouter();
+  const [savedId] = useState(() => params.get("saved"));
+  useEffect(() => { if (savedId) router.replace("/app", { scroll: false }); }, [savedId, router]);
   const saved = ready ? savedReceipt(purchases, savedId) : null;
   const savedReceiptId = saved?.receiptId;
   useEffect(() => {
@@ -131,12 +133,12 @@ export function Dashboard() {
           <p>Saved {saved.count} {saved.count === 1 ? "item" : "items"} from {saved.merchant}. Its dates and where each one comes from are open below.</p>
         </motion.div>
       )}
-      {hasDemoRows(purchases) && (
-        <div className="flex items-center justify-between gap-3 rounded-lg bg-canvas p-3 text-sm">
-          <p><strong className="font-normal">Demo data.</strong> Starter purchases and notices are made up. Anything tagged &quot;Your receipt&quot; came from a receipt you scanned. Everything lives only in this browser.</p>
-          <button type="button" onClick={resetDemo} className="w-fit shrink-0 whitespace-nowrap underline underline-offset-4">Reset demo</button>
-        </div>
-      )}
+      <div className="flex items-center justify-between gap-3 rounded-lg bg-canvas p-3 text-sm">
+        {hasDemoRows(purchases)
+          ? <p><strong className="font-normal">Demo data.</strong> Starter purchases and notices are made up. Anything tagged &quot;Your receipt&quot; came from a receipt you scanned. Everything lives only in this browser.</p>
+          : <p>Everything here came from receipts you scanned and lives only in this browser. Reset demo brings the made-up starter examples back.</p>}
+        <button type="button" onClick={resetDemo} className="w-fit shrink-0 whitespace-nowrap underline underline-offset-4">Reset demo</button>
+      </div>
 
       <section aria-labelledby="attention-title">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
