@@ -86,13 +86,6 @@ test.describe("failures never fall back to made-up results", () => {
     await expect(page.getByRole("alert").filter({ hasText: /went wrong|couldn't/i })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByLabel("Store")).toHaveCount(0);
   });
-
-  test("hosted AI is never called without consent", async ({ page }) => {
-    const bodies: string[] = [];
-    await page.route("**/api/extract", async (route) => { bodies.push(route.request().postData() ?? ""); await route.continue(); });
-    await uploadAndVerify(page, "r14-clean");
-    expect(bodies.join("")).not.toContain('name="consent"');
-  });
 });
 
 test.describe("sample demo works on its own", () => {

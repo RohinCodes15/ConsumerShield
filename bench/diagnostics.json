@@ -1,46 +1,5 @@
 [
   {
-    "id": "r03-soft-blur",
-    "text": "WALMART\n123 Market St Store #7091\nbec 2, 2026 12:31\n\nWATER BIL 320Z SS 21.00\nSPK BT PRTBL SONY SRS-XBL3 49.99\nORG MILK 1GAL 5.49\nCRIB MTRSS FIRM 129.00\nSUBTOTAL 205.48\nTAX 7% 14.38\nTOTAL 219.86\nVISA *ra+1234\n\nThank you for shopping\n",
-    "confidence": 87,
-    "parsed": {
-      "merchant": "Walmart",
-      "merchantConfidence": 0.95,
-      "purchaseDate": null,
-      "dateConfidence": 0,
-      "dateAmbiguous": false,
-      "items": [
-        {
-          "name": "WATER BIL 320Z SS",
-          "quantity": 1,
-          "totalCents": 2100,
-          "model": "320Z"
-        },
-        {
-          "name": "SPK BT PRTBL SONY SRS-XBL3",
-          "quantity": 1,
-          "totalCents": 4999,
-          "model": "SRS-XBL3"
-        },
-        {
-          "name": "ORG MILK 1GAL",
-          "quantity": 1,
-          "totalCents": 549
-        },
-        {
-          "name": "CRIB MTRSS FIRM",
-          "quantity": 1,
-          "totalCents": 12900
-        }
-      ],
-      "subtotalCents": 20548,
-      "taxCents": 1438,
-      "discountCents": null,
-      "totalCents": 21986,
-      "printedReturnDays": null
-    }
-  },
-  {
     "id": "r06-heavy-blur",
     "text": "Summit Supply\n123 Market St Stere 0176)\n12/09/2038 1017\n\nINSTANT POT DUO 6QT IP-DUOEO 1m.»\n10mm\n\nPEANUT BUTTER 1602 LY\nSPE BT PRTBL SONY SRAS-XB1) “w.»n\nETL 1.0L 88 “an\n20 Mun\n\nCOUPON DISCOUNT -5.00\nSUBTOTAL 303.66\nTAX 20.9\nTomar ne.»\nVISA Ceram\n\nThanh you for shepping\n",
     "confidence": 50,
@@ -84,45 +43,6 @@
       "taxCents": 1414,
       "discountCents": null,
       "totalCents": null,
-      "printedReturnDays": null
-    }
-  },
-  {
-    "id": "r15-soft-blur",
-    "text": "Hearth & Co.\n123 Market St Store #4845\nbec 2, 2026 19:10\n\nUSB-C CBL 6FT 12.49\nHDPENS WRLS BT NC 69.00\nLED LMP DESK 24.99\nROOMBA VAC RBT 694 179.00\nSUBTOTAL 285.48\nTAX 7% 19.98\nTOTAL 305.46\nVISA *ra+1234\nThank you for shopping\n",
-    "confidence": 90,
-    "parsed": {
-      "merchant": "Hearth & Co.",
-      "merchantConfidence": 0.55,
-      "purchaseDate": null,
-      "dateConfidence": 0,
-      "dateAmbiguous": false,
-      "items": [
-        {
-          "name": "USB-C CBL 6FT",
-          "quantity": 1,
-          "totalCents": 1249
-        },
-        {
-          "name": "HDPENS WRLS BT NC",
-          "quantity": 1,
-          "totalCents": 6900
-        },
-        {
-          "name": "LED LMP DESK",
-          "quantity": 1,
-          "totalCents": 2499
-        },
-        {
-          "name": "ROOMBA VAC RBT 694",
-          "quantity": 1,
-          "totalCents": 17900
-        }
-      ],
-      "subtotalCents": 28548,
-      "taxCents": 1998,
-      "discountCents": null,
-      "totalCents": 30546,
       "printedReturnDays": null
     }
   },

@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   // tesseract.js spawns workers and loads wasm by file path, so it must not be bundled.
   serverExternalPackages: ["tesseract.js", "unpdf"],
   outputFileTracingIncludes: {
-    "/api/extract": ["./node_modules/@tesseract.js-data/eng/4.0.0_best_int/**/*", "./node_modules/tesseract.js/**/*", "./node_modules/tesseract.js-core/**/*"],
+    "/api/extract": ["./node_modules/@tesseract.js-data/eng/4.0.0_best_int/**/*", "./node_modules/tesseract.js/**/*", "./node_modules/tesseract.js-core/**/*", "./node_modules/unpdf/**/*"],
   },
   partialPrefetching: true,
   turbopack: {

@@ -42,6 +42,8 @@ export interface WarrantyRule {
   readonly maker: string;
   /** Lowercase words in an item name that identify this maker's products. */
   readonly aliases: readonly string[];
+  readonly categories: readonly string[];
+  readonly excludedWords: readonly string[];
   readonly months: number;
   readonly scope: string;
   readonly countsFrom: string;
@@ -70,6 +72,7 @@ export const RETURN_RULES: readonly ReturnRule[] = [
 export const WARRANTY_RULES: readonly WarrantyRule[] = [
   {
     id: "irobot-standard", maker: "iRobot", aliases: ["irobot", "roomba", "braava"],
+    categories: ["robot", "vacuum", "mop"], excludedWords: ["filter", "filters", "brush", "brushes", "bag", "bags", "accessory", "replacement"],
     months: 12, scope: "iRobot robots, including the battery", countsFrom: "the purchase date, or the delivery date if it differs",
     caveats: ["Consumables such as filters, brushes and bags are not covered.", "Proof of purchase and the serial number are required.", "Purchases from unauthorized sellers may not be covered."],
     source: {
@@ -80,6 +83,7 @@ export const WARRANTY_RULES: readonly WarrantyRule[] = [
   },
   {
     id: "keurig-brewer", maker: "Keurig", aliases: ["keurig"],
+    categories: ["brewer", "maker"], excludedWords: ["pod", "pods", "cup", "cups", "filter", "filters", "descaler", "cleaner", "cleaning", "accessory", "replacement"],
     months: 12, scope: "Keurig brewers", countsFrom: "the purchase date",
     caveats: ["Keurig describes an extra 12 months only when the brewer is connected through its app; that is not counted here.", "Proof of purchase is required."],
     source: {
@@ -90,6 +94,7 @@ export const WARRANTY_RULES: readonly WarrantyRule[] = [
   },
   {
     id: "instant-pot", maker: "Instant Pot", aliases: ["instant pot", "instantpot"],
+    categories: ["cooker", "fryer", "oven", "blender"], excludedWords: ["lid", "seal", "ring", "cookbook", "accessory", "replacement"],
     months: 12, scope: "Instant Pot appliances bought from authorized retailers", countsFrom: "the later of the purchase or delivery date",
     caveats: ["Only authorized retailers qualify.", "The page shows two different effective dates."],
     source: {
@@ -98,7 +103,8 @@ export const WARRANTY_RULES: readonly WarrantyRule[] = [
     },
   },
   {
-    id: "nintendo-hardware", maker: "Nintendo", aliases: ["nintendo", "switch"],
+    id: "nintendo-hardware", maker: "Nintendo", aliases: ["nintendo"],
+    categories: ["console", "switch"], excludedWords: ["game", "software", "case", "cover", "protector", "charger", "cable", "adapter", "dock", "controller", "joy", "skin", "stand", "grip", "accessory", "replacement"],
     months: 12, scope: "Nintendo hardware in the Americas", countsFrom: "the purchase date",
     caveats: ["The purchase date must be registered at the point of sale or shown to Nintendo."],
     source: {

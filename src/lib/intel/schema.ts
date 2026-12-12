@@ -15,7 +15,7 @@ export const ReceiptItemSchema = z.object({
 });
 export type ReceiptItem = z.infer<typeof ReceiptItemSchema>;
 
-export const ExtractorSchema = z.enum(["local-ocr", "pdf-text", "claude-vision", "manual"]);
+export const ExtractorSchema = z.enum(["local-ocr", "pdf-text", "manual"]);
 export type Extractor = z.infer<typeof ExtractorSchema>;
 
 export const IssueSchema = z.object({

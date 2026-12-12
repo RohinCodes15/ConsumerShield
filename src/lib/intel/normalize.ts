@@ -37,7 +37,7 @@ export function normalizeModel(model: string): string {
 /** A model token needs 4+ characters mixing letters and digits, per matching rules. */
 export function isStrongModel(model: string | undefined): model is string {
   if (!model) return false;
-  const m = normalizeModel(model);
+  const m = alnum(model);
   return m.length >= 4 && /[a-z]/.test(m) && /\d/.test(m);
 }
 
@@ -89,3 +89,31 @@ export function looksLikeFood(name: string): boolean {
 }
 
 export { alnum };
+
+/** Letters OCR swaps for each other on thermal prints. */
+const OCR_SWAPS: Readonly<Record<string, string>> = { I: "TL", T: "I", L: "I", O: "0", "0": "O", "5": "S", S: "5", "8": "B", B: "8" };
+
+const isKnownWord = (w: string) => ABBREVIATIONS[w.toLowerCase()] !== undefined || PRODUCT_WORDS.has(w.toLowerCase());
+
+/**
+ * Conservative repair of OCR slips in an item name: a unit glued to digits ("320Z" is "32OZ"), and a word that is
+ * not a known word but becomes exactly one known word after a single common letter swap ("BIL" is "BTL").
+ * Anything ambiguous or unknown is left alone.
+ */
+export function repairItemName(name: string): string {
+  return name
+    .replace(/(\d)0Z\b/gi, "$1OZ")
+    .split(" ")
+    .map((token) => {
+      if (token.length < 3 || !/^[A-Za-z]+$/.test(token) || isKnownWord(token)) return token;
+      const fixes = new Set<string>();
+      for (let i = 0; i < token.length; i++) {
+        for (const sub of OCR_SWAPS[token[i].toUpperCase()] ?? "") {
+          const candidate = token.slice(0, i) + (token[i] === token[i].toLowerCase() ? sub.toLowerCase() : sub) + token.slice(i + 1);
+          if (isKnownWord(candidate)) fixes.add(candidate);
+        }
+      }
+      return fixes.size === 1 ? [...fixes][0] : token;
+    })
+    .join(" ");
+}

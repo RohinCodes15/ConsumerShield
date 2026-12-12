@@ -25,10 +25,10 @@ const manualDraft = (): ReceiptDraft => ({
 
 const RECEIPT_HEIGHT = 280;
 
-interface Props { readonly file: File; readonly consentToHostedAi: boolean; readonly onReset: () => void }
+interface Props { readonly file: File; readonly onReset: () => void }
 
 /** The real pipeline: upload, read, confirm, check, save. Sample receipts never come through here. */
-export function UploadFlow({ file, consentToHostedAi, onReset }: Props) {
+export function UploadFlow({ file, onReset }: Props) {
   const router = useRouter();
   const { purchases } = usePurchases();
   const [state, setState] = useState<State>({ phase: "reading" });
@@ -39,12 +39,12 @@ export function UploadFlow({ file, consentToHostedAi, onReset }: Props) {
 
   useEffect(() => {
     let cancelled = false;
-    extractFile(file, consentToHostedAi).then((res) => {
+    extractFile(file).then((res) => {
       if (cancelled) return;
       setState(res.ok ? { phase: "review", draft: res.data.draft } : { phase: "error", message: res.message });
     });
     return () => { cancelled = true; };
-  }, [file, consentToHostedAi]);
+  }, [file]);
 
   useEffect(() => { heading.current?.focus(); }, [state.phase]);
 

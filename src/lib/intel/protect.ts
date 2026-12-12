@@ -8,6 +8,7 @@ export interface ItemProtection {
   readonly name: string;
   readonly recall: RecallLookup;
   readonly warranty: WarrantyResult;
+  readonly returns?: ReturnResult;
 }
 
 export interface ProtectionResult {
@@ -28,6 +29,7 @@ export async function evaluateProtection(receipt: VerifiedReceipt, today: string
   items.push(...await Promise.all(checked.slice(start, start + 3).map(async (item): Promise<ItemProtection> => ({
     name: item.name,
     recall: await lookupRecalls(item, lookupDeps),
+    returns: evaluateReturn({ merchant: receipt.merchant, purchaseDate: receipt.purchaseDate, itemNames: [item.name], printedReturnDays: receipt.printedReturnDays }, today),
     warranty: evaluateWarranty({ itemName: item.name, purchaseDate: receipt.purchaseDate }, today),
   }))));
   }

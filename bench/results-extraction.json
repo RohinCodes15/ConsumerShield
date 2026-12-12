@@ -2,21 +2,22 @@
  "summary": {
   "receipts": 24,
   "generatedBy": "bench/make-receipts.mjs (synthetic, seeded)",
+  "corpus": "receipts",
   "merchantAccuracyPct": 100,
-  "dateAccuracyPct": 79.2,
+  "dateAccuracyPct": 87.5,
   "totalAccuracyPct": 83.3,
   "taxAccuracyPct": 91.7,
   "printedReturnDaysAccuracyPct": 100,
-  "itemRecallPct": 76.4,
-  "itemPrecisionPct": 93.2,
-  "fullyCorrectReceiptsPct": 70.8,
-  "wrongReceipts": 7,
-  "wrongButFlaggedForReview": 6,
+  "itemRecallPct": 77.8,
+  "itemPrecisionPct": 91.8,
+  "fullyCorrectReceiptsPct": 79.2,
+  "wrongReceipts": 5,
+  "wrongButFlaggedForReview": 4,
   "correctButFlagged": 0,
   "latencyMs": {
-   "median": 303,
-   "p90": 425,
-   "max": 597
+   "median": 332,
+   "p90": 4798,
+   "max": 5371
   },
   "byVariant": {
    "clean-hd": {
@@ -31,8 +32,8 @@
    },
    "soft-blur": {
     "receipts": 4,
-    "fullyCorrect": 1,
-    "itemRecallPct": 87.5
+    "fullyCorrect": 3,
+    "itemRecallPct": 93.8
    },
    "rotated": {
     "receipts": 4,
@@ -67,7 +68,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.895,
-   "ms": 597
+   "ms": 652
   },
   {
    "id": "r02-clean",
@@ -84,24 +85,24 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.95,
-   "ms": 264
+   "ms": 269
   },
   {
    "id": "r03-soft-blur",
    "variant": "soft-blur",
    "merchant": true,
-   "date": false,
+   "date": true,
    "total": true,
    "tax": true,
    "returnDays": true,
    "itemsTruth": 4,
    "itemsPred": 4,
-   "itemsMatched": 3,
-   "itemsPriceOnly": 1,
-   "allCorrect": false,
-   "flagged": true,
-   "overall": 0.665,
-   "ms": 249
+   "itemsMatched": 4,
+   "itemsPriceOnly": 0,
+   "allCorrect": true,
+   "flagged": false,
+   "overall": 0.935,
+   "ms": 1276
   },
   {
    "id": "r04-rotated",
@@ -118,7 +119,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.815,
-   "ms": 270
+   "ms": 271
   },
   {
    "id": "r05-low-contrast",
@@ -135,7 +136,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.855,
-   "ms": 314
+   "ms": 316
   },
   {
    "id": "r06-heavy-blur",
@@ -146,13 +147,13 @@
    "tax": false,
    "returnDays": true,
    "itemsTruth": 4,
-   "itemsPred": 0,
+   "itemsPred": 2,
    "itemsMatched": 0,
-   "itemsPriceOnly": 0,
+   "itemsPriceOnly": 1,
    "allCorrect": false,
    "flagged": true,
-   "overall": 0.252,
-   "ms": 492
+   "overall": 0.3002,
+   "ms": 3750
   },
   {
    "id": "r07-clean-hd",
@@ -169,7 +170,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.895,
-   "ms": 368
+   "ms": 377
   },
   {
    "id": "r08-clean",
@@ -186,7 +187,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.8700000000000001,
-   "ms": 215
+   "ms": 231
   },
   {
    "id": "r09-soft-blur",
@@ -203,7 +204,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.935,
-   "ms": 305
+   "ms": 293
   },
   {
    "id": "r10-rotated",
@@ -220,7 +221,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.815,
-   "ms": 333
+   "ms": 332
   },
   {
    "id": "r11-low-contrast",
@@ -237,7 +238,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.935,
-   "ms": 312
+   "ms": 518
   },
   {
    "id": "r12-heavy-blur",
@@ -254,7 +255,7 @@
    "allCorrect": false,
    "flagged": true,
    "overall": 0.55485,
-   "ms": 258
+   "ms": 4924
   },
   {
    "id": "r13-clean-hd",
@@ -271,7 +272,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.895,
-   "ms": 340
+   "ms": 341
   },
   {
    "id": "r14-clean",
@@ -288,13 +289,13 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.8700000000000001,
-   "ms": 279
+   "ms": 286
   },
   {
    "id": "r15-soft-blur",
    "variant": "soft-blur",
    "merchant": true,
-   "date": false,
+   "date": true,
    "total": true,
    "tax": true,
    "returnDays": true,
@@ -302,10 +303,10 @@
    "itemsPred": 4,
    "itemsMatched": 4,
    "itemsPriceOnly": 0,
-   "allCorrect": false,
-   "flagged": true,
-   "overall": 0.585,
-   "ms": 244
+   "allCorrect": true,
+   "flagged": false,
+   "overall": 0.855,
+   "ms": 1170
   },
   {
    "id": "r16-rotated",
@@ -322,7 +323,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.815,
-   "ms": 270
+   "ms": 283
   },
   {
    "id": "r17-low-contrast",
@@ -339,7 +340,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.935,
-   "ms": 277
+   "ms": 302
   },
   {
    "id": "r18-heavy-blur",
@@ -356,7 +357,7 @@
    "allCorrect": false,
    "flagged": true,
    "overall": 0.4633,
-   "ms": 303
+   "ms": 5371
   },
   {
    "id": "r19-clean-hd",
@@ -373,7 +374,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.895,
-   "ms": 349
+   "ms": 369
   },
   {
    "id": "r20-clean",
@@ -390,7 +391,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.8700000000000001,
-   "ms": 252
+   "ms": 278
   },
   {
    "id": "r21-soft-blur",
@@ -407,7 +408,7 @@
    "allCorrect": false,
    "flagged": false,
    "overall": 0.935,
-   "ms": 241
+   "ms": 270
   },
   {
    "id": "r22-rotated",
@@ -424,7 +425,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.895,
-   "ms": 307
+   "ms": 310
   },
   {
    "id": "r23-low-contrast",
@@ -441,7 +442,7 @@
    "allCorrect": true,
    "flagged": false,
    "overall": 0.935,
-   "ms": 287
+   "ms": 285
   },
   {
    "id": "r24-heavy-blur",
@@ -458,7 +459,7 @@
    "allCorrect": false,
    "flagged": true,
    "overall": 0.2556,
-   "ms": 425
+   "ms": 4798
   }
  ]
 }

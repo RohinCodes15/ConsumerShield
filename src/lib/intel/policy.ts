@@ -41,7 +41,7 @@ export function evaluateReturn(
   today: string,
 ): ReturnResult {
   const merchant = norm(input.merchant);
-  const rule = RETURN_RULES.find((r) => r.aliases.some((a) => merchant === a || merchant.split(" ").includes(a) || merchant.startsWith(a + " ")));
+  const rule = RETURN_RULES.find((r) => r.aliases.some((a) => merchant === a || new RegExp(`^${a} (?:store )?[0-9]+$`).test(merchant)));
 
   if (rule) {
     let deadline = addDays(input.purchaseDate, rule.windowDays);
@@ -53,8 +53,10 @@ export function evaluateReturn(
         basis.push(`Holiday policy: items received ${h.receivedFrom} to ${h.receivedThrough} can be returned through ${h.returnThrough}.`);
       }
     }
-    const hits = rule.exclusions.filter((e) => e.words.every((w) => input.itemNames.some((n) => norm(n).includes(w))));
+    const hits = rule.exclusions.filter((e) => input.itemNames.some((n) => e.words.every((w) => ` ${norm(n)} `.includes(` ${w} `))));
     for (const h of hits) caveats.push(h.note);
+    if (hits.length) return { status: "unknown", deadline: null, daysLeft: null, source: ref(rule.source),
+      basis: "This receipt includes items with special return restrictions. Check each item's eligibility on the official policy.", caveats };
     const status = "estimated" as const;
     return { ...settle(status, deadline, today, basis.join(" "), ref(rule.source), caveats) };
   }
@@ -71,7 +73,9 @@ export function evaluateReturn(
 
 export function evaluateWarranty(input: { itemName: string; purchaseDate: string }, today: string): WarrantyResult {
   const words = norm(normalizeName(input.itemName).tokens.join(" ") + " " + input.itemName);
-  const rule = WARRANTY_RULES.find((r) => r.aliases.some((a) => ` ${words} `.includes(` ${a} `)));
+  const rule = WARRANTY_RULES.find((r) => r.aliases.some((a) => ` ${words} `.includes(` ${a} `))
+    && r.categories.some((c) => ` ${words} `.includes(` ${c} `))
+    && !r.excludedWords.some((w) => ` ${words} `.includes(` ${w} `)));
   if (!rule) {
     return { status: "unknown", endsOn: null, daysLeft: null, source: null, caveats: [],
       basis: "We have no verified manufacturer warranty for this item. Check the box or the maker's website." };

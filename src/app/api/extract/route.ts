@@ -2,7 +2,6 @@ import { extractReceipt } from "@/lib/intel/extract";
 import { fail, respond, boundedBody, requestOriginError } from "@/lib/intel/http";
 import { clientKey, rateLimit } from "@/lib/intel/ratelimit";
 import { MAX_UPLOAD_BYTES } from "@/lib/intel/upload";
-import { takeHostedAiKey } from "@/lib/intel/hostedai";
 import { todayIso } from "@/lib/dates";
 
 export const maxDuration = 60;
@@ -27,11 +26,6 @@ export async function POST(request: Request): Promise<Response> {
   if (!(file instanceof File)) return respond(fail("bad-request", "No file was attached."));
 
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const consented = form.get("consent") === "vision";
-  const result = await extractReceipt(bytes, {
-    today: todayIso(),
-    useVision: consented,
-    visionKey: consented ? takeHostedAiKey() : undefined,
-  });
-  return respond(result);
+  const result = await extractReceipt(bytes, { today: todayIso(), signal: request.signal });
+  return respond(result, !result.ok && result.code === "rate-limited" ? { "retry-after": "5" } : undefined);
 }

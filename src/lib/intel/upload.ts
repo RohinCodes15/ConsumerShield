@@ -1,9 +1,10 @@
 import type { ApiError } from "./schema";
 
 export const MAX_UPLOAD_BYTES = 6 * 1024 * 1024;
-export const MAX_IMAGE_SIDE = 8000;
-export const MAX_IMAGE_PIXELS = 40_000_000;
+export const MAX_IMAGE_SIDE = 6000;
+export const MAX_IMAGE_PIXELS = 12_000_000;
 export const MAX_PDF_PAGES = 5;
+export const MAX_PDF_BYTES = 2 * 1024 * 1024;
 
 export type UploadKind = "jpeg" | "png" | "pdf";
 
@@ -46,6 +47,7 @@ export function validateUpload(bytes: Uint8Array): { ok: true; kind: UploadKind 
   if (bytes.length > MAX_UPLOAD_BYTES) return fail("too-large", `The file is larger than ${MAX_UPLOAD_BYTES / 1024 / 1024} MB. Use a smaller photo or a PDF.`);
   const kind = sniffKind(bytes);
   if (!kind) return fail("unsupported-type", "That file is not a JPG, PNG or PDF. Choose a photo or PDF of a receipt.");
+  if (kind === "pdf" && bytes.length > MAX_PDF_BYTES) return fail("too-large", "The PDF is larger than 2 MB. Upload only the receipt page.");
   if (kind !== "pdf") {
     const size = imageSize(bytes, kind);
     if (!size || size.width < 1 || size.height < 1) return fail("invalid-upload", "The image could not be read. Try another photo.");

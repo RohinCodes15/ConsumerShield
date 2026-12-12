@@ -12,9 +12,10 @@ function snapshot(result: WithClaims, item: ItemProtection): SavedProtection {
   const recalls = item.recall.status === "ok"
     ? item.recall.matches.slice(0, MAX_SAVED_RECALLS).map((m) => ({ title: m.notice.title, url: m.notice.url, publishedOn: m.notice.publishedOn, level: m.level }))
     : [];
+  const returns = item.returns ?? result.returns;
   return {
-    returnBy: result.returns.status === "unknown" ? null : result.returns.deadline,
-    returnStatus: result.returns.status,
+    returnBy: returns.status === "unknown" ? null : returns.deadline,
+    returnStatus: returns.status,
     warrantyEnds: item.warranty.endsOn, warrantyStatus: item.warranty.status,
     recalls, recallCheck: item.recall.status === "ok" ? "ok" : item.recall.status,
     // Store-wide return guidance (item null) plus this line's own warranty and recall guidance.

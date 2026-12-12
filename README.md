@@ -1,60 +1,51 @@
 # ConsumerShield
 
-Upload a receipt. ConsumerShield reads it, checks official recall databases and store policies, and tells you what to do before a return window closes or a recall goes unnoticed. Built for the Creators AI Winter Challenge.
+Upload a receipt, review its fields, check official recall notices and source-backed policy estimates, then save claim guidance locally. Built for the Creators AI Winter Challenge.
 
-**Demo path (about 30 seconds):** Upload receipt, review what was read, check protection, save, open the claim guidance. A labelled sample receipt runs the same story without uploading anything.
+No API keys, paid inference, accounts or database are required. Images use local Tesseract OCR with adaptive Sharp preprocessing; PDFs use their text layer. Recall checks need internet access to the public CPSC and openFDA services. The labelled sample demo also works without those services.
 
-## What it does
-- **Reads receipts** from JPG, PNG or PDF with local OCR (Tesseract) or the PDF text layer. Optional Claude vision is off unless the server has a key and the user ticks a per-upload consent box.
-- **Shows every field for review.** Merchant, date, items and totals are editable, with confidence flags and arithmetic checks. Nothing is matched until the user confirms.
-- **Checks official sources.** CPSC and FDA recall lookups, plus source-backed return and warranty estimates. A recall marked "listed" needs a model or barcode match. No match is never called safe.
-- **Guides the claim.** Next steps, documents to gather, deadline, official links and an editable draft message. Eligibility is labelled possible, missing information or expired. Nothing is guaranteed or sent automatically.
-- **Dashboard** of saved purchases with ranked alerts, stored only in the browser.
+## Run
 
-Failures are shown as failures. If extraction or lookup fails, the app says so and keeps the user's corrections. It never substitutes sample data.
+Use Node 22.12 or newer; `.nvmrc` selects Node 22. Current sandbox verification used Node 26.8.1, not Node 22.
 
-## Run it
-Requires Node 20 or newer and network access (CPSC and FDA).
 ```sh
-npm ci --legacy-peer-deps
-npm run dev          # http://localhost:3000
+npm ci
+npm run dev
 ```
-Production: `npm run build && npm start -- -p 3000`.
 
-Optional hosted extraction, server-side only (copy `.env.example` to `.env.local`):
+Production: `npm run build && npm start -- --hostname 0.0.0.0 --port 3000`.
+`.npmrc` supplies the existing legacy peer dependency setting. Google Fonts are downloaded at build time; no font API key is required. This is a network dependency, not an inference service.
+
+## Behavior and limits
+
+- JPG/PNG up to 6 MiB, 6000 pixels per side and 12 MP. Local OCR uses the original image, then at most two preprocessing passes if checks identify problems. Review remains mandatory even when arithmetic passes.
+- Text PDFs up to 2 MiB and five pages. Scanned PDFs need conversion to a JPG/PNG. PDF parsing has a separate worker, one active job, a 10-second timer, a 96 MiB old-generation heap budget and a 100,000-character output cap. Worker heap limits do not bound every native allocation.
+- Extraction has a shared 45-second budget across queue wait, preprocessing and OCR. At most two extractions run concurrently; excess requests receive 429. Each OCR recognition also has a 30-second cap.
+- Exact CPSC model/barcode evidence can be `listed`; ambiguous OCR model substitutions and all FDA matches remain `possible`. Neither confirms that a particular serial number or lot is affected. No match is never proof of safety.
+- Return and warranty dates are estimates. Coverage is deliberately small: one retailer and four manufacturers. Manufacturer and product category must match; known accessories and consumables remain unknown. Restricted return items receive separate guidance and no invented deadline.
+- Claim guidance supplies documents, official links, next steps and an editable message. It never submits claims or guarantees a refund.
+- Saved purchases remain in browser localStorage. Delete purchases, reset the demo or clear site data to remove them. No raw receipt file is stored server-side.
+
+## Verification
+
+See `BENCHMARKS.md` for current results and blocked gates. Earlier laptop results do not validate this final revision. All extraction corpora are synthetic; no real phone-photo accuracy or human review timing is claimed.
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run bench
+npm run test:e2e
+npm audit --json
+npm audit --omit=dev --json
+npm run build
+node bench/profile.mjs
 ```
-ANTHROPIC_API_KEY=...
-ANTHROPIC_RECEIPT_MODEL=<exact model id enabled for your account>
-```
-Set both, restart the server, then check `curl localhost:3000/api/capabilities`. It must return `{"vision":true}`. The consent checkbox then appears on the upload panel and the file goes to Anthropic only when ticked. Use an exact model ID your account can call with images and PDFs. If a hosted read fails the user sees an error, never a silent switch to OCR. Without both variables, the page says Claude reading is not set up and uploads use local OCR.
 
-## Architecture
-Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, Zod.
-- `src/app/api/extract`: upload to draft receipt. `src/app/api/protect`: verified receipt to recalls, return and warranty estimates, claim guidance. Both are stateless, size-capped, same-origin only and rate limited. Receipt content is never logged or stored server-side.
-- `src/lib/intel/`: OCR, parsing, validation, recall matching, policy rules, claim guidance. Types in `schema.ts` and `claims.ts` are authoritative.
-- `src/components/scan/`: upload, review and results. `src/components/dashboard/`: dashboard and claim dialog.
+The profile measures standalone handlers, not a complete Next.js server or Render instance. No free-host capacity guarantee follows from a laptop measurement.
 
-## Tests and measured results (2026-12-11)
-| Check | Result |
-|---|---|
-| Unit, API, security (`npm test`) | 80 passed |
-| Browser (`npm run test:e2e`) | 37 passed, includes axe accessibility, reduced motion, 390px mobile, outage and consent cases |
-| Benchmarks (`npm run bench`) | 7 passed, includes live CPSC/FDA |
-| Typecheck, lint, production build | clean |
-| `npm audit` | 0 vulnerabilities |
+## Architecture and documentation
 
-Extraction on 24 synthetic receipts: merchant 100%, date 79.2%, total 83.3%, fully correct 70.8% (17 of 24). Clean, rotated and low-contrast images are all fully correct. Heavy blur fails 4 of 4, so review is mandatory. Live recall lookup on 40 notice-derived cases: full-name recall@3 97.5%, abbreviated-name 35%. Details and method: `BENCHMARKS.md`.
+Next.js 16, React 19, TypeScript, Tailwind 4, Zod, Tesseract, Sharp and unpdf. `src/app/api/extract` produces reviewable drafts; `src/app/api/protect` evaluates verified fields. Money stays in integer cents. Backend handlers are public and stateless; process-local throttling is demo-grade.
 
-## Data sources
-CPSC SaferProducts recall API and openFDA food enforcement API, queried live. Store return rules in `src/lib/intel/policy-data.ts`, each with a source link. See `DATA_SOURCES.md`.
-
-## Known limitations
-- Receipts tested are synthetic. No real phone photos, no human-timed run.
-- Blurry photos are not reliably readable. The user must correct them.
-- Abbreviated product names on receipts often miss recalls. A clean result is not proof of safety.
-- Return and warranty dates are estimates from encoded store rules, not legal advice.
-- Rate limiting is in process memory. A public deployment needs ingress limits, billing controls and PDF resource testing. See `SECURITY_AUDIT.md`.
-- Hosted Claude extraction is untested without a provider key and model.
-- Purchases live in browser localStorage only. No accounts or database.
-
-More: `API_CONTRACTS.md`, `DEPLOYMENT.md`, `FRONTEND_HANDOFF.md`, `HANDOFF.md`.
+`API_CONTRACTS.md`, `DATA_SOURCES.md`, `DEPLOYMENT.md`, `SECURITY_AUDIT.md`, `HANDOFF.md` and `FRONTEND_HANDOFF.md` describe contracts, sources, deployment limits and acceptance status.

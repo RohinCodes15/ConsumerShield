@@ -10,7 +10,9 @@ interface Label {
   subtotalCents: number; taxCents: number; discountCents: number; totalCents: number; printedReturnDays: number | null;
 }
 
-const dir = path.join(__dirname, "receipts");
+// BENCH_CORPUS=holdout scores the independent seed set; default is the dev corpus.
+const corpus = process.env.BENCH_CORPUS ?? "receipts";
+const dir = path.join(__dirname, corpus);
 const labels: Label[] = JSON.parse(readFileSync(path.join(dir, "labels.json"), "utf8"));
 
 const bigrams = (s: string) => { const t = s.toLowerCase().replace(/[^a-z0-9]/g, ""); const out = new Map<string, number>(); for (let i = 0; i < t.length - 1; i++) out.set(t.slice(i, i + 2), (out.get(t.slice(i, i + 2)) ?? 0) + 1); return out; };
@@ -49,7 +51,7 @@ describe("extraction benchmark", () => {
     for (const l of labels) {
       const bytes = new Uint8Array(readFileSync(path.join(dir, `${l.id}.png`)));
       const t0 = performance.now();
-      const res = await extractReceipt(bytes, { today: "2026-12-11", useVision: false });
+      const res = await extractReceipt(bytes, { today: "2026-12-11" });
       const ms = Math.round(performance.now() - t0);
       if (!res.ok) { rows.push({ id: l.id, variant: l.variant, merchant: false, date: false, total: false, tax: false, returnDays: false, itemsTruth: l.items.length, itemsPred: 0, itemsMatched: 0, itemsPriceOnly: 0, allCorrect: false, flagged: true, overall: 0, ms, failed: res.code }); continue; }
       rows.push({ ...scoreOne(l, res.data.draft), ms });
@@ -65,7 +67,7 @@ describe("extraction benchmark", () => {
       v.n++; v.allCorrect += r.allCorrect ? 1 : 0; v.itemRecall += r.itemsMatched / r.itemsTruth;
     }
     const summary = {
-      receipts: n, generatedBy: "bench/make-receipts.mjs (synthetic, seeded)",
+      receipts: n, generatedBy: "bench/make-receipts.mjs (synthetic, seeded)", corpus,
       merchantAccuracyPct: pct(sum((r) => +r.merchant)), dateAccuracyPct: pct(sum((r) => +r.date)), totalAccuracyPct: pct(sum((r) => +r.total)),
       taxAccuracyPct: pct(sum((r) => +r.tax)), printedReturnDaysAccuracyPct: pct(sum((r) => +r.returnDays)),
       itemRecallPct: Math.round((matched / truthItems) * 1000) / 10, itemPrecisionPct: Math.round((matched / Math.max(1, predItems)) * 1000) / 10,
@@ -75,7 +77,7 @@ describe("extraction benchmark", () => {
       latencyMs: { median: lat[Math.floor(n / 2)], p90: lat[Math.floor(n * 0.9)], max: lat[n - 1] },
       byVariant: Object.fromEntries(Object.entries(byVariant).map(([k, v]) => [k, { receipts: v.n, fullyCorrect: v.allCorrect, itemRecallPct: Math.round((v.itemRecall / v.n) * 1000) / 10 }])),
     };
-    writeFileSync(path.join(__dirname, "results-extraction.json"), JSON.stringify({ summary, rows }, null, 1));
+    writeFileSync(path.join(__dirname, corpus === "receipts" ? "results-extraction.json" : `results-extraction-${corpus}.json`), JSON.stringify({ summary, rows }, null, 1));
     console.log(JSON.stringify(summary, null, 1));
     expect(rows).toHaveLength(24);
     expect(rows.every((r) => Number.isFinite(r.ms) && r.ms >= 0)).toBe(true);

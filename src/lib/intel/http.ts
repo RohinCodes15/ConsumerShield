@@ -36,7 +36,7 @@ export async function boundedBody(request: Request, limit: number): Promise<Uint
   return bytes;
 }
 
-/** No cookie-backed accounts exist; reject cross-origin browser requests that could consume paid inference. */
+/** No cookie-backed accounts exist; reject cross-origin browser requests that could consume local processing resources. */
 export function requestOriginError(request: Request): ApiError | null {
   const origin = request.headers.get("origin");
   if (request.headers.get("sec-fetch-site") === "cross-site") return fail("bad-request", "Cross-site requests are not supported.");

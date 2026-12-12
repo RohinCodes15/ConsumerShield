@@ -30,3 +30,21 @@ it("times out worker startup and disposes a worker that arrives after the deadli
  await vi.advanceTimersByTimeAsync(0);expect(terminate).toHaveBeenCalledOnce();
  }finally{vi.useRealTimers();}
 });
+
+it("expires queued work without cancelling another caller's recognition", async () => {
+ vi.resetModules();
+ const {recognize:freshRecognize}=await import("./ocr");
+ let release: ((value:{data:{text:string;confidence:number}})=>void)|undefined;
+ mock.recognize.mockImplementationOnce(()=>new Promise(resolve=>{release=resolve;}));
+ const active=freshRecognize(new Uint8Array([1]));
+ await vi.waitFor(()=>expect(release).toBeDefined());
+ const terminateBefore=mock.terminate.mock.calls.length;
+ const controller=new AbortController();
+ const waiting=freshRecognize(new Uint8Array([2]),controller.signal);
+ const rejected=expect(waiting).rejects.toThrow("deadline");
+ controller.abort(new Error("deadline"));await rejected;
+ expect(mock.terminate.mock.calls.length).toBe(terminateBefore);
+ release!({data:{text:"active result",confidence:90}});
+ await expect(active).resolves.toMatchObject({text:"active result"});
+ await new Promise(resolve=>setTimeout(resolve,0));
+});

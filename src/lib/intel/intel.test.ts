@@ -78,9 +78,9 @@ describe("recall matching", () => {
     const [m] = rankMatches(item("ACME HTR SPC HT-2000", "HT-2000"), [n]);
     expect(m.level).toBe("listed");
   });
-  it("tolerates OCR letter/digit confusion in a model number", () => {
+  it("keeps OCR letter/digit confusion as possible until the identifier is verified", () => {
     const n = notice({ title: "Acme Recalls Space Heaters", text: "Acme space heater model HT-2050", productNames: ["Acme Space Heater"] });
-    expect(rankMatches(item("ACME HTR SPC HT-ZO5O", "HT-ZO5O"), [n])[0]?.level).toBe("listed");
+    expect(rankMatches(item("ACME HTR SPC HT-ZO5O", "HT-ZO5O"), [n])[0]?.level).toBe("possible");
   });
   it("never lists on name alone", () => {
     const n = notice({ title: "Acme Recalls Space Heaters", text: "Acme space heater", productNames: ["Acme Space Heater"] });
@@ -191,7 +191,7 @@ describe("upload validation and API boundaries", () => {
     expect(validateUpload(huge)).toMatchObject({ ok: false, code: "too-large" });
   });
   it("extractReceipt refuses invalid bytes before any processing", async () => {
-    const r = await extractReceipt(new TextEncoder().encode("not a receipt, just text"), { today: TODAY, useVision: false });
+    const r = await extractReceipt(new TextEncoder().encode("not a receipt, just text"), { today: TODAY });
     expect(r).toMatchObject({ ok: false, code: "unsupported-type" });
   });
   it("rate limits per key and recovers after the window", () => {
@@ -208,7 +208,7 @@ describe("upload validation and API boundaries", () => {
   });
   it("does not log receipt content while extracting", async () => {
     const spies = (["log", "info", "warn", "error", "debug"] as const).map((m) => vi.spyOn(console, m).mockImplementation(() => {}));
-    await extractReceipt(new TextEncoder().encode("SECRET-RECEIPT-CONTENT 4111111111111111"), { today: TODAY, useVision: false });
+    await extractReceipt(new TextEncoder().encode("SECRET-RECEIPT-CONTENT 4111111111111111"), { today: TODAY });
     for (const s of spies) expect(JSON.stringify(s.mock.calls)).not.toContain("SECRET-RECEIPT-CONTENT");
     spies.forEach((s) => s.mockRestore());
   });

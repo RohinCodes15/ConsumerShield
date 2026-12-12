@@ -1,8 +1,8 @@
 {
   "receipts": 1,
   "mode": "real OCR + verified schema + live official recall queries + claim guidance; simulated user acceptance of unchanged draft; excludes review time, HTTP transport and browser rendering",
-  "extractionMs": 523,
-  "totalMs": 854,
+  "extractionMs": 539,
+  "totalMs": 6765,
   "recallClaims": 1,
   "generatedOn": "2026-12-11"
 }

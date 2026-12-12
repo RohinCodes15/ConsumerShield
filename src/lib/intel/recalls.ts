@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { RecallNotice } from "./notice";
-import { looksLikeFood, normalizeName } from "./normalize";
+import { isStrongModel, looksLikeFood, normalizeName } from "./normalize";
 import type { ReceiptItem } from "./schema";
 import { rankMatches, type RecallMatch } from "./match";
 
@@ -128,9 +128,12 @@ export function mapFda(raw: unknown): RecallNotice[] {
 export interface CpscQuery { readonly param: "RecallTitle" | "ProductName"; readonly value: string }
 
 /** Up to three queries per item: the brand against titles, and product words against product names. */
-export function queriesFor(item: Pick<ReceiptItem, "name">): CpscQuery[] {
+export function queriesFor(item: Pick<ReceiptItem, "name" | "model" | "upc">): CpscQuery[] {
   const n = normalizeName(item.name);
   const out: CpscQuery[] = [];
+  // Search identifiers before generic product words, within the same three-query budget.
+  if (isStrongModel(item.model)) out.push({ param: "ProductName", value: sanitizeQuery(item.model) });
+  else if (item.upc) out.push({ param: "ProductName", value: sanitizeQuery(item.upc) });
   if (n.brand) out.push({ param: "RecallTitle", value: sanitizeQuery(n.brand) });
   const nouns = n.nouns.filter((t) => t.length >= 3);
   if (nouns.length >= 2) out.push({ param: "ProductName", value: sanitizeQuery(nouns.slice(0, 2).join(" ")) });
@@ -153,10 +156,10 @@ export async function lookupRecalls(item: ReceiptItem, deps: RecallDeps = {}): P
     source: "CPSC",
     run: async () => mapCpsc(await getJson(`${CPSC_BASE}?format=json&${q.param}=${encodeURIComponent(q.value)}`, deps)),
   }));
-  if (looksLikeFood(item.name)) {
-    const phrase = sanitizeQuery(normalizeName(item.name).tokens.slice(0, 3).join(" "));
+  if (looksLikeFood(item.name) || item.upc) {
+    const phrase = item.upc ?? sanitizeQuery(normalizeName(item.name).tokens.slice(0, 3).join(" "));
     if (phrase.length >= 3) {
-      const url = `${FDA_FOOD_BASE}?search=${encodeURIComponent(`product_description:"${phrase}"`)}&sort=report_date:desc&limit=${FDA_LIMIT}`;
+      const url = `${FDA_FOOD_BASE}?search=${encodeURIComponent(item.upc ? `code_info:"${phrase}"` : `product_description:"${phrase}"`)}&sort=report_date:desc&limit=${FDA_LIMIT}`;
       jobs.push({ source: "FDA food", run: async () => mapFda(await getJson(url, deps)) });
     }
   }

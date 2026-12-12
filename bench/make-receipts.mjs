@@ -1,6 +1,6 @@
 // Renders synthetic receipts to PNG and writes ground-truth labels. Everything here is made up.
 import { chromium } from "@playwright/test";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -28,14 +28,18 @@ const VARIANTS = [
   { id: "low-contrast", scale: 1.5, filter: "contrast(0.6) brightness(1.15)", rotate: 0, color: "#555" },
   { id: "heavy-blur", scale: 1, filter: "blur(1.4px)", rotate: 0, color: "#222" },
 ];
-let seed = 7;
+// Defaults reproduce the committed dev corpus. RECEIPT_SEED / RECEIPT_OUT make an independent held-out set.
+const SEED = Number(process.env.RECEIPT_SEED ?? 7);
+const OUT = process.env.RECEIPT_OUT ?? path.join(here, "receipts");
+const SHIFT = SEED === 7 ? 0 : SEED % 7;
+let seed = SEED;
 const rnd = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
 const pick = (xs, n) => { const a = [...xs]; const out = []; while (out.length < n) out.push(a.splice(Math.floor(rnd() * a.length), 1)[0]); return out; };
 
 const specs = [];
 for (let i = 0; i < 24; i++) {
   const v = VARIANTS[i % VARIANTS.length];
-  const [iso, fmt] = DATES[i % DATES.length];
+  const [iso, fmt] = DATES[(i + SHIFT) % DATES.length];
   const [y, m, d] = iso.split("-");
   const n = 2 + (i % 3);
   const items = pick(POOL, n).map(([name, price, model]) => {
@@ -47,7 +51,7 @@ for (let i = 0; i < 24; i++) {
   const subtotal = items.reduce((a, it) => a + it.totalCents, 0);
   const tax = Math.round((subtotal - discount) * 0.07);
   const total = subtotal - discount + tax;
-  specs.push({ id: `r${String(i + 1).padStart(2, "0")}-${v.id}`, variant: v.id, merchant: MERCHANTS[i % MERCHANTS.length], date: iso, dateText: fmt(y, m, d),
+  specs.push({ id: `r${String(i + 1).padStart(2, "0")}-${v.id}`, variant: v.id, merchant: MERCHANTS[(i + SHIFT) % MERCHANTS.length], date: iso, dateText: fmt(y, m, d),
     items, subtotalCents: subtotal, discountCents: discount, taxCents: tax, totalCents: total, printedReturnDays: i % 3 === 0 ? 30 : null });
 }
 
@@ -66,14 +70,15 @@ ${row("SUBTOTAL", money(s.subtotalCents))}${row("TAX 7%", money(s.taxCents))}${r
 <div style="font-size:13px">VISA ****1234</div><div style="font-size:13px">${s.printedReturnDays ? `Returns accepted within ${s.printedReturnDays} days with receipt.` : "Thank you for shopping"}</div></div></body></html>`;
 }
 
+mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
 for (const s of specs) {
   const v = VARIANTS.find((x) => x.id === s.variant);
   const page = await browser.newPage({ viewport: { width: 420, height: 130 + s.items.length * 40 + 260 }, deviceScaleFactor: v.scale });
   await page.setContent(html(s, v));
-  await page.screenshot({ path: path.join(here, "receipts", `${s.id}.png`) });
+  await page.screenshot({ path: path.join(OUT, `${s.id}.png`) });
   await page.close();
 }
 await browser.close();
-writeFileSync(path.join(here, "receipts", "labels.json"), JSON.stringify(specs, null, 1));
+writeFileSync(path.join(OUT, "labels.json"), JSON.stringify(specs, null, 1));
 console.log(`wrote ${specs.length} receipts`);

@@ -19,7 +19,7 @@ it("enforces actual chunked bytes and cancels oversized streams",async()=>{
  expect(await boundedBody(new Request("http://localhost",{method:"POST",body:stream,duplex:"half"} as RequestInit),10)).toMatchObject({code:"too-large"});expect(cancel).toHaveBeenCalled();
  expect((await protect(new Request("http://localhost/api/protect",{method:"POST",body:" ".repeat(102401)}))).status).toBe(413);
 });
-it("blocks cross-site paid processing and ignores untrusted proxy addresses",async()=>{
+it("blocks cross-site processing and ignores untrusted proxy addresses",async()=>{
  expect((await extract(new Request("http://localhost/api/extract",{method:"POST",headers:{origin:"https://evil.test"}}))).status).toBe(400);
  expect(clientKey(new Headers({"x-forwarded-for":"attacker"}))).toBe("shared");
 });

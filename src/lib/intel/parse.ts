@@ -1,4 +1,5 @@
 import { parseCents } from "./money";
+import { repairItemName } from "./normalize";
 import type { ReceiptItem } from "./schema";
 
 export interface ParsedReceipt {
@@ -112,6 +113,7 @@ function parseItemLine(line: string): ReceiptItem | null {
 
   if (rest.replace(/[^A-Za-z]/g, "").length < 2) return null;
   if (rest.length > 120) rest = rest.slice(0, 120);
+  rest = repairItemName(rest);
   const model = extractModel(rest);
   return { name: rest, quantity, totalCents, ...(unitCents !== undefined ? { unitCents } : {}), ...(upc ? { upc } : {}), ...(model ? { model } : {}) };
 }

@@ -7,7 +7,6 @@ import { deriveAlerts } from "@/lib/alerts";
 import { addDays, addMonths, formatDay, formatMoney, todayIso } from "@/lib/dates";
 import { SAMPLE_RECEIPTS, purchaseFromSample } from "@/lib/purchases";
 import { addPurchase } from "@/lib/store";
-import { hostedAiAvailable } from "@/lib/intel/client";
 import { Icon } from "@/components/ui/Icon";
 import { UploadFlow } from "./UploadFlow";
 
@@ -31,14 +30,10 @@ export function ScanDemo() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [sampleIndex, setSampleIndex] = useState(0);
   const [upload, setUpload] = useState<File | null>(null);
-  const [aiAvailable, setAiAvailable] = useState<boolean | null>(null);
-  const [aiConsent, setAiConsent] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const sample = SAMPLE_RECEIPTS[sampleIndex % SAMPLE_RECEIPTS.length];
-
-  useEffect(() => { hostedAiAvailable().then(setAiAvailable); }, []);
 
   useEffect(() => {
     if (phase !== "scanning") return;
@@ -81,7 +76,7 @@ export function ScanDemo() {
   const preview = phase === "done" ? purchaseFromSample(sample, todayIso(), "preview", "sample-scan") : null;
   const topAlert = preview ? deriveAlerts([preview], todayIso())[0] : undefined;
 
-  if (upload) return <UploadFlow file={upload} consentToHostedAi={aiConsent} onReset={resetUpload} />;
+  if (upload) return <UploadFlow file={upload} onReset={resetUpload} />;
 
   return (
     <div className="grid gap-6 rounded-2xl border border-line bg-canvas p-4 sm:p-6 lg:grid-cols-[1fr_1.05fr] lg:gap-8">
@@ -126,13 +121,6 @@ export function ScanDemo() {
               </label>
               {fileError && <p role="alert" className="mt-2 text-sm text-danger">{fileError}</p>}
             </div>
-            {aiAvailable && (
-              <label className="flex max-w-sm items-start gap-2 text-[13px] text-muted">
-                <input type="checkbox" checked={aiConsent} onChange={(e) => setAiConsent(e.target.checked)} className="mt-0.5" />
-                <span>Use Claude (Anthropic) to read my next upload. The file is sent to Anthropic. Otherwise it is read on this app&apos;s server.</span>
-              </label>
-            )}
-            {aiAvailable === false && <p className="max-w-sm text-[13px] text-muted">Claude reading is not set up on this server. Uploads use built-in text recognition, so check every field.</p>}
             <p className="max-w-sm text-[13px] text-muted">Your upload is read once on the server and never saved. The sample receipt is made up.</p>
           </div>
         )}

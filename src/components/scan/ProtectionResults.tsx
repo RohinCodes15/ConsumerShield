@@ -38,9 +38,9 @@ function Source({ source, caveats }: { source: SourceRef | null; caveats: readon
 
 const daysText = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
 
-function ReturnBlock({ r, merchant }: { r: ReturnResult; merchant: string }) {
+function ReturnBlock({ r, merchant, itemName }: { r: ReturnResult; merchant: string; itemName?: string }) {
   return (
-    <section aria-label="Return window" className="rounded-xl border border-line bg-white p-4">
+    <section aria-label={itemName ? `Return window for ${itemName}` : "Return window"} className="rounded-xl border border-line bg-white p-4">
       <p className="flex flex-wrap items-center gap-2">
         <Icon name="clock" />
         <span className="text-base">
@@ -94,12 +94,12 @@ function RecallBlock({ item, onRetry }: { item: ItemProtection; onRetry: () => v
   const listed = top.level === "listed";
   return (
     <div className={`rounded-lg p-3 text-sm ${listed ? "bg-danger-soft text-danger" : "bg-warn-soft text-warn"}`}>
-      <p className="flex items-center gap-2"><Icon name="alert" /> {listed ? "Your model is listed in a recall notice" : "Possible match, not confirmed"}</p>
+      <p className="flex items-center gap-2"><Icon name="alert" /> {listed ? "Your product identifier is listed in a recall notice" : "Possible match, not confirmed"}</p>
       <ul className="mt-2 space-y-3 text-ink">
         {rc.matches.map((m) => (
           <li key={`${m.notice.source}-${m.notice.id}`}>
             <a href={m.notice.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{m.notice.title}</a>
-            <span className="text-muted"> ({m.notice.source === "cpsc" ? "CPSC" : "FDA"}, {formatDay(m.notice.publishedOn)}, {m.level === "listed" ? "model listed" : "possible"})</span>
+            <span className="text-muted"> ({m.notice.source === "cpsc" ? "CPSC" : "FDA"}, {formatDay(m.notice.publishedOn)}, {m.level === "listed" ? "identifier listed" : "possible"})</span>
             {m.notice.hazard && <p className="mt-0.5 text-muted">{m.notice.hazard}</p>}
             {m.notice.remedy && <p className="mt-0.5">Remedy offered: {m.notice.remedy}</p>}
             <details className="mt-1"><summary className="cursor-pointer text-muted underline underline-offset-4">Why this match</summary>
@@ -108,7 +108,7 @@ function RecallBlock({ item, onRetry }: { item: ItemProtection; onRetry: () => v
           </li>
         ))}
       </ul>
-      <p className="mt-2">{listed ? "Recalls often cover only some units. Check the serial number or date code listed in the notice." : "We matched on the product name. Read the notice to see whether it covers yours."}</p>
+      <p className="mt-2">{listed ? "Recalls often cover only some units. Check the serial number or date code listed in the notice." : "Some product details match. Verify the exact model, barcode, lot and date in the notice."}</p>
     </div>
   );
 }
@@ -128,6 +128,7 @@ export function ProtectionResults({ result, onSave, onRetry, onRestart }: Props)
           <li key={it.name} className="space-y-3 rounded-xl border border-line bg-white p-4">
             <p className="text-base">{it.name}</p>
             <RecallBlock item={it} onRetry={onRetry} />
+            {it.returns && <ReturnBlock r={it.returns} merchant={result.merchant} itemName={it.name} />}
             <WarrantyLine w={it.warranty} />
           </li>
         ))}

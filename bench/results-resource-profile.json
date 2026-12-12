@@ -1,0 +1,71 @@
+{
+  "mode": "standalone handlers; fresh process; no Next server, HTTP, browser or human review; native host CPU, not Render emulation",
+  "node": "v26.8.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "moduleLoadMs": 228,
+  "baselineRssBytes": 85458944,
+  "peakRssBytes": 344064000,
+  "concurrentResults": [
+    "ok",
+    "ok"
+  ],
+  "measurements": [
+    {
+      "name": "cold-first-extraction",
+      "ms": 619,
+      "ok": true,
+      "code": null,
+      "rssBytes": 178176000
+    },
+    {
+      "name": "warm-1",
+      "ms": 302,
+      "ok": true,
+      "code": null,
+      "rssBytes": 194199552
+    },
+    {
+      "name": "warm-2",
+      "ms": 262,
+      "ok": true,
+      "code": null,
+      "rssBytes": 192167936
+    },
+    {
+      "name": "warm-3",
+      "ms": 261,
+      "ok": true,
+      "code": null,
+      "rssBytes": 192512000
+    },
+    {
+      "name": "warm-4",
+      "ms": 263,
+      "ok": true,
+      "code": null,
+      "rssBytes": 188448768
+    },
+    {
+      "name": "warm-5",
+      "ms": 268,
+      "ok": true,
+      "code": null,
+      "rssBytes": 188530688
+    },
+    {
+      "name": "adaptive-heavy-blur",
+      "ms": 4646,
+      "ok": true,
+      "code": null,
+      "rssBytes": 215744512
+    },
+    {
+      "name": "12MP-input",
+      "ms": 1620,
+      "ok": true,
+      "code": null,
+      "rssBytes": 261865472
+    }
+  ]
+}
