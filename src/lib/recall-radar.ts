@@ -2,13 +2,14 @@ import { formatDay } from "./dates";
 import type { ProtectionResponse } from "./intel/claims";
 import { savedRecall, savedSources } from "./intel/save";
 import { VerifiedReceiptSchema, type ApiResult, type VerifiedReceipt } from "./intel/schema";
-import { NO_MATCH_SUFFIX, type RadarState } from "./protection-copy";
+import { DEMO_RECALL_NOTE, INCOMPLETE_NOTE, NO_MATCH_SUFFIX, SKIPPED_NOTE, UNAVAILABLE_NOTE, UNCHECKED_NOTE, type RadarState } from "./protection-copy";
 import type { Purchase, SavedProtection } from "./purchases";
 
 export type { RadarState };
 export type SavedRecall = SavedProtection["recalls"][number];
 
 const MAX_KEPT_NOTICES = 5;
+const MAX_CENTS = 10_000_000;
 
 /** Only CPSC can list a receipt's model. FDA records carry no model, so they stay "possible" whatever was saved. */
 export const effectiveLevel = (r: SavedRecall): "listed" | "possible" => (r.source === "fda" ? "possible" : r.level);
@@ -45,7 +46,7 @@ export function radarSummary(purchases: readonly Purchase[]): Record<RadarState,
 export function recheckReceipt(p: Purchase): VerifiedReceipt {
   return VerifiedReceiptSchema.parse({
     merchant: p.merchant.slice(0, 80), purchaseDate: p.purchasedOn,
-    items: [{ name: p.item.slice(0, 120), quantity: 1, totalCents: Math.max(0, Math.round(p.price * 100)) }],
+    items: [{ name: p.item.slice(0, 120), quantity: 1, totalCents: Math.min(MAX_CENTS, Math.max(0, Math.round(p.price * 100))) }],
     subtotalCents: null, taxCents: null, discountCents: null, totalCents: null, printedReturnDays: null,
     confidence: { merchant: 0, purchaseDate: 0, items: 0, totals: 0, overall: 0 }, issues: [], extractor: "manual",
   });
@@ -85,4 +86,17 @@ export function interpretRecheck(prev: SavedProtection, result: ApiResult<Protec
       recallPartial: recall.partial, recallSources: savedSources(recall.checked),
     },
   };
+}
+
+/** The plain sentence for states that have no notice to show. */
+export function stateNote(p: Purchase): string | null {
+  switch (radarState(p)) {
+    case "none": return noMatchLine(p);
+    case "incomplete": return INCOMPLETE_NOTE;
+    case "unavailable": return UNAVAILABLE_NOTE;
+    case "skipped": return SKIPPED_NOTE;
+    case "unchecked": return UNCHECKED_NOTE;
+    case "demo": return DEMO_RECALL_NOTE;
+    default: return null;
+  }
 }

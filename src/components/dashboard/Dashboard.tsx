@@ -11,6 +11,7 @@ import { groupPurchases, type PurchaseGroup } from "@/lib/timeline";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ClaimSheet } from "./ClaimSheet";
 import { PurchaseCard } from "./PurchaseCard";
+import { RecallRadar } from "./RecallRadar";
 
 const SEVERITY_STYLE: Record<Severity, { badge: string; label: string }> = {
   urgent: { badge: "bg-danger-soft text-danger", label: "Act soon" },
@@ -128,6 +129,8 @@ export function Dashboard() {
           </button>
         )}
       </section>
+
+      <RecallRadar purchases={purchases} />
 
       <section aria-labelledby="purchases-title">
         <div className="mb-5 flex items-end justify-between gap-3">

@@ -96,3 +96,14 @@ Backend: src/lib/intel/{http,ratelimit,ocr,extract,parse,validate,schema,vision,
 - UI: `ProtectionTimeline.tsx` (horizontal from md, vertical below, evidence panel, `layoutId` selection ring, `pathLength` rings), `PurchaseCard.tsx`, `TrustGlyph.tsx`, `TrustChip.tsx`.
 
 TDD evidence (branch `feat/p1-timeline`): RED = `timeline.test.ts` (missing module) and `timeline.spec.ts` (10 of 12 failing). GREEN = tsc and eslint clean, 201 unit tests, 77 Playwright tests (scanner, photos, workflow, health, site, storage, timeline, axe, reduced motion, 320 px overflow). Coverage was not measured.
+
+## Recall Radar (P2)
+
+- `src/lib/recall-radar.ts`: pure state (`radarState`), wording (`noMatchLine`), ordering, and `interpretRecheck`. All words live in `protection-copy.ts`.
+- States: listed, possible, none found, incomplete, unavailable, not searched, not checked, demo. FDA matches are always "possible" and link to "Search FDA for this product". "No listed recall found" names only the sources that answered and the day, and says it is not a safety result.
+- Saved notices now keep hazard, remedy and why they matched. The searched sources are saved as `recallSources`.
+- Re-check posts a one-line receipt (name, merchant, date, price) to the existing `/api/protect`. Models and barcodes are not saved, so a re-check merges: it adds notices and never removes an earlier match. Unavailable, rate-limited and failed re-checks change nothing saved.
+- The radar sweep and the pulsing dot run only while a real request is in flight. At rest nothing moves. Nothing runs in the background.
+- UI: `RecallRadar.tsx` (owns request state), `RadarDial.tsx`, `RecallCard.tsx`.
+
+TDD evidence (branch `feat/p2-recall-radar`): RED = `recall-radar.test.ts` (missing module), a `save.test.ts` case (no hazard saved), and `radar.spec.ts` (failing before the UI). GREEN = tsc and eslint clean, 222 unit tests, 93 Playwright tests (16 new radar tests with axe, reduced motion, 320 px). Coverage was not measured. Browser tests mock `/api/protect`; no real CPSC or FDA request was made by P2 tests.

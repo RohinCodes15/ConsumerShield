@@ -1,5 +1,7 @@
 import { formatDay, formatMoney } from "@/lib/dates";
 import type { Purchase } from "@/lib/purchases";
+import { RECALL_STATE_LABEL } from "@/lib/protection-copy";
+import { radarState, stateNote } from "@/lib/recall-radar";
 import { removePurchase } from "@/lib/store";
 import { deriveTimeline, nextDeadline } from "@/lib/timeline";
 import { Icon } from "@/components/ui/Icon";
@@ -26,15 +28,7 @@ export function PurchaseCard({ purchase, today }: { purchase: Purchase; today: s
         </summary>
         <div className="space-y-4 border-t border-line p-4 text-sm">
           <ProtectionTimeline purchase={purchase} today={today} />
-          {prot && (
-            <p className="text-muted">
-              {prot.recalls.length > 0
-                ? `${prot.recalls.length} possible recall ${prot.recalls.length === 1 ? "notice" : "notices"}. See the alerts above.`
-                : prot.recallCheck === "ok"
-                  ? `No recall notice matched${prot.recallCheckedOn ? ` on ${formatDay(prot.recallCheckedOn)}` : ""}. That is not proof the product is safe.`
-                  : "The recall check did not finish. Try again later."}
-            </p>
-          )}
+          {prot && <p className="text-muted">{radarState(purchase) === "listed" || radarState(purchase) === "possible" ? `${RECALL_STATE_LABEL[radarState(purchase)]}. See Recall Radar above.` : stateNote(purchase)}</p>}
           <button type="button" onClick={() => removePurchase(purchase.id)} className="inline-flex items-center gap-1.5 text-muted underline underline-offset-4 hover:text-danger">
             <Icon name="trash" /> Remove this purchase
           </button>
