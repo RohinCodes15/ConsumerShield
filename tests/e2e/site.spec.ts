@@ -11,7 +11,7 @@ const scanSample = async (page: Page) => {
 test.describe("landing and scan", () => {
   test("states the value in the headline and scans a sample receipt", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("protection you can act on");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("dates and notices you can act on");
     await scanSample(page);
     const scan = page.locator("#scan");
     await expect(scan.getByText("Return by")).toBeVisible();

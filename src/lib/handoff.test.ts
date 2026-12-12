@@ -12,6 +12,13 @@ describe("savedReceipt", () => {
   it("names the store, counts the lines and points at the first one", () => {
     expect(savedReceipt(rows, "r1")).toEqual({ receiptId: "r1", merchant: "Apple", count: 2, firstId: "a", claimTarget: null });
   });
+  it("never opens a recall claim, because a recall may rest on a possible match", () => {
+    const claim = (kind: "return" | "recall") => ({ kind }) as never;
+    const withClaims = [row({ id: "a", receiptId: "r9", protection: { claims: [claim("recall"), claim("return")] } as never }), row({ id: "b", receiptId: "r9" })];
+    expect(savedReceipt(withClaims, "r9")?.claimTarget).toEqual({ purchaseId: "a", reason: "return" });
+    const onlyRecall = [row({ id: "a", receiptId: "r8", protection: { claims: [claim("recall")] } as never })];
+    expect(savedReceipt(onlyRecall, "r8")?.claimTarget).toBeNull();
+  });
   it("is null for an unknown, missing or malformed id, so a hand-edited URL shows nothing", () => {
     expect(savedReceipt(rows, "nope")).toBeNull();
     expect(savedReceipt(rows, null)).toBeNull();

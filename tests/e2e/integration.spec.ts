@@ -105,6 +105,9 @@ test.describe("save and go straight to", () => {
     await page.getByLabel(/I checked the merchant/).check();
     await page.getByRole("button", { name: "Check protection" }).click();
     await expect(page.getByText("Analysis finished with gaps")).toBeVisible({ timeout: 40_000 });
+    // Screen readers must hear the same thing: not "complete" when a check did not finish.
+    await expect(page.getByRole("img", { name: /^Analysis finished with gaps/ })).toBeVisible();
+    await expect(page.getByRole("img", { name: /^Analysis complete/ })).toHaveCount(0);
     await expect(page.getByText("Analysis complete", { exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: "Save and see Recall Radar" }).click();
     await expect(page).toHaveURL(/\/app$/);

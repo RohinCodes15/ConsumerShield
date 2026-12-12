@@ -164,7 +164,7 @@ export function Dashboard() {
           <h1 id="attention-title" className="text-[32px] leading-9 tracking-[-0.02em] sm:text-h2-md">
             {alerts.length === 0 ? "You're all caught up" : `${alerts.length} ${alerts.length === 1 ? "thing needs" : "things need"} your attention`}
           </h1>
-          <Link href="/#scan" className="inline-flex h-[43px] items-center gap-2 rounded-md bg-lime px-4 text-sm text-ink transition-[background-color,transform] duration-300 ease-ramp hover:bg-lime-hover active:scale-[0.98]"><Icon name="shield-check" size={18} /> Scan a receipt</Link>
+          <Link href="/#scan" className="inline-flex h-[43px] items-center gap-2 rounded-md bg-ink px-4 text-sm text-white transition-[background-color,transform] duration-300 ease-ramp hover:bg-night-hover active:scale-[0.98]"><Icon name="shield-check" size={18} /> Scan a receipt</Link>
         </div>
         {alerts.length === 0 ? (
           <div className="rounded-xl border border-dashed border-line-strong p-8 text-center">
@@ -203,6 +203,7 @@ export function Dashboard() {
           <>
             <PurchaseFilters filter={filter} query={query} counts={filterCounts} onFilter={setFilter} onQuery={setQuery} />
             {!filtering && !allGroups.some((g) => g.next) && <p className="mb-4 rounded-lg bg-canvas p-3 text-sm">No open deadlines. Every protection on file has closed or has no verified date. Open a purchase to see why.</p>}
+            <p className="sr-only" role="status">{filtering ? `Showing ${visible.length} of ${purchases.length} purchases` : ""}</p>
             {filtering && visible.length === 0 ? (
               <div className="rounded-xl border border-dashed border-line-strong p-8 text-center">
                 <p className="text-muted">No purchases match. Try a different filter or search.</p>

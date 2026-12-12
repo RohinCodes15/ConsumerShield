@@ -101,7 +101,7 @@ export function ScannerFlow({ file, extract, onReset }: Props) {
       <h3 ref={heading} tabIndex={-1} className="sr-only">{TITLES[state.phase]}</h3>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:gap-8">
         <div className="self-start lg:sticky lg:top-24">
-          <ScanSheet fileName={file.name} previewUrl={previewUrl} scanning={state.phase === "reading"} done={state.phase === "review" || state.phase === "checking" || state.phase === "results"} />
+          <ScanSheet fileName={file.name} previewUrl={previewUrl} scanning={state.phase === "reading"} done={state.phase === "review" || state.phase === "checking" || (state.phase === "results" && !done.gaps)} />
         </div>
 
         <div className="min-w-0">
@@ -143,10 +143,10 @@ export function ScannerFlow({ file, extract, onReset }: Props) {
           {state.phase === "results" && outcomes && (
             <div className="space-y-6">
               <div>
-                <ProtectionBranches outcomes={outcomes} caption={<><p className="text-sm">{done.title}</p><p className="text-xs text-muted">{done.note}</p></>} />
+                <ProtectionBranches outcomes={outcomes} gaps={done.gaps} title={done.title} caption={<><p className="text-sm">{done.title}</p><p className="text-xs text-muted">{done.note}</p></>} />
               </div>
               <ProtectionCards outcomes={outcomes} claims={state.result.claims} />
-              <ProtectionResults result={state.result} canClaim={state.result.claims.length > 0} onSave={(next) => save(state.receipt, state.result, next)} onRetry={() => runCheck(state.draft, state.receipt)} onRestart={onReset} />
+              <ProtectionResults result={state.result} canClaim={state.result.claims.some((c) => c.kind !== "recall")} onSave={(next) => save(state.receipt, state.result, next)} onRetry={() => runCheck(state.draft, state.receipt)} onRestart={onReset} />
             </div>
           )}
         </div>

@@ -19,8 +19,9 @@ export function savedReceipt(purchases: readonly Purchase[], id: string | null):
   if (!id || !RECEIPT_ID.test(id)) return null;
   const lines = purchases.filter((p) => p.receiptId === id);
   if (lines.length === 0) return null;
-  const withClaim = lines.find((p) => p.protection?.claims?.[0]);
-  const claimTarget = withClaim?.protection?.claims?.[0] ? { purchaseId: withClaim.id, reason: withClaim.protection.claims[0].kind } : null;
+  // A recall claim may rest on a possible match, so it is never opened for the user. Return and warranty claims are.
+  const pick = lines.flatMap((p) => (p.protection?.claims ?? []).filter((c) => c.kind !== "recall").map((c) => ({ purchaseId: p.id, reason: c.kind })))[0];
+  const claimTarget = pick ?? null;
   return { receiptId: id, merchant: lines[0].merchant, count: lines.length, firstId: lines[0].id, claimTarget };
 }
 

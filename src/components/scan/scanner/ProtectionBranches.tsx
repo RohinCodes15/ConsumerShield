@@ -8,15 +8,15 @@ import type { Outcome, Tone } from "./outcomes";
 const PATHS = ["M150 4 C150 46 50 36 50 86", "M150 4 L150 86", "M150 4 C150 46 250 36 250 86"] as const;
 const TONE: Record<Tone, string> = { ok: "var(--color-ok)", warn: "var(--color-warn)", quiet: "var(--color-line-strong)" };
 
-interface Props { readonly outcomes: readonly Outcome[] | null; readonly caption?: React.ReactNode }
+interface Props { readonly outcomes: readonly Outcome[] | null; readonly caption?: React.ReactNode; readonly gaps?: boolean; readonly title?: string }
 
 /** Branches run while official sources are queried (outcomes null) and settle once real results exist. */
-export function ProtectionBranches({ outcomes, caption }: Props) {
+export function ProtectionBranches({ outcomes, caption, gaps = false, title }: Props) {
   const reduce = useReducedMotion();
   const done = outcomes !== null;
   return (
-    <div className="relative" role="img" aria-label={done ? "Analysis complete: return, warranty and recall results below." : "Checking return, warranty and recall sources."}>
-      <div className="flex flex-col items-center gap-1 text-center"><ShieldMark size={56} checked={done} working={!done} />{caption}</div>
+    <div className="relative" role="img" aria-label={done ? `${title ?? "Analysis complete"}: return, warranty and recall results below.` : "Checking return, warranty and recall sources."}>
+      <div className="flex flex-col items-center gap-1 text-center"><ShieldMark size={56} checked={done && !gaps} working={!done} />{caption}</div>
       <svg viewBox="0 0 300 90" preserveAspectRatio="none" className="mt-3 hidden h-[72px] w-full sm:block" fill="none" aria-hidden="true">
         {PATHS.map((d, i) => (
           <g key={d}>
